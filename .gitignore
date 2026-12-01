@@ -16,3 +16,14 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 *.tsbuildinfo
+
+# ---- Android (Java + XML) ----
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+*.apk
+*.ap_
+*.aab
+

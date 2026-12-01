@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">漫游城市 AI</string>
+    <string name="brand_sub">ROAM CITY · AI TRAVEL STUDIO</string>
+    <string name="tab_discover">探索</string>
+    <string name="tab_mall">商城</string>
+    <string name="tab_ai">AI规划</string>
+    <string name="tab_community">社区</string>
+    <string name="tab_profile">我的</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_spot_image">景点图片</string>
+</resources>

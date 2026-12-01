@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="ScenicButtonView">
+        <attr name="scenicImage" format="string" />
+        <attr name="scenicTitle" format="string" />
+        <attr name="scenicSubtitle" format="string" />
+        <attr name="scenicBadge" format="string" />
+        <attr name="scenicCompact" format="boolean" />
+    </declare-styleable>
+</resources>

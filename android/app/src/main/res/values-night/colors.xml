@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_page">#0C1618</color>
+    <color name="bg_surface">#142226</color>
+    <color name="bg_surface_alt">#1D3035</color>
+    <color name="bg_input">#1D3035</color>
+    <color name="border_subtle">#274046</color>
+    <color name="divider">#1D3035</color>
+    <color name="brand_primary_soft">#113331</color>
+    <color name="accent_coral_soft">#2D200C</color>
+    <color name="accent_cyan_soft">#0D2636</color>
+    <color name="accent_emerald_soft">#0B2922</color>
+    <color name="accent_amber_soft">#2D200C</color>
+    <color name="accent_rose_soft">#2B121C</color>
+
+    <color name="text_primary">#F1F5F4</color>
+    <color name="text_secondary">#9FB2B5</color>
+    <color name="text_tertiary">#6C8286</color>
+    <color name="glass_light">#CC142226</color>
+</resources>

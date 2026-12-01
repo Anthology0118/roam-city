@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default Scenic Palette: 千里青绿 (Jade Landscape + Warm Ivory + Amber Accent) -->
+    <color name="brand_primary">#0F766E</color>
+    <color name="brand_primary_dark">#115E59</color>
+    <color name="brand_primary_light">#14B8A6</color>
+    <color name="brand_primary_soft">#E6F4F1</color>
+    <color name="brand_slate">#102A2E</color>
+    <color name="brand_indigo_deep">#134E4A</color>
+    <color name="brand_violet">#0D9488</color>
+
+    <!-- Warm Oriental Accents -->
+    <color name="accent_coral">#D97706</color>
+    <color name="accent_coral_dark">#B45309</color>
+    <color name="accent_coral_soft">#FEF3C7</color>
+    <color name="accent_cyan">#0284C7</color>
+    <color name="accent_cyan_soft">#E0F2FE</color>
+    <color name="accent_emerald">#059669</color>
+    <color name="accent_emerald_soft">#D1FAE5</color>
+    <color name="accent_amber">#D97706</color>
+    <color name="accent_amber_soft">#FEF3C7</color>
+    <color name="accent_rose">#E11D48</color>
+    <color name="accent_rose_soft">#FFE4E6</color>
+
+    <!-- Warm Rice-Paper Surfaces & Ink Neutrals -->
+    <color name="bg_page">#F6F4EE</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="bg_surface_alt">#EFECE4</color>
+    <color name="bg_input">#F5F2EA</color>
+    <color name="border_subtle">#E4DFD3</color>
+    <color name="divider">#ECE8DF</color>
+
+    <!-- Text -->
+    <color name="text_primary">#132A2E</color>
+    <color name="text_secondary">#4A5D61</color>
+    <color name="text_tertiary">#849497</color>
+    <color name="text_on_dark">#F8FAFC</color>
+
+    <!-- Glass & Overlays -->
+    <color name="glass_dark">#990B2226</color>
+    <color name="glass_light">#CCFFFFFF</color>
+    <color name="scrim_bottom">#CC0B2226</color>
+</resources>

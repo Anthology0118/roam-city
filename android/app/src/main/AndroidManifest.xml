@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.roamcity.ai">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.RoamCity"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".ui.start.SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.RoamCity.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ui.start.OnboardingActivity" android:theme="@style/Theme.RoamCity.DarkStatus" />
+        <activity android:name=".ui.start.LoginActivity" android:theme="@style/Theme.RoamCity" />
+        <activity android:name=".ui.main.MainActivity" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Discover & Explore -->
+        <activity android:name=".ui.discover.SpotDetailActivity" android:theme="@style/Theme.RoamCity.DarkStatus" />
+        <activity android:name=".ui.discover.DestinationActivity" />
+        <activity android:name=".ui.discover.RankListActivity" />
+        <activity android:name=".ui.discover.SearchActivity" />
+        <activity android:name=".ui.discover.RadarCompassActivity" android:theme="@style/Theme.RoamCity.DarkStatus" />
+
+        <!-- 3D Map -->
+        <activity android:name=".ui.map.Map3DActivity" android:theme="@style/Theme.RoamCity.DarkStatus" />
+        <activity android:name=".ui.map.TwoOptStudioActivity" android:theme="@style/Theme.RoamCity.DarkStatus" />
+
+        <!-- Mall & E-Commerce -->
+        <activity android:name=".ui.mall.ProductDetailActivity" />
+        <activity android:name=".ui.mall.CartActivity" />
+        <activity android:name=".ui.mall.CheckoutActivity" />
+        <activity android:name=".ui.mall.ShopOrdersActivity" />
+        <activity android:name=".ui.mall.AddressActivity" />
+
+        <!-- Community, Gallery & RAG -->
+        <activity android:name=".ui.community.NoteDetailActivity" />
+        <activity android:name=".ui.community.PublishNoteActivity" />
+        <activity android:name=".ui.community.GuideRagActivity" />
+        <activity android:name=".ui.community.GalleryActivity" />
+        <activity android:name=".ui.community.PhotoViewerActivity" android:theme="@style/Theme.RoamCity.DarkStatus" />
+
+        <!-- Trip, Booking, Footprint, Toolkit & Settings -->
+        <activity android:name=".ui.profile.TripHubActivity" />
+        <activity android:name=".ui.profile.BookingActivity" />
+        <activity android:name=".ui.profile.TicketOrdersActivity" />
+        <activity android:name=".ui.profile.FootprintActivity" />
+        <activity android:name=".ui.profile.ToolkitActivity" />
+        <activity android:name=".ui.profile.SettingsActivity" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <receiver
+            android:name=".widget.DailySpotWidgetProvider"
+            android:exported="true"
+            android:label="漫游城市 · 每日一景">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_daily_spot_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TripCountdownWidgetProvider"
+            android:exported="true"
+            android:label="漫游城市 · 行程入园凭证">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_trip_countdown_info" />
+        </receiver>
+    </application>
+</manifest>
