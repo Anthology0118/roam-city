@@ -5,24 +5,35 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 
+import androidx.annotation.NonNull;
+
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.reflect.TypeToken;
 import com.roamcity.ai.algo.LocalAiPlanner;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.ChatMessage;
 import com.roamcity.ai.data.model.ItineraryPlan;
+import com.roamcity.ai.data.model.Spot;
+import com.roamcity.ai.data.model.TicketOrder;
+import com.roamcity.ai.security.AuthManager;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.Call;
+import okhttp3.Callback;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 import okhttp3.sse.EventSource;
 import okhttp3.sse.EventSourceListener;
 import okhttp3.sse.EventSources;
@@ -32,11 +43,41 @@ public class ApiClient {
     private static final ExecutorService EXEC = Executors.newCachedThreadPool();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Gson GSON = new Gson();
+    private static volatile OkHttpClient sharedClient;
 
-    private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
-            .connectTimeout(6, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .build();
+    public static OkHttpClient getClient(Context ctx) {
+        if (sharedClient == null) {
+            synchronized (ApiClient.class) {
+                if (sharedClient == null) {
+                    sharedClient = new OkHttpClient.Builder()
+                            .addInterceptor(new AuthInterceptor(ctx.getApplicationContext()))
+                            .connectTimeout(6, TimeUnit.SECONDS)
+                            .readTimeout(60, TimeUnit.SECONDS)
+                            .build();
+                }
+            }
+        }
+        return sharedClient;
+    }
+
+    private static String getBaseUrl(Context ctx) {
+        SharedPreferences prefs = RoamRepository.getInstance(ctx).getPrefs();
+        return prefs.getString("backend_url", "http://10.0.2.2:8000").trim().replaceAll("/+$", "");
+    }
+
+    private static String parseDetailError(String body, String fallback) {
+        if (body == null || body.trim().isEmpty()) return fallback;
+        try {
+            JsonObject obj = JsonParser.parseString(body).getAsJsonObject();
+            if (obj.has("detail")) {
+                if (obj.get("detail").isJsonPrimitive()) {
+                    return obj.get("detail").getAsString();
+                }
+                return obj.get("detail").toString();
+            }
+        } catch (Exception ignored) {}
+        return fallback;
+    }
 
     public interface AgentStreamCallback {
         void onStatus(String msg);
@@ -47,11 +88,302 @@ public class ApiClient {
         void onFallback(ChatMessage offlineResult);
     }
 
+    public interface SimpleCallback {
+        void onResult(boolean ok, String msg);
+    }
+
+    public interface AuthCallback {
+        void onSuccess(String token, long expSec, String phone, String username, String nickname, String bio);
+        void onFailure(int httpCode, String message, boolean networkUnreachable);
+    }
+
+    public interface SpotsCallback {
+        void onLoaded(List<Spot> spots, String statusMessage);
+    }
+
+    public interface BookingCallback {
+        void onBooked(TicketOrder order, String notice);
+        void onError(String message);
+    }
+
+    public static void register(Context ctx, String phone, String password, String nickname, String bio, AuthCallback cb) {
+        JsonObject body = new JsonObject();
+        body.addProperty("phone", phone);
+        body.addProperty("password", password);
+        body.addProperty("nickname", nickname);
+        body.addProperty("bio", bio);
+
+        Request req = new Request.Builder()
+                .url(getBaseUrl(ctx) + "/api/auth/register")
+                .post(RequestBody.create(body.toString(), JSON))
+                .build();
+        executeAuthRequest(ctx, req, cb);
+    }
+
+    public static void login(Context ctx, String account, String password, AuthCallback cb) {
+        JsonObject body = new JsonObject();
+        body.addProperty("account", account);
+        body.addProperty("password", password);
+
+        Request req = new Request.Builder()
+                .url(getBaseUrl(ctx) + "/api/auth/login")
+                .post(RequestBody.create(body.toString(), JSON))
+                .build();
+        executeAuthRequest(ctx, req, cb);
+    }
+
+    private static void executeAuthRequest(Context ctx, Request req, AuthCallback cb) {
+        getClient(ctx).newCall(req).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                MAIN.post(() -> cb.onFailure(0, e.getMessage() != null ? e.getMessage() : "网络未连接", true));
+            }
+
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                try (Response resp = response) {
+                    ResponseBody rb = resp.body();
+                    String raw = rb != null ? rb.string() : "";
+                    if (!resp.isSuccessful()) {
+                        String msg = parseDetailError(raw, "认证失败 (HTTP " + resp.code() + ")");
+                        MAIN.post(() -> cb.onFailure(resp.code(), msg, false));
+                        return;
+                    }
+                    JsonObject obj = JsonParser.parseString(raw).getAsJsonObject();
+                    String token = obj.get("access_token").getAsString();
+                    long exp = obj.has("expires_at") ? obj.get("expires_at").getAsLong() : 0L;
+                    JsonObject user = obj.getAsJsonObject("user");
+                    String phone = user.has("phone") ? user.get("phone").getAsString() : "";
+                    String uname = user.has("username") ? user.get("username").getAsString() : "";
+                    String nick = user.has("nickname") ? user.get("nickname").getAsString() : "山河漫游者";
+                    String bio = user.has("bio") ? user.get("bio").getAsString() : "";
+                    MAIN.post(() -> cb.onSuccess(token, exp, phone, uname, nick, bio));
+                } catch (Exception ex) {
+                    MAIN.post(() -> cb.onFailure(500, "响应解析异常：" + ex.getMessage(), false));
+                }
+            }
+        });
+    }
+
+    public static void updateProfile(Context ctx, String nickname, String bio, SimpleCallback cb) {
+        RoamRepository repo = RoamRepository.getInstance(ctx);
+        if (!repo.getPrefs().getBoolean("use_remote_backend", false)) {
+            MAIN.post(() -> cb.onResult(true, "已更新本地名片"));
+            return;
+        }
+        JsonObject body = new JsonObject();
+        body.addProperty("nickname", nickname);
+        body.addProperty("bio", bio);
+
+        Request req = new Request.Builder()
+                .url(getBaseUrl(ctx) + "/api/auth/me")
+                .put(RequestBody.create(body.toString(), JSON))
+                .build();
+        getClient(ctx).newCall(req).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                MAIN.post(() -> cb.onResult(false, "已更新本地 SQLite（云端同步离线）"));
+            }
+
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                try (Response resp = response) {
+                    boolean ok = resp.isSuccessful();
+                    MAIN.post(() -> cb.onResult(ok, ok ? "云端与本地资料已同步" : "云端同步失败 HTTP " + resp.code()));
+                }
+            }
+        });
+    }
+
+    public static void fetchSpotsWithCache(Context ctx, SpotsCallback cb) {
+        RoamRepository repo = RoamRepository.getInstance(ctx);
+        boolean online = repo.getPrefs().getBoolean("use_remote_backend", false);
+        String url = getBaseUrl(ctx) + "/api/spots";
+
+        if (!online) {
+            EXEC.execute(() -> {
+                String cached = repo.getNetworkCache("spots_list");
+                if (cached != null && !cached.isEmpty()) {
+                    try {
+                        List<Spot> cachedList = GSON.fromJson(cached, new TypeToken<List<Spot>>() {}.getType());
+                        repo.mergeRemoteSpots(cachedList);
+                    } catch (Exception ignored) {}
+                    MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已从 SQLite 缓存加载 " + repo.getAllSpots().size() + " 处景点"));
+                } else {
+                    repo.putNetworkCache("spots_list", GSON.toJson(repo.getAllSpots()), "asset://spots_data.json");
+                    MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已刷新本地景点库并写入 SQLite 缓存"));
+                }
+            });
+            return;
+        }
+
+        Request req = new Request.Builder().url(url).get().build();
+        getClient(ctx).newCall(req).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                loadFromSqliteCacheFallback(repo, cb);
+            }
+
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                try (Response resp = response) {
+                    ResponseBody rb = resp.body();
+                    String raw = rb != null ? rb.string() : "";
+                    if (!resp.isSuccessful()) {
+                        loadFromSqliteCacheFallback(repo, cb);
+                        return;
+                    }
+                    JsonObject obj = JsonParser.parseString(raw).getAsJsonObject();
+                    JsonArray items = obj.getAsJsonArray("items");
+                    List<Spot> remoteList = GSON.fromJson(items, new TypeToken<List<Spot>>() {}.getType());
+                    repo.putNetworkCache("spots_list", items.toString(), url);
+                    repo.mergeRemoteSpots(remoteList);
+                    MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已通过 OkHttp 同步并缓存 " + remoteList.size() + " 处实时景区数据"));
+                } catch (Exception ex) {
+                    loadFromSqliteCacheFallback(repo, cb);
+                }
+            }
+        });
+    }
+
+    private static void loadFromSqliteCacheFallback(RoamRepository repo, SpotsCallback cb) {
+        String cached = repo.getNetworkCache("spots_list");
+        if (cached != null && !cached.isEmpty()) {
+            try {
+                List<Spot> list = GSON.fromJson(cached, new TypeToken<List<Spot>>() {}.getType());
+                repo.mergeRemoteSpots(list);
+                MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "远端不可达，已自动回退 SQLite 离线缓存"));
+                return;
+            } catch (Exception ignored) {}
+        }
+        MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已加载本地离线景点库"));
+    }
+
+    public static void createBookingOnlineOrOffline(
+            Context ctx,
+            Spot spot,
+            String visitDate,
+            String slot,
+            String ticketType,
+            int count,
+            String name,
+            String phone,
+            String idCard,
+            String email,
+            BookingCallback cb
+    ) {
+        RoamRepository repo = RoamRepository.getInstance(ctx);
+        String cleanType = ticketType != null && ticketType.contains("学生") ? "学生票" : "成人票";
+        boolean online = repo.getPrefs().getBoolean("use_remote_backend", false);
+
+        if (!online) {
+            EXEC.execute(() -> {
+                TicketOrder local = repo.bookTicketOffline(spot, visitDate, slot, cleanType, count, name, phone, idCard, email);
+                MAIN.post(() -> cb.onBooked(local, "本地 SQLite 事务出票成功！凭证号 " + local.id));
+            });
+            return;
+        }
+
+        JsonObject body = new JsonObject();
+        body.addProperty("spot_id", spot.id);
+        body.addProperty("visit_date", visitDate);
+        body.addProperty("session_slot", slot);
+        body.addProperty("ticket_type", cleanType);
+        body.addProperty("count", count);
+        body.addProperty("visitor_name", name);
+        body.addProperty("phone", phone);
+        body.addProperty("id_card", idCard != null ? idCard : "");
+        body.addProperty("email", email != null ? email : "");
+
+        Request req = new Request.Builder()
+                .url(getBaseUrl(ctx) + "/api/bookings")
+                .post(RequestBody.create(body.toString(), JSON))
+                .build();
+
+        getClient(ctx).newCall(req).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                TicketOrder local = repo.bookTicketOffline(spot, visitDate, slot, cleanType, count, name, phone, idCard, email);
+                MAIN.post(() -> cb.onBooked(local, "云端未连通，已转为本地 SQLite 出票：" + local.id));
+            }
+
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                try (Response resp = response) {
+                    ResponseBody rb = resp.body();
+                    String raw = rb != null ? rb.string() : "";
+                    if (!resp.isSuccessful()) {
+                        String msg = parseDetailError(raw, "预约失败 (HTTP " + resp.code() + ")");
+                        MAIN.post(() -> cb.onError(msg));
+                        return;
+                    }
+                    JsonObject obj = JsonParser.parseString(raw).getAsJsonObject();
+                    TicketOrder order = new TicketOrder();
+                    order.id = obj.get("id").getAsString();
+                    order.spotId = obj.get("spot_id").getAsString();
+                    order.spotName = obj.get("spot_name").getAsString();
+                    order.visitDate = obj.get("visit_date").getAsString();
+                    order.sessionSlot = obj.get("session_slot").getAsString();
+                    order.ticketType = obj.get("ticket_type").getAsString();
+                    order.count = obj.get("count").getAsInt();
+                    order.visitorName = obj.get("visitor_name").getAsString();
+                    order.phone = obj.get("phone").getAsString();
+                    order.idCardMasked = obj.has("id_card_masked") ? obj.get("id_card_masked").getAsString() : "";
+                    order.email = obj.has("email") ? obj.get("email").getAsString() : "";
+                    order.totalPrice = obj.get("total_price").getAsInt();
+                    order.status = obj.get("status").getAsString();
+                    order.createdAt = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.CHINA)
+                            .format(new java.util.Date());
+                    if (obj.has("remaining_stock")) {
+                        spot.daily_stock = obj.get("remaining_stock").getAsInt();
+                    }
+                    repo.saveTicketOrder(order);
+                    repo.markFootprint(spot.id);
+                    repo.addExpense("门票", spot.name + " ×" + count, order.totalPrice);
+                    MAIN.post(() -> cb.onBooked(order, "云端核验出票并已缓存至本地！凭证号 " + order.id));
+                } catch (Exception ex) {
+                    MAIN.post(() -> cb.onError("解析订单失败：" + ex.getMessage()));
+                }
+            }
+        });
+    }
+
+    public static void ingestGuideOnlineOrOffline(Context ctx, String title, String category, String content, SimpleCallback cb) {
+        RoamRepository repo = RoamRepository.getInstance(ctx);
+        repo.ingestCustomGuide(title, category, content);
+        if (!repo.getPrefs().getBoolean("use_remote_backend", false)) {
+            MAIN.post(() -> cb.onResult(true, "攻略已切分写入本地 SQLite 知识库"));
+            return;
+        }
+        JsonObject body = new JsonObject();
+        body.addProperty("title", title);
+        body.addProperty("category", category);
+        body.addProperty("content", content);
+        Request req = new Request.Builder()
+                .url(getBaseUrl(ctx) + "/api/guides/ingest")
+                .post(RequestBody.create(body.toString(), JSON))
+                .build();
+        getClient(ctx).newCall(req).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                MAIN.post(() -> cb.onResult(true, "已写入本地 SQLite（云端同步待连接）"));
+            }
+
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) {
+                try (Response resp = response) {
+                    boolean ok = resp.isSuccessful();
+                    MAIN.post(() -> cb.onResult(true, ok ? "攻略已同步云端 RAG 与本地 SQLite" : "已存本地（云端返回 HTTP " + resp.code() + "）"));
+                }
+            }
+        });
+    }
+
     public static void sendAgentChat(Context ctx, String query, String sessionId, AgentStreamCallback cb) {
         RoamRepository repo = RoamRepository.getInstance(ctx);
         SharedPreferences prefs = repo.getPrefs();
         boolean onlineEnabled = prefs.getBoolean("use_remote_backend", false);
-        String baseUrl = prefs.getString("backend_url", "http://10.0.2.2:8000").trim().replaceAll("/+$", "");
+        String baseUrl = getBaseUrl(ctx);
 
         if (!onlineEnabled) {
             EXEC.execute(() -> {
@@ -66,7 +398,7 @@ public class ApiClient {
         JsonObject body = new JsonObject();
         body.addProperty("query", query);
         if (sessionId != null) body.addProperty("session_id", sessionId);
-        String apiKey = prefs.getString("llm_api_key", "");
+        String apiKey = AuthManager.getDecryptedApiKey(ctx);
         String llmUrl = prefs.getString("llm_base_url", "");
         String llmModel = prefs.getString("llm_model", "");
         if (!apiKey.isEmpty()) body.addProperty("llm_api_key", apiKey);
@@ -79,10 +411,10 @@ public class ApiClient {
                 .header("Accept", "text/event-stream")
                 .build();
 
-        EventSources.createFactory(CLIENT).newEventSource(req, new EventSourceListener() {
+        EventSources.createFactory(getClient(ctx)).newEventSource(req, new EventSourceListener() {
             @Override
-            public void onEvent(EventSource es, String id, String type, String data) {
-                if (data == null || data.isEmpty()) return;
+            public void onEvent(@NonNull EventSource es, String id, String type, @NonNull String data) {
+                if (data.isEmpty()) return;
                 try {
                     JsonObject obj = JsonParser.parseString(data).getAsJsonObject();
                     if ("status".equals(type)) {
@@ -106,7 +438,7 @@ public class ApiClient {
             }
 
             @Override
-            public void onFailure(EventSource es, Throwable t, Response response) {
+            public void onFailure(@NonNull EventSource es, Throwable t, Response response) {
                 ChatMessage fallback = LocalAiPlanner.planOffline(query, repo.getAllSpots(), repo.getAllGuides());
                 fallback.modeTag = "远程未连接，已无缝切换本地引擎";
                 MAIN.post(() -> cb.onFallback(fallback));
@@ -114,15 +446,11 @@ public class ApiClient {
         });
     }
 
-    public interface SimpleCallback {
-        void onResult(boolean ok, String msg);
-    }
-
-    public static void testBackendHealth(String baseUrl, SimpleCallback cb) {
+    public static void testBackendHealth(Context ctx, String baseUrl, SimpleCallback cb) {
         String clean = baseUrl.trim().replaceAll("/+$", "");
         EXEC.execute(() -> {
             Request req = new Request.Builder().url(clean + "/api/health").get().build();
-            try (Response resp = CLIENT.newCall(req).execute()) {
+            try (Response resp = getClient(ctx).newCall(req).execute()) {
                 boolean ok = resp.isSuccessful();
                 MAIN.post(() -> cb.onResult(ok, ok ? "✅ 已连接 FastAPI 后端服务" : "❌ HTTP " + resp.code()));
             } catch (IOException e) {

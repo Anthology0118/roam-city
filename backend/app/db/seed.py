@@ -4,7 +4,8 @@ import re
 import zlib
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.db.models import GuideChunk, Spot
+from app.core.auth import hash_password
+from app.db.models import GuideChunk, Spot, User
 
 
 def compute_char_ngram_embedding(text: str, dims: int = 384) -> list[float]:
@@ -1102,6 +1103,23 @@ async def seed_database(session: AsyncSession) -> None:
                 content=chunk["content"],
                 metadata_json=json.dumps(chunk["metadata"], ensure_ascii=False),
                 embedding_json=emb_json,
+            )
+        )
+
+    default_user = (
+        await session.execute(select(User).where(User.phone == "13800138000"))
+    ).scalar_one_or_none()
+    if default_user is None:
+        salt, digest = hash_password("123456")
+        session.add(
+            User(
+                username="roamer",
+                phone="13800138000",
+                nickname="山河漫游者",
+                bio="走遍华夏 34 省市的山川湖海",
+                password_salt=salt,
+                password_hash=digest,
+                role="USER",
             )
         )
 

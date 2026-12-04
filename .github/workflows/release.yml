@@ -1,0 +1,47 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate release APK
+        id: apk
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          CANDIDATE="release/RoamCityAI-${TAG}.apk"
+          if [ -f "$CANDIDATE" ]; then
+            APK_PATH="$CANDIDATE"
+          else
+            APK_PATH="$(find release -maxdepth 1 -name '*.apk' | head -n 1)"
+          fi
+          if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
+            echo "No APK artifact found under release/"
+            exit 1
+          fi
+          echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          APK_PATH="${{ steps.apk.outputs.path }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "RoamCity AI ${TAG}" \
+              --notes "RoamCity AI ${TAG} 原生 Android 客户端安装包（Java 8 + XML，内置 126 处实景、离线 3D 地形沙盘、HS256 JWT + KeyStore 加密、OkHttp 缓存与 16 张 SQLite 数据表）。默认体验账号：13800138000 / 123456。"
+          fi

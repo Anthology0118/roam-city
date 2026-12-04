@@ -18,6 +18,8 @@ import androidx.fragment.app.Fragment;
 import com.roamcity.ai.algo.TravelPersonaEngine;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.databinding.FragmentProfileBinding;
+import com.roamcity.ai.net.ApiClient;
+import com.roamcity.ai.security.AuthManager;
 import com.roamcity.ai.ui.community.GuideRagActivity;
 import com.roamcity.ai.ui.discover.RadarCompassActivity;
 import com.roamcity.ai.ui.mall.AddressActivity;
@@ -63,7 +65,7 @@ public class ProfileFragment extends Fragment {
         binding.rowSettings.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
 
         binding.btnLogout.setOnClickListener(v -> {
-            repo.getPrefs().edit().putBoolean("logged_in", false).apply();
+            AuthManager.logout(requireContext());
             Intent i = new Intent(requireContext(), LoginActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(i);
@@ -126,12 +128,21 @@ public class ProfileFragment extends Fragment {
                 .setView(box)
                 .setNegativeButton("取消", null)
                 .setPositiveButton("保存", (d, w) -> {
+                    String newName = etName.getText().toString().trim();
+                    String newBio = etBio.getText().toString().trim();
+                    if (newName.isEmpty()) {
+                        Toast.makeText(requireContext(), "昵称不能为空", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    String phone = prefs.getString("user_phone", "");
                     prefs.edit()
-                            .putString("user_name", etName.getText().toString().trim())
-                            .putString("user_bio", etBio.getText().toString().trim())
+                            .putString("user_name", newName)
+                            .putString("user_bio", newBio)
                             .apply();
+                    repo.updateLocalUserProfile(phone, newName, newBio);
                     refreshProfile();
-                    Toast.makeText(requireContext(), "资料已更新", Toast.LENGTH_SHORT).show();
+                    ApiClient.updateProfile(requireContext(), newName, newBio,
+                            (ok, msg) -> Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show());
                 }).show();
     }
 }

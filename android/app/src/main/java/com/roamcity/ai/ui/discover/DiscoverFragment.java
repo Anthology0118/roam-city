@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,6 +30,7 @@ import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.Product;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.FragmentDiscoverBinding;
+import com.roamcity.ai.net.ApiClient;
 import com.roamcity.ai.ui.community.GalleryActivity;
 import com.roamcity.ai.ui.main.MainActivity;
 import com.roamcity.ai.ui.mall.ProductDetailActivity;
@@ -135,8 +137,12 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
         }
 
         binding.swipeDiscover.setOnRefreshListener(() -> {
-            refreshList();
-            binding.swipeDiscover.setRefreshing(false);
+            ApiClient.fetchSpotsWithCache(requireContext(), (spots, statusMsg) -> {
+                if (!isAdded()) return;
+                binding.swipeDiscover.setRefreshing(false);
+                refreshList();
+                Toast.makeText(requireContext(), statusMsg, Toast.LENGTH_SHORT).show();
+            });
         });
 
         binding.searchBox.setOnClickListener(v -> startActivity(new Intent(requireContext(), SearchActivity.class)));

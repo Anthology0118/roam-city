@@ -28,6 +28,7 @@ import com.roamcity.ai.algo.HybridRagEngine;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.GuideChunk;
 import com.roamcity.ai.databinding.ActivityGuideRagBinding;
+import com.roamcity.ai.net.ApiClient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -122,10 +123,13 @@ public class GuideRagActivity extends AppCompatActivity {
                 Toast.makeText(this, "请填写标题和正文", Toast.LENGTH_SHORT).show();
                 return;
             }
-            repo.ingestCustomGuide(t, TextUtils.isEmpty(c) ? "个人收藏" : c, b);
+            ApiClient.ingestGuideOnlineOrOffline(
+                    this, t, TextUtils.isEmpty(c) ? "个人收藏" : c, b,
+                    (ok, msg) -> {
+                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                        runSearch();
+                    });
             dialog.dismiss();
-            Toast.makeText(this, "攻略已切分入库并可检索", Toast.LENGTH_SHORT).show();
-            runSearch();
         });
         box.addView(btnSave);
         dialog.setContentView(box);

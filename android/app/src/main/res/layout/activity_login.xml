@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="24dp"
-        android:paddingTop="56dp"
+        android:paddingTop="48dp"
         android:paddingBottom="32dp">
 
         <FrameLayout
@@ -39,15 +39,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="完善你的旅行者名片，开启 3D 沙盘与智能规划之旅"
+            android:text="PBKDF2 口令校验 + JWT 加密会话保护，开启 3D 沙盘与智能行程"
             android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            android:textSize="13.5sp" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/RoamCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp">
+            android:layout_marginTop="24dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -55,30 +55,42 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="旅行昵称"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/etNickname"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_height="42dp"
                     android:background="@drawable/bg_search_bar"
-                    android:hint="例如：山河漫游者"
-                    android:paddingHorizontal="14dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
+                    android:orientation="horizontal"
+                    android:padding="3dp">
+
+                    <TextView
+                        android:id="@+id/tabLoginMode"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_btn_primary"
+                        android:gravity="center"
+                        android:text="账号登录"
+                        android:textColor="@android:color/white"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tabRegisterMode"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="新用户注册"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="手机号（用于门票核销与订单通知）"
+                    android:layout_marginTop="18dp"
+                    android:text="手机号 / 账号"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -89,8 +101,8 @@
                     android:layout_height="46dp"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_search_bar"
-                    android:hint="11 位大陆手机号"
-                    android:inputType="phone"
+                    android:hint="请输入 11 位大陆手机号"
+                    android:inputType="text"
                     android:paddingHorizontal="14dp"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
@@ -98,44 +110,123 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="个性签名"
+                    android:layout_marginTop="14dp"
+                    android:text="登录密码"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <EditText
-                    android:id="@+id/etBio"
+                    android:id="@+id/etPassword"
                     android:layout_width="match_parent"
                     android:layout_height="46dp"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_search_bar"
-                    android:hint="走遍华夏 34 省市的山川湖海"
+                    android:hint="至少 6 位字符"
+                    android:inputType="textPassword"
                     android:paddingHorizontal="14dp"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
+
+                <LinearLayout
+                    android:id="@+id/layoutRegisterExtra"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="确认密码"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etConfirmPassword"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_search_bar"
+                        android:hint="再次输入登录密码"
+                        android:inputType="textPassword"
+                        android:paddingHorizontal="14dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="旅行昵称"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etNickname"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_search_bar"
+                        android:hint="例如：山河漫游者"
+                        android:paddingHorizontal="14dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="个性签名（选填）"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etBio"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_search_bar"
+                        android:hint="走遍华夏 34 省市的山川湖海"
+                        android:paddingHorizontal="14dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvAuthHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="默认内置账号：13800138000 / 123456（也可点击上方切换注册新账号）"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/btnLoginSubmit"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="18dp"
                     android:background="@drawable/bg_btn_primary"
                     android:gravity="center"
-                    android:text="立即进入 RoamCity"
+                    android:text="安全登录并进入"
                     android:textColor="@android:color/white"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/btnGuestMode"
+                    android:id="@+id/btnSwitchMode"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:text="游客一键体验 →"
+                    android:text="还没有账号？立即注册 →"
                     android:textColor="@color/brand_primary"
-                    android:textSize="14sp"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

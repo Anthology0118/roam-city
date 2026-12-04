@@ -24,6 +24,7 @@ android/build/
 android/app/build/
 android/.idea/
 *.apk
+!release/*.apk
 *.ap_
 *.aab
 

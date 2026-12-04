@@ -13,6 +13,7 @@ import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.data.model.TicketOrder;
 import com.roamcity.ai.databinding.ActivityBookingBinding;
+import com.roamcity.ai.net.ApiClient;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -114,17 +115,41 @@ public class BookingActivity extends AppCompatActivity {
         String phone = binding.etPhone.getText().toString().trim();
         String idCard = binding.etIdCard.getText().toString().trim();
         String email = binding.etEmail.getText().toString().trim();
-        if (TextUtils.isEmpty(name) || phone.length() < 7 || idCard.length() < 8) {
-            Toast.makeText(this, "请完整填写真实姓名、手机号和证件号", Toast.LENGTH_SHORT).show();
+        if (name.length() < 2) {
+            Toast.makeText(this, "请输入真实姓名（至少 2 个字）", Toast.LENGTH_SHORT).show();
             return;
         }
-        String slot = binding.chipAfternoon.isChecked() ? "下午场 13:00-17:00" : "上午场 08:30-12:00";
-        String type = binding.chipStudent.isChecked() ? "学生票(半价)" : "成人票";
-        TicketOrder order = repo.bookTicketOffline(selectedSpot, selectedDate, slot, type, count, name, phone, idCard, email);
-        Toast.makeText(this, "出票成功！凭证号 " + order.id, Toast.LENGTH_LONG).show();
-        Intent i = new Intent(this, TicketOrdersActivity.class);
-        i.putExtra("open_voucher_id", order.id);
-        startActivity(i);
-        finish();
+        if (!phone.matches("^1[3-9]\\d{9}$")) {
+            Toast.makeText(this, "请输入有效的 11 位大陆手机号", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!idCard.matches("^\\d{17}[\\dXx]$")) {
+            Toast.makeText(this, "请输入 18 位有效身份证号", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String slot = binding.chipAfternoon.isChecked() ? "下午场 12:00-17:00" : "上午场 08:00-12:00";
+        String type = binding.chipStudent.isChecked() ? "学生票" : "成人票";
+
+        binding.btnSubmitBook.setEnabled(false);
+        binding.btnSubmitBook.setText("正在提交预约...");
+        ApiClient.createBookingOnlineOrOffline(
+                this, selectedSpot, selectedDate, slot, type, count, name, phone, idCard, email,
+                new ApiClient.BookingCallback() {
+                    @Override
+                    public void onBooked(TicketOrder order, String notice) {
+                        Toast.makeText(BookingActivity.this, notice, Toast.LENGTH_LONG).show();
+                        Intent i = new Intent(BookingActivity.this, TicketOrdersActivity.class);
+                        i.putExtra("open_voucher_id", order.id);
+                        startActivity(i);
+                        finish();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        binding.btnSubmitBook.setEnabled(true);
+                        binding.btnSubmitBook.setText("提交预约并出票");
+                        Toast.makeText(BookingActivity.this, message, Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 }

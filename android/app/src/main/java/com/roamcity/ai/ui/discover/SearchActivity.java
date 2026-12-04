@@ -7,6 +7,8 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -18,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.roamcity.ai.R;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.Product;
+import com.roamcity.ai.data.model.SearchHistoryItem;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.data.model.TravelNote;
 import com.roamcity.ai.databinding.ActivitySearchBinding;
@@ -42,7 +45,9 @@ public class SearchActivity extends AppCompatActivity {
     private ActivitySearchBinding binding;
     private RoamRepository repo;
     private final List<SearchResult> results = new ArrayList<>();
+    private final List<SearchHistoryItem> historyList = new ArrayList<>();
     private RecyclerView.Adapter<Holder> adapter;
+    private SearchHistoryAdapter historyAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,9 +69,20 @@ public class SearchActivity extends AppCompatActivity {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMarginEnd(16);
             tv.setLayoutParams(lp);
-            tv.setOnClickListener(v -> binding.etSearchInput.setText(kw));
+            tv.setOnClickListener(v -> {
+                binding.etSearchInput.setText(kw);
+                binding.etSearchInput.setSelection(kw.length());
+                saveCurrentQueryHistory(kw);
+            });
             binding.hotTagsBar.addView(tv);
         }
+
+        historyAdapter = new SearchHistoryAdapter();
+        binding.lvSearchHistory.setAdapter(historyAdapter);
+        binding.btnClearHistory.setOnClickListener(v -> {
+            repo.clearSearchHistory();
+            refreshHistoryUi();
+        });
 
         binding.rvSearchResults.setLayoutManager(new LinearLayoutManager(this));
         adapter = new RecyclerView.Adapter<Holder>() {
@@ -86,6 +102,10 @@ public class SearchActivity extends AppCompatActivity {
                 h.sub.setText(r.sub);
                 h.right.setText(r.rightText);
                 h.itemView.setOnClickListener(v -> {
+                    String q = binding.etSearchInput.getText().toString().trim();
+                    if (!q.isEmpty()) {
+                        saveCurrentQueryHistory(q);
+                    }
                     if ("spot".equals(r.kind)) {
                         startActivity(new Intent(SearchActivity.this, SpotDetailActivity.class).putExtra("spot_id", r.id));
                     } else if ("product".equals(r.kind)) {
@@ -109,12 +129,45 @@ public class SearchActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) {}
         });
 
+        binding.etSearchInput.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                String q = binding.etSearchInput.getText().toString().trim();
+                if (!q.isEmpty()) {
+                    doSearch(q);
+                    saveCurrentQueryHistory(q);
+                }
+                return true;
+            }
+            return false;
+        });
+
         String preset = getIntent().getStringExtra("preset_query");
         if (preset != null && !preset.isEmpty()) {
             binding.etSearchInput.setText(preset);
         } else {
             doSearch("");
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshHistoryUi();
+    }
+
+    private void saveCurrentQueryHistory(String kw) {
+        if (kw == null || kw.trim().isEmpty()) return;
+        repo.recordSearchHistory(kw.trim(), results.size());
+        refreshHistoryUi();
+    }
+
+    private void refreshHistoryUi() {
+        historyList.clear();
+        historyList.addAll(repo.getSearchHistory());
+        historyAdapter.notifyDataSetChanged();
+        String current = binding.etSearchInput.getText().toString().trim();
+        binding.layoutHistorySection.setVisibility(
+                current.isEmpty() && !historyList.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void doSearch(String raw) {
@@ -161,6 +214,63 @@ public class SearchActivity extends AppCompatActivity {
             }
         }
         adapter.notifyDataSetChanged();
+        binding.layoutHistorySection.setVisibility(
+                q.isEmpty() && !historyList.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private class SearchHistoryAdapter extends BaseAdapter {
+        @Override
+        public int getCount() {
+            return historyList.size();
+        }
+
+        @Override
+        public SearchHistoryItem getItem(int position) {
+            return historyList.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return historyList.get(position).id;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            HistoryViewHolder h;
+            if (convertView == null) {
+                convertView = LayoutInflater.from(parent.getContext())
+                        .inflate(R.layout.item_search_history, parent, false);
+                h = new HistoryViewHolder(convertView);
+                convertView.setTag(h);
+            } else {
+                h = (HistoryViewHolder) convertView.getTag();
+            }
+
+            SearchHistoryItem item = getItem(position);
+            h.tvKeyword.setText(item.keyword);
+            h.tvMeta.setText(String.format(Locale.CHINA, "%d 条匹配结果 · %s", item.resultCount, item.searchedAt));
+            convertView.setOnClickListener(v -> {
+                binding.etSearchInput.setText(item.keyword);
+                binding.etSearchInput.setSelection(item.keyword.length());
+            });
+            h.btnDelete.setOnClickListener(v -> {
+                repo.deleteSearchHistory(item.id);
+                refreshHistoryUi();
+            });
+            return convertView;
+        }
+    }
+
+    private static class HistoryViewHolder {
+        final TextView tvKeyword;
+        final TextView tvMeta;
+        final TextView btnDelete;
+
+        HistoryViewHolder(View v) {
+            tvKeyword = v.findViewById(R.id.tvHistoryKeyword);
+            tvMeta = v.findViewById(R.id.tvHistoryMeta);
+            btnDelete = v.findViewById(R.id.btnDeleteHistory);
+        }
     }
 
     static class Holder extends RecyclerView.ViewHolder {

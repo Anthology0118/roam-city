@@ -12,6 +12,8 @@ _RATE_BUCKETS: dict[tuple[str, str], deque[float]] = defaultdict(deque)
 
 # Limit rules: (path_prefix, max_requests, window_seconds)
 RATE_RULES: list[tuple[str, int, int]] = [
+    ("/api/auth/login", 20, 60),
+    ("/api/auth/register", 15, 60),
     ("/api/agent/detect-models", 15, 60),
     ("/api/agent/test-llm", 20, 60),
     ("/api/agent/chat", 30, 60),

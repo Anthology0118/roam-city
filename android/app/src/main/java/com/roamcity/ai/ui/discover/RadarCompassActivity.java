@@ -1,19 +1,32 @@
 package com.roamcity.ai.ui.discover;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.provider.Settings;
 import android.widget.SeekBar;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 
 import com.roamcity.ai.algo.GearRecommender;
@@ -30,18 +43,28 @@ import java.util.List;
 import java.util.Locale;
 
 public class RadarCompassActivity extends AppCompatActivity implements SensorEventListener {
+    private static final int REQ_LOCATION = 2001;
+
     private ActivityRadarCompassBinding binding;
     private RoamRepository repo;
     private SensorManager sensorManager;
     private Sensor rotSensor;
     private Vibrator vibrator;
+    private LocationManager locationManager;
 
-    private final String[] anchors = {"北京天安门", "上海陆家嘴", "成都春熙路", "西安钟楼", "广州塔", "拉萨布达拉宫"};
+    private final String[] anchors = {
+            "📍 使用实时 GPS 定位",
+            "北京天安门", "上海陆家嘴", "成都春熙路", "西安钟楼", "广州塔", "拉萨布达拉宫"
+    };
     private final double[][] anchorCoords = {
+            {39.9042, 116.4074}, // GPS placeholder (replaced dynamically by live Location)
             {39.9042, 116.4074}, {31.2304, 121.4737}, {30.6574, 104.0659},
             {34.2594, 108.9470}, {23.1066, 113.3245}, {29.6555, 91.1186}
     };
-    private int anchorIdx = 0;
+    private int anchorIdx = 1;
+    private boolean usingGps = false;
+    private double gpsLat = 39.9042;
+    private double gpsLng = 116.4074;
     private float currentHeading = 0f;
     private boolean manualMode = false;
     private String lastLockedId = "";
@@ -61,6 +84,7 @@ public class RadarCompassActivity extends AppCompatActivity implements SensorEve
             rotSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         }
         vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 
         // Pick top-rated spots sorted for octant de-crowding in updateRadar()
         List<Spot> all = new ArrayList<>(repo.getAllSpots());
@@ -69,10 +93,15 @@ public class RadarCompassActivity extends AppCompatActivity implements SensorEve
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnSwitchAnchor.setOnClickListener(v -> new AlertDialog.Builder(this)
-                .setTitle("切换当前观测站坐标")
+                .setTitle("选择观测坐标基站")
                 .setItems(anchors, (d, which) -> {
-                    anchorIdx = which;
-                    updateRadar();
+                    if (which == 0) {
+                        requestLiveGpsAnchor();
+                    } else {
+                        usingGps = false;
+                        anchorIdx = which;
+                        updateRadar();
+                    }
                 }).show());
 
         binding.seekHeading.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -101,6 +130,103 @@ public class RadarCompassActivity extends AppCompatActivity implements SensorEve
             startActivity(i);
         });
 
+        updateRadar();
+    }
+
+    private boolean hasLocationPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestLiveGpsAnchor() {
+        if (hasLocationPermission()) {
+            fetchLiveLocation();
+            return;
+        }
+        if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
+            new AlertDialog.Builder(this)
+                    .setTitle("需要位置权限")
+                    .setMessage("开启定位权限后，山河方位雷达可根据你当前的真实经纬度计算周边景点的真方位角与直线距离。")
+                    .setNegativeButton("暂不开启", null)
+                    .setPositiveButton("去授权", (d, w) -> ActivityCompat.requestPermissions(
+                            this,
+                            new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
+                            REQ_LOCATION))
+                    .show();
+        } else {
+            ActivityCompat.requestPermissions(
+                    this,
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
+                    REQ_LOCATION);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_LOCATION) {
+            if (hasLocationPermission()) {
+                fetchLiveLocation();
+            } else if (!ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
+                new AlertDialog.Builder(this)
+                        .setTitle("定位权限被禁用")
+                        .setMessage("你已拒绝且不再提示位置权限。若需使用实时 GPS 雷达寻峰，请前往系统设置开启定位权限；当前将继续使用预设城市基站。")
+                        .setNegativeButton("继续用城市基站", null)
+                        .setPositiveButton("打开系统设置", (d, w) -> {
+                            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.fromParts("package", getPackageName(), null));
+                            startActivity(intent);
+                        }).show();
+            } else {
+                Toast.makeText(this, "未授予位置权限，将继续使用预设城市基站", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private void fetchLiveLocation() {
+        if (locationManager == null || !hasLocationPermission()) return;
+        Location best = null;
+        for (String provider : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+            try {
+                if (locationManager.isProviderEnabled(provider)) {
+                    Location loc = locationManager.getLastKnownLocation(provider);
+                    if (loc != null && (best == null || loc.getAccuracy() < best.getAccuracy())) {
+                        best = loc;
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        if (best != null) {
+            applyGpsLocation(best);
+        }
+        String activeProvider = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                ? LocationManager.GPS_PROVIDER
+                : (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER : null);
+        if (activeProvider != null) {
+            try {
+                locationManager.requestSingleUpdate(activeProvider, new LocationListener() {
+                    @Override public void onLocationChanged(@NonNull Location location) {
+                        applyGpsLocation(location);
+                    }
+                    @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+                    @Override public void onProviderEnabled(@NonNull String provider) {}
+                    @Override public void onProviderDisabled(@NonNull String provider) {}
+                }, Looper.getMainLooper());
+            } catch (Exception ignored) {}
+        } else if (best == null) {
+            Toast.makeText(this, "请开启设备定位开关后再试", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void applyGpsLocation(Location loc) {
+        gpsLat = loc.getLatitude();
+        gpsLng = loc.getLongitude();
+        usingGps = true;
+        anchorIdx = 0;
+        Toast.makeText(this, String.format(Locale.CHINA, "已锁定实时坐标 (%.4f, %.4f)", gpsLat, gpsLng), Toast.LENGTH_SHORT).show();
         updateRadar();
     }
 
@@ -138,10 +264,13 @@ public class RadarCompassActivity extends AppCompatActivity implements SensorEve
     public void onAccuracyChanged(Sensor sensor, int accuracy) {}
 
     private void updateRadar() {
-        double aLat = anchorCoords[anchorIdx][0];
-        double aLng = anchorCoords[anchorIdx][1];
+        double aLat = usingGps ? gpsLat : anchorCoords[anchorIdx][0];
+        double aLng = usingGps ? gpsLng : anchorCoords[anchorIdx][1];
+        String anchorLabel = usingGps
+                ? String.format(Locale.CHINA, "实时GPS (%.2f, %.2f)", gpsLat, gpsLng)
+                : anchors[anchorIdx];
         binding.tvHeadingStatus.setText(String.format(Locale.CHINA, "朝向 %d° %s · 基站：%s（转动手机或拖动滑杆）",
-                Math.round(currentHeading), compassLabel(currentHeading), anchors[anchorIdx]));
+                Math.round(currentHeading), compassLabel(currentHeading), anchorLabel));
 
         List<MountainRadarView.RadarBlip> blips = new ArrayList<>();
         Spot bestTarget = null;

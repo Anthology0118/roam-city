@@ -2,12 +2,15 @@ package com.roamcity.ai.data;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.roamcity.ai.security.CryptoVault;
+
 public class RoamDbHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "roamcity_app.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
 
     public RoamDbHelper(Context context) {
         super(context.getApplicationContext(), DB_NAME, null, DB_VERSION);
@@ -15,6 +18,12 @@ public class RoamDbHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
+        createTables(db);
+        seedDefaults(db);
+        ensureDefaultUser(db);
+    }
+
+    private void createTables(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS favorites (spot_id TEXT PRIMARY KEY, created_at INTEGER)");
         db.execSQL("CREATE TABLE IF NOT EXISTS cart (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id TEXT, title TEXT, spec TEXT, image TEXT, price INTEGER, count INTEGER, selected INTEGER)");
         db.execSQL("CREATE TABLE IF NOT EXISTS addresses (id INTEGER PRIMARY KEY AUTOINCREMENT, receiver TEXT, phone TEXT, region TEXT, detail TEXT, tag TEXT, is_default INTEGER)");
@@ -28,8 +37,30 @@ public class RoamDbHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE IF NOT EXISTS liked_notes (note_id TEXT PRIMARY KEY)");
         db.execSQL("CREATE TABLE IF NOT EXISTS footprints (spot_id TEXT PRIMARY KEY, visited_at TEXT)");
         db.execSQL("CREATE TABLE IF NOT EXISTS custom_guides (id TEXT PRIMARY KEY, guide_id TEXT, guide_title TEXT, category TEXT, section_title TEXT, content TEXT)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT UNIQUE NOT NULL, username TEXT UNIQUE, nickname TEXT NOT NULL, bio TEXT, password_salt TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT DEFAULT 'USER', created_at TEXT)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS network_cache (cache_key TEXT PRIMARY KEY, payload_json TEXT NOT NULL, source_url TEXT, updated_at INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS search_history (id INTEGER PRIMARY KEY AUTOINCREMENT, keyword TEXT UNIQUE NOT NULL, result_count INTEGER DEFAULT 0, searched_at TEXT NOT NULL)");
+    }
 
-        seedDefaults(db);
+    private void ensureDefaultUser(SQLiteDatabase db) {
+        int count = 0;
+        try (Cursor c = db.rawQuery("SELECT COUNT(*) FROM users", null)) {
+            if (c.moveToFirst()) count = c.getInt(0);
+        }
+        if (count == 0) {
+            String salt = CryptoVault.generateSalt();
+            String digest = CryptoVault.hashPassword("123456", salt);
+            ContentValues uv = new ContentValues();
+            uv.put("phone", "13800138000");
+            uv.put("username", "roamer");
+            uv.put("nickname", "山河漫游者");
+            uv.put("bio", "走遍华夏 34 省市的山川湖海");
+            uv.put("password_salt", salt);
+            uv.put("password_hash", digest);
+            uv.put("role", "USER");
+            uv.put("created_at", "2026-12-01 09:00");
+            db.insertWithOnConflict("users", null, uv, SQLiteDatabase.CONFLICT_IGNORE);
+        }
     }
 
     private void seedDefaults(SQLiteDatabase db) {
@@ -90,6 +121,7 @@ public class RoamDbHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        onCreate(db);
+        createTables(db);
+        ensureDefaultUser(db);
     }
 }

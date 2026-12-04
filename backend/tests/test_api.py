@@ -6,7 +6,8 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, select, update
 
 from app.agent.planner_agent import _exec_tool, parse_intent, rewrite_rag_query
-from app.db.models import AppSetting, GuideChunk, Spot
+from app.core.auth import create_access_token
+from app.db.models import AppSetting, GuideChunk, Spot, User
 from app.db.session import AsyncSessionLocal
 from app.main import app, lifespan
 
@@ -245,3 +246,113 @@ async def test_rag_modes_ingest_and_llm_test_endpoint():
                     for k, v in backup:
                         db.add(AppSetting(key=k, value=v))
                     await db.commit()
+
+
+@pytest.mark.asyncio
+async def test_jwt_auth_register_login_me_and_interceptor_protection():
+    test_phone = f"139{str(uuid.uuid4().int % 100_000_000).zfill(8)}"
+    async with lifespan(app):
+        transport = ASGITransport(app=app)
+        try:
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                # 1. Unauthenticated /auth/me -> 401
+                no_auth = await client.get("/api/auth/me")
+                assert no_auth.status_code == 401
+
+                # 2. Register new user -> 201 + 3-segment HS256 JWT
+                reg = await client.post(
+                    "/api/auth/register",
+                    json={
+                        "phone": test_phone,
+                        "password": "passWord99",
+                        "nickname": "测试行者",
+                        "bio": "山川湖海皆可往",
+                    },
+                )
+                assert reg.status_code == 201
+                reg_body = reg.json()
+                assert reg_body["token_type"] == "bearer"
+                assert reg_body["access_token"].count(".") == 2
+                assert reg_body["user"]["phone"] == test_phone
+                assert reg_body["user"]["nickname"] == "测试行者"
+
+                # 3. Duplicate phone registration -> 409
+                dup = await client.post(
+                    "/api/auth/register",
+                    json={
+                        "phone": test_phone,
+                        "password": "passWord99",
+                        "nickname": "重复行者",
+                    },
+                )
+                assert dup.status_code == 409
+
+                # 4. Wrong password login -> 401
+                bad_login = await client.post(
+                    "/api/auth/login",
+                    json={"account": test_phone, "password": "wrong-password"},
+                )
+                assert bad_login.status_code == 401
+
+                # 5. Correct password login -> 200 + JWT
+                ok_login = await client.post(
+                    "/api/auth/login",
+                    json={"account": test_phone, "password": "passWord99"},
+                )
+                assert ok_login.status_code == 200
+                token = ok_login.json()["access_token"]
+                assert token.count(".") == 2
+
+                # 6. /auth/me with valid Bearer JWT -> 200
+                me = await client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+                assert me.status_code == 200
+                assert me.json()["user"]["phone"] == test_phone
+
+                # 7. PUT /auth/me updates profile -> 200
+                upd = await client.put(
+                    "/api/auth/me",
+                    headers={"Authorization": f"Bearer {token}"},
+                    json={"nickname": "新版行者", "bio": "已更新个性签名"},
+                )
+                assert upd.status_code == 200
+                assert upd.json()["user"]["nickname"] == "新版行者"
+                assert upd.json()["user"]["bio"] == "已更新个性签名"
+
+                # 8. Tampered JWT -> 401
+                tampered_token = token[:-4] + ("AAAA" if not token.endswith("AAAA") else "BBBB")
+                tampered = await client.get(
+                    "/api/auth/me",
+                    headers={"Authorization": f"Bearer {tampered_token}"},
+                )
+                assert tampered.status_code == 401
+
+                # 9. Expired JWT -> 401
+                async with AsyncSessionLocal() as db:
+                    u = (await db.execute(select(User).where(User.phone == test_phone))).scalar_one()
+                    expired_token, _ = create_access_token(u, expires_in_seconds=-5)
+                expired = await client.get(
+                    "/api/auth/me",
+                    headers={"Authorization": f"Bearer {expired_token}"},
+                )
+                assert expired.status_code == 401
+
+                # 10. Protected write endpoint with invalid Bearer JWT -> 401
+                tomorrow = (date.today() + timedelta(days=1)).isoformat()
+                bad_booking = await client.post(
+                    "/api/bookings",
+                    headers={"Authorization": f"Bearer {tampered_token}"},
+                    json={
+                        "spot_id": "gugong",
+                        "visit_date": tomorrow,
+                        "session_slot": "上午场 08:30-12:00",
+                        "ticket_type": "成人票",
+                        "count": 1,
+                        "visitor_name": "测试员",
+                        "phone": "13800138000",
+                    },
+                )
+                assert bad_booking.status_code == 401
+        finally:
+            async with AsyncSessionLocal() as db:
+                await db.execute(delete(User).where(User.phone == test_phone))
+                await db.commit()

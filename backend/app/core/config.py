@@ -5,6 +5,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "RoamCity AI API"
     database_url: str = "sqlite+aiosqlite:///./roamcity.db"
+    jwt_secret: str = "roamcity-ai-hs256-jwt-secret-2026"
+    jwt_expire_hours: int = 168
     llm_api_key: str = ""
     llm_base_url: str = "https://api.deepseek.com/v1"
     llm_model: str = "deepseek-chat"

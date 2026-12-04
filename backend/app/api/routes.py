@@ -10,19 +10,134 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 import httpx
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.planner_agent import load_saved_llm_settings, stream_travel_agent
 from app.algo.route_planner import SpotNode, build_itinerary
+from app.core.auth import (
+    create_access_token,
+    get_current_user,
+    hash_password,
+    verify_optional_bearer,
+    verify_password,
+)
 from app.core.config import get_settings
 from app.core.security import validate_llm_base_url
-from app.db.models import AppSetting, BookingOrder, ChatTurn, FavoriteSpot, GuideChunk, Spot
+from app.db.models import AppSetting, BookingOrder, ChatTurn, FavoriteSpot, GuideChunk, Spot, User
 from app.db.seed import compute_char_ngram_embedding
 from app.db.session import get_db
 from app.rag.retriever import hybrid_search_guides
 
 router = APIRouter(prefix="/api")
+
+
+def _serialize_user(u: User) -> dict:
+    return {
+        "id": u.id,
+        "username": u.username,
+        "phone": u.phone,
+        "nickname": u.nickname,
+        "bio": u.bio,
+        "role": u.role,
+    }
+
+
+class RegisterRequest(BaseModel):
+    phone: str
+    password: str = Field(min_length=6, max_length=64)
+    nickname: str = Field(min_length=1, max_length=32)
+    bio: str = Field(default="探索山河湖海 · 记录每一程风景", max_length=120)
+    username: str | None = Field(default=None, min_length=2, max_length=32)
+
+    @field_validator("phone")
+    @classmethod
+    def check_phone(cls, v: str) -> str:
+        clean = v.strip()
+        if not re.match(r"^1[3-9]\d{9}$", clean):
+            raise ValueError("请输入 11 位有效手机号")
+        return clean
+
+
+class LoginRequest(BaseModel):
+    account: str = Field(min_length=2, max_length=64)
+    password: str = Field(min_length=1, max_length=64)
+
+
+class UpdateProfileRequest(BaseModel):
+    nickname: str = Field(min_length=1, max_length=32)
+    bio: str = Field(default="", max_length=120)
+
+
+@router.post("/auth/register", status_code=201)
+async def auth_register(req: RegisterRequest, db: AsyncSession = Depends(get_db)) -> dict:
+    uname = (req.username or f"u_{req.phone}").strip()
+    existing = (
+        await db.execute(
+            select(User).where(or_(User.phone == req.phone, User.username == uname))
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        raise HTTPException(status_code=409, detail="手机号或用户名已注册")
+
+    salt, digest = hash_password(req.password)
+    user = User(
+        username=uname,
+        phone=req.phone,
+        nickname=req.nickname.strip(),
+        bio=req.bio.strip() or "探索山河湖海 · 记录每一程风景",
+        password_salt=salt,
+        password_hash=digest,
+        role="USER",
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    token, exp = create_access_token(user)
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "expires_at": exp,
+        "user": _serialize_user(user),
+    }
+
+
+@router.post("/auth/login")
+async def auth_login(req: LoginRequest, db: AsyncSession = Depends(get_db)) -> dict:
+    acc = req.account.strip()
+    user = (
+        await db.execute(
+            select(User).where(or_(User.phone == acc, User.username == acc))
+        )
+    ).scalar_one_or_none()
+    if user is None or not verify_password(req.password, user.password_salt, user.password_hash):
+        raise HTTPException(status_code=401, detail="账号或密码错误")
+
+    token, exp = create_access_token(user)
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "expires_at": exp,
+        "user": _serialize_user(user),
+    }
+
+
+@router.get("/auth/me")
+async def auth_me(user: User = Depends(get_current_user)) -> dict:
+    return {"user": _serialize_user(user)}
+
+
+@router.put("/auth/me")
+async def auth_update_me(
+    req: UpdateProfileRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    user.nickname = req.nickname.strip()
+    user.bio = req.bio.strip() or user.bio
+    await db.commit()
+    await db.refresh(user)
+    return {"user": _serialize_user(user)}
 
 
 def _serialize_spot(s: Spot) -> dict:
@@ -138,7 +253,11 @@ def _split_guide_sections(raw_text: str, max_chars: int = 320) -> list[tuple[str
 
 
 @router.post("/guides/ingest", status_code=201)
-async def ingest_guide(req: IngestGuideRequest, db: AsyncSession = Depends(get_db)) -> dict:
+async def ingest_guide(
+    req: IngestGuideRequest,
+    db: AsyncSession = Depends(get_db),
+    _user: User | None = Depends(verify_optional_bearer),
+) -> dict:
     guide_id = f"custom-{uuid.uuid4().hex[:8]}"
     sections = _split_guide_sections(req.content)
     tags_text = " ".join(req.tags)
@@ -300,7 +419,11 @@ async def list_bookings(db: AsyncSession = Depends(get_db)) -> dict:
 
 
 @router.post("/bookings", status_code=201)
-async def create_booking(req: CreateBookingRequest, db: AsyncSession = Depends(get_db)) -> dict:
+async def create_booking(
+    req: CreateBookingRequest,
+    db: AsyncSession = Depends(get_db),
+    _user: User | None = Depends(verify_optional_bearer),
+) -> dict:
     spot = await db.get(Spot, req.spot_id)
     if not spot:
         raise HTTPException(status_code=404, detail="景区不存在")
@@ -359,7 +482,11 @@ async def create_booking(req: CreateBookingRequest, db: AsyncSession = Depends(g
 
 
 @router.post("/bookings/{order_id}/cancel")
-async def cancel_booking(order_id: str, db: AsyncSession = Depends(get_db)) -> dict:
+async def cancel_booking(
+    order_id: str,
+    db: AsyncSession = Depends(get_db),
+    _user: User | None = Depends(verify_optional_bearer),
+) -> dict:
     order = await db.get(BookingOrder, order_id)
     if not order:
         raise HTTPException(status_code=404, detail="订单不存在")
@@ -707,7 +834,11 @@ async def list_favorites(db: AsyncSession = Depends(get_db)) -> dict:
 
 
 @router.post("/favorites/{spot_id}")
-async def toggle_favorite(spot_id: str, db: AsyncSession = Depends(get_db)) -> dict:
+async def toggle_favorite(
+    spot_id: str,
+    db: AsyncSession = Depends(get_db),
+    _user: User | None = Depends(verify_optional_bearer),
+) -> dict:
     spot = await db.get(Spot, spot_id)
     if not spot:
         raise HTTPException(status_code=404, detail="景区不存在")

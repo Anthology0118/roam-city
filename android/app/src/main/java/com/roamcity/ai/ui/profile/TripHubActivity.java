@@ -79,9 +79,9 @@ public class TripHubActivity extends AppCompatActivity {
             if (currentTab == 0) {
                 startActivity(new Intent(this, Map3DActivity.class));
             } else if (currentTab == 1) {
-                showAddExpenseDialog();
+                showExpenseDialog(null);
             } else {
-                showAddPackingDialog();
+                showPackingDialog(null);
             }
         });
 
@@ -124,7 +124,33 @@ public class TripHubActivity extends AppCompatActivity {
         binding.tvExpenseLegend.setText(sb.toString().trim());
     }
 
-    private void showAddExpenseDialog() {
+    private void showRenameTripDialog(TripRecord tr) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(48, 24, 48, 12);
+
+        EditText etTitle = new EditText(this);
+        etTitle.setHint("行程名称");
+        etTitle.setText(tr.title);
+        box.addView(etTitle);
+
+        new AlertDialog.Builder(this)
+                .setTitle("重命名行程")
+                .setView(box)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("保存", (d, w) -> {
+                    String next = etTitle.getText().toString().trim();
+                    if (TextUtils.isEmpty(next)) {
+                        Toast.makeText(this, "行程名称不能为空", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    repo.updateTripTitle(tr.id, next);
+                    refreshTab();
+                    Toast.makeText(this, "行程名称已更新", Toast.LENGTH_SHORT).show();
+                }).show();
+    }
+
+    private void showExpenseDialog(ExpenseItem existing) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(48, 24, 48, 12);
@@ -132,54 +158,88 @@ public class TripHubActivity extends AppCompatActivity {
         Spinner spCat = new Spinner(this);
         String[] cats = {"交通", "住宿", "门票", "餐饮", "购物"};
         spCat.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, cats));
+        if (existing != null && existing.category != null) {
+            for (int i = 0; i < cats.length; i++) {
+                if (cats[i].equals(existing.category)) {
+                    spCat.setSelection(i);
+                    break;
+                }
+            }
+        }
 
         EditText etTitle = new EditText(this);
         etTitle.setHint("消费项目（如：京沪高铁二等座）");
+        if (existing != null) etTitle.setText(existing.title);
+
         EditText etAmount = new EditText(this);
         etAmount.setHint("金额 (元)");
         etAmount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        if (existing != null) etAmount.setText(String.valueOf(existing.amount));
 
         box.addView(spCat);
         box.addView(etTitle);
         box.addView(etAmount);
 
         new AlertDialog.Builder(this)
-                .setTitle("新增旅行账目")
+                .setTitle(existing == null ? "新增旅行账目" : "编辑旅行账目")
                 .setView(box)
                 .setNegativeButton("取消", null)
-                .setPositiveButton("记录", (d, w) -> {
+                .setPositiveButton(existing == null ? "记录" : "保存", (d, w) -> {
                     String title = etTitle.getText().toString().trim();
                     String amtStr = etAmount.getText().toString().trim();
-                    if (TextUtils.isEmpty(title) || TextUtils.isEmpty(amtStr)) return;
+                    if (TextUtils.isEmpty(title) || TextUtils.isEmpty(amtStr)) {
+                        Toast.makeText(this, "请完整填写消费项目与金额", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     double amt = 0;
                     try { amt = Double.parseDouble(amtStr); } catch (Exception ignored) {}
-                    if (amt <= 0) return;
-                    repo.addExpense(spCat.getSelectedItem().toString(), title, amt);
+                    if (amt <= 0) {
+                        Toast.makeText(this, "金额必须大于 0", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    String cat = spCat.getSelectedItem().toString();
+                    if (existing == null) {
+                        repo.addExpense(cat, title, amt);
+                    } else {
+                        repo.updateExpense(existing.id, cat, title, amt);
+                    }
                     refreshTab();
                 }).show();
     }
 
-    private void showAddPackingDialog() {
+    private void showPackingDialog(PackingItem existing) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(48, 24, 48, 12);
 
         EditText etName = new EditText(this);
         etName.setHint("物品名称（如：抗高反氧气瓶）");
+        if (existing != null) etName.setText(existing.name);
+
         EditText etCat = new EditText(this);
         etCat.setHint("分类（证件 / 防护 / 摄影 / 日用）");
+        if (existing != null) etCat.setText(existing.category);
+
         box.addView(etName);
         box.addView(etCat);
 
         new AlertDialog.Builder(this)
-                .setTitle("添加出行装备清单")
+                .setTitle(existing == null ? "添加出行装备清单" : "编辑装备清单")
                 .setView(box)
                 .setNegativeButton("取消", null)
-                .setPositiveButton("添加", (d, w) -> {
+                .setPositiveButton(existing == null ? "添加" : "保存", (d, w) -> {
                     String n = etName.getText().toString().trim();
-                    if (TextUtils.isEmpty(n)) return;
+                    if (TextUtils.isEmpty(n)) {
+                        Toast.makeText(this, "物品名称不能为空", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     String c = etCat.getText().toString().trim();
-                    repo.addPackingItem(n, TextUtils.isEmpty(c) ? "日用" : c);
+                    String resolvedCat = TextUtils.isEmpty(c) ? "日用" : c;
+                    if (existing == null) {
+                        repo.addPackingItem(n, resolvedCat);
+                    } else {
+                        repo.updatePackingItem(existing.id, n, resolvedCat);
+                    }
                     refreshTab();
                 }).show();
     }
@@ -304,10 +364,17 @@ public class TripHubActivity extends AppCompatActivity {
                 btnGear.setLayoutParams(gearLp);
                 btnGear.setOnClickListener(v -> GearBundleSheet.show(TripHubActivity.this, tr.plan));
 
+                TextView btnRename = new TextView(TripHubActivity.this);
+                btnRename.setText("重命名");
+                btnRename.setTextColor(getResources().getColor(R.color.brand_primary));
+                btnRename.setPadding(24, 12, 8, 12);
+                btnRename.setTextSize(12f);
+                btnRename.setOnClickListener(v -> showRenameTripDialog(tr));
+
                 TextView btnDel = new TextView(TripHubActivity.this);
                 btnDel.setText("删除");
                 btnDel.setTextColor(getResources().getColor(R.color.accent_rose));
-                btnDel.setPadding(24, 12, 12, 12);
+                btnDel.setPadding(20, 12, 12, 12);
                 btnDel.setTextSize(12f);
                 btnDel.setOnClickListener(v -> {
                     repo.deleteTrip(tr.id);
@@ -316,6 +383,7 @@ public class TripHubActivity extends AppCompatActivity {
                 row.addView(btnMap);
                 row.addView(btnPdf);
                 row.addView(btnGear);
+                row.addView(btnRename);
                 row.addView(btnDel);
                 hsv.addView(row);
                 h.body.addView(hsv);
@@ -335,6 +403,12 @@ public class TripHubActivity extends AppCompatActivity {
                 amt.setTextSize(15f);
                 amt.getPaint().setFakeBoldText(true);
 
+                TextView edit = new TextView(TripHubActivity.this);
+                edit.setText("  编辑");
+                edit.setTextColor(getResources().getColor(R.color.brand_primary));
+                edit.setTextSize(12f);
+                edit.setOnClickListener(v -> showExpenseDialog(ex));
+
                 TextView del = new TextView(TripHubActivity.this);
                 del.setText("  删除");
                 del.setTextColor(getResources().getColor(R.color.text_tertiary));
@@ -345,6 +419,7 @@ public class TripHubActivity extends AppCompatActivity {
                 });
                 row.addView(t);
                 row.addView(amt);
+                row.addView(edit);
                 row.addView(del);
                 h.body.addView(row);
             } else {
@@ -372,6 +447,14 @@ public class TripHubActivity extends AppCompatActivity {
                     });
                     row.addView(buy);
                 }
+
+                TextView edit = new TextView(TripHubActivity.this);
+                edit.setText("编辑");
+                edit.setTextColor(getResources().getColor(R.color.brand_primary));
+                edit.setTextSize(12f);
+                edit.setPadding(10, 8, 10, 8);
+                edit.setOnClickListener(v -> showPackingDialog(pk));
+                row.addView(edit);
 
                 TextView del = new TextView(TripHubActivity.this);
                 del.setText("✕");

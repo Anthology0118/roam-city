@@ -12,6 +12,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.roamcity.ai.data.model.*;
+import com.roamcity.ai.security.CryptoVault;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -147,26 +148,32 @@ public class RoamRepository {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         String gid = "custom-" + UUID.randomUUID().toString().substring(0, 8);
         String[] parts = content.trim().split("\\n\\s*\\n+");
-        for (int i = 0; i < parts.length; i++) {
-            String block = parts[i].trim();
-            if (block.isEmpty()) continue;
-            String secTitle = "实用贴士";
-            String body = block;
-            if (block.startsWith("#")) {
-                int nl = block.indexOf('\n');
-                if (nl > 0) {
-                    secTitle = block.substring(0, nl).replace("#", "").trim();
-                    body = block.substring(nl + 1).trim();
+        db.beginTransaction();
+        try {
+            for (int i = 0; i < parts.length; i++) {
+                String block = parts[i].trim();
+                if (block.isEmpty()) continue;
+                String secTitle = "实用贴士";
+                String body = block;
+                if (block.startsWith("#")) {
+                    int nl = block.indexOf('\n');
+                    if (nl > 0) {
+                        secTitle = block.substring(0, nl).replace("#", "").trim();
+                        body = block.substring(nl + 1).trim();
+                    }
                 }
+                ContentValues cv = new ContentValues();
+                cv.put("id", gid + "-" + (i + 1));
+                cv.put("guide_id", gid);
+                cv.put("guide_title", title);
+                cv.put("category", category);
+                cv.put("section_title", secTitle);
+                cv.put("content", body);
+                db.insert("custom_guides", null, cv);
             }
-            ContentValues cv = new ContentValues();
-            cv.put("id", gid + "-" + (i + 1));
-            cv.put("guide_id", gid);
-            cv.put("guide_title", title);
-            cv.put("category", category);
-            cv.put("section_title", secTitle);
-            cv.put("content", body);
-            db.insert("custom_guides", null, cv);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
     }
 
@@ -300,26 +307,40 @@ public class RoamRepository {
         order.items = items;
 
         SQLiteDatabase db = dbHelper.getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        cv.put("order_no", order.orderNo);
-        cv.put("receiver", order.receiver);
-        cv.put("phone", order.phone);
-        cv.put("address", order.address);
-        cv.put("items_summary", order.itemsSummary);
-        cv.put("cover_image", order.coverImage);
-        cv.put("total_amount", order.totalAmount);
-        cv.put("discount_amount", order.discountAmount);
-        cv.put("status", order.status);
-        cv.put("pay_method", order.payMethod);
-        cv.put("tracking_no", order.trackingNo);
-        cv.put("created_at", order.createdAt);
-        cv.put("items_json", gson.toJson(items));
-        db.insert("shop_orders", null, cv);
+        db.beginTransaction();
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put("order_no", order.orderNo);
+            cv.put("receiver", order.receiver);
+            cv.put("phone", order.phone);
+            cv.put("address", order.address);
+            cv.put("items_summary", order.itemsSummary);
+            cv.put("cover_image", order.coverImage);
+            cv.put("total_amount", order.totalAmount);
+            cv.put("discount_amount", order.discountAmount);
+            cv.put("status", order.status);
+            cv.put("pay_method", order.payMethod);
+            cv.put("tracking_no", order.trackingNo);
+            cv.put("created_at", order.createdAt);
+            cv.put("items_json", gson.toJson(items));
+            db.insert("shop_orders", null, cv);
 
-        if (clearSelectedCart) removeCartSelected();
+            if (clearSelectedCart) {
+                db.delete("cart", "selected=1", null);
+            }
 
-        // Also record shopping expense into Trip Ledger
-        addExpense("购物", "文旅商城：" + (items.isEmpty() ? "严选商品" : items.get(0).title), finalAmount);
+            ContentValues exp = new ContentValues();
+            exp.put("category", "购物");
+            exp.put("title", "文旅商城：" + (items.isEmpty() ? "严选商品" : items.get(0).title));
+            exp.put("amount", (double) finalAmount);
+            exp.put("date", new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(new Date()));
+            db.insert("expenses", null, exp);
+
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        if (clearSelectedCart) refreshCartCount();
         return order;
     }
 
@@ -377,22 +398,28 @@ public class RoamRepository {
 
     public void saveAddress(AddressItem item) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
-        if (item.isDefault) {
-            ContentValues reset = new ContentValues();
-            reset.put("is_default", 0);
-            db.update("addresses", reset, null, null);
-        }
-        ContentValues cv = new ContentValues();
-        cv.put("receiver", item.receiver);
-        cv.put("phone", item.phone);
-        cv.put("region", item.region);
-        cv.put("detail", item.detail);
-        cv.put("tag", item.tag);
-        cv.put("is_default", item.isDefault ? 1 : 0);
-        if (item.id > 0) {
-            db.update("addresses", cv, "id=?", new String[]{String.valueOf(item.id)});
-        } else {
-            db.insert("addresses", null, cv);
+        db.beginTransaction();
+        try {
+            if (item.isDefault) {
+                ContentValues reset = new ContentValues();
+                reset.put("is_default", 0);
+                db.update("addresses", reset, null, null);
+            }
+            ContentValues cv = new ContentValues();
+            cv.put("receiver", item.receiver);
+            cv.put("phone", item.phone);
+            cv.put("region", item.region);
+            cv.put("detail", item.detail);
+            cv.put("tag", item.tag);
+            cv.put("is_default", item.isDefault ? 1 : 0);
+            if (item.id > 0) {
+                db.update("addresses", cv, "id=?", new String[]{String.valueOf(item.id)});
+            } else {
+                db.insert("addresses", null, cv);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
     }
 
@@ -512,6 +539,13 @@ public class RoamRepository {
         dbHelper.getWritableDatabase().delete("trips", "id=?", new String[]{id});
     }
 
+    public void updateTripTitle(String id, String newTitle) {
+        if (id == null || newTitle == null || newTitle.trim().isEmpty()) return;
+        ContentValues cv = new ContentValues();
+        cv.put("title", newTitle.trim());
+        dbHelper.getWritableDatabase().update("trips", cv, "id=?", new String[]{id});
+    }
+
     public List<ExpenseItem> getExpenses() {
         List<ExpenseItem> list = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -536,6 +570,14 @@ public class RoamRepository {
         cv.put("amount", amount);
         cv.put("date", new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(new Date()));
         dbHelper.getWritableDatabase().insert("expenses", null, cv);
+    }
+
+    public void updateExpense(long id, String category, String title, double amount) {
+        ContentValues cv = new ContentValues();
+        cv.put("category", category);
+        cv.put("title", title);
+        cv.put("amount", amount);
+        dbHelper.getWritableDatabase().update("expenses", cv, "id=?", new String[]{String.valueOf(id)});
     }
 
     public void deleteExpense(long id) {
@@ -566,6 +608,13 @@ public class RoamRepository {
         cv.put("checked", 0);
         cv.put("related_product_id", "");
         dbHelper.getWritableDatabase().insert("packing_items", null, cv);
+    }
+
+    public void updatePackingItem(long id, String name, String category) {
+        ContentValues cv = new ContentValues();
+        cv.put("name", name);
+        cv.put("category", category);
+        dbHelper.getWritableDatabase().update("packing_items", cv, "id=?", new String[]{String.valueOf(id)});
     }
 
     public void togglePackingItem(long id, boolean checked) {
@@ -713,5 +762,218 @@ public class RoamRepository {
 
     private String nowStr() {
         return new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA).format(new Date());
+    }
+
+    // ---- Users (PBKDF2 Local Auth + Remote Sync) ----
+    public static class UserAuthResult {
+        public boolean ok;
+        public String message;
+        public long userId;
+        public String phone;
+        public String username;
+        public String nickname;
+        public String bio;
+    }
+
+    public UserAuthResult registerLocalUser(String phone, String password, String nickname, String bio) {
+        UserAuthResult res = new UserAuthResult();
+        String cleanPhone = phone != null ? phone.trim() : "";
+        String cleanNick = nickname != null ? nickname.trim() : "";
+        String cleanBio = (bio != null && !bio.trim().isEmpty()) ? bio.trim() : "探索山河湖海 · 记录每一程风景";
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        try (Cursor c = db.rawQuery("SELECT id FROM users WHERE phone=?", new String[]{cleanPhone})) {
+            if (c.moveToFirst()) {
+                res.ok = false;
+                res.message = "该手机号已注册，请直接登录";
+                return res;
+            }
+        }
+        String salt = CryptoVault.generateSalt();
+        String digest = CryptoVault.hashPassword(password, salt);
+        String uname = "u_" + cleanPhone;
+        ContentValues cv = new ContentValues();
+        cv.put("phone", cleanPhone);
+        cv.put("username", uname);
+        cv.put("nickname", cleanNick);
+        cv.put("bio", cleanBio);
+        cv.put("password_salt", salt);
+        cv.put("password_hash", digest);
+        cv.put("role", "USER");
+        cv.put("created_at", nowStr());
+        long rowId = db.insert("users", null, cv);
+        if (rowId <= 0) {
+            res.ok = false;
+            res.message = "本地账户写入失败";
+            return res;
+        }
+        res.ok = true;
+        res.message = "注册成功";
+        res.userId = rowId;
+        res.phone = cleanPhone;
+        res.username = uname;
+        res.nickname = cleanNick;
+        res.bio = cleanBio;
+        return res;
+    }
+
+    public UserAuthResult verifyLocalUser(String account, String password) {
+        UserAuthResult res = new UserAuthResult();
+        String acc = account != null ? account.trim() : "";
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor c = db.rawQuery(
+                "SELECT id, phone, username, nickname, bio, password_salt, password_hash FROM users WHERE phone=? OR username=?",
+                new String[]{acc, acc})) {
+            if (!c.moveToFirst()) {
+                res.ok = false;
+                res.message = "账号不存在，请先注册或使用默认账号 13800138000";
+                return res;
+            }
+            long uid = c.getLong(0);
+            String phone = c.getString(1);
+            String uname = c.getString(2);
+            String nick = c.getString(3);
+            String bio = c.getString(4);
+            String salt = c.getString(5);
+            String expected = c.getString(6);
+            if (!CryptoVault.verifyPassword(password, salt, expected)) {
+                res.ok = false;
+                res.message = "密码不正确";
+                return res;
+            }
+            res.ok = true;
+            res.message = "登录成功";
+            res.userId = uid;
+            res.phone = phone;
+            res.username = uname;
+            res.nickname = nick;
+            res.bio = bio;
+            return res;
+        }
+    }
+
+    public void upsertRemoteUser(String phone, String username, String nickname, String bio, String rawPasswordIfKnown) {
+        if (phone == null || phone.trim().isEmpty()) return;
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        String cleanPhone = phone.trim();
+        boolean exists = false;
+        try (Cursor c = db.rawQuery("SELECT id FROM users WHERE phone=?", new String[]{cleanPhone})) {
+            exists = c.moveToFirst();
+        }
+        ContentValues cv = new ContentValues();
+        cv.put("username", username != null && !username.isEmpty() ? username : "u_" + cleanPhone);
+        cv.put("nickname", nickname != null && !nickname.isEmpty() ? nickname : "山河漫游者");
+        cv.put("bio", bio != null ? bio : "");
+        if (rawPasswordIfKnown != null && !rawPasswordIfKnown.isEmpty()) {
+            String salt = CryptoVault.generateSalt();
+            cv.put("password_salt", salt);
+            cv.put("password_hash", CryptoVault.hashPassword(rawPasswordIfKnown, salt));
+        }
+        if (exists) {
+            db.update("users", cv, "phone=?", new String[]{cleanPhone});
+        } else {
+            cv.put("phone", cleanPhone);
+            if (!cv.containsKey("password_salt")) {
+                String salt = CryptoVault.generateSalt();
+                cv.put("password_salt", salt);
+                cv.put("password_hash", CryptoVault.hashPassword(UUID.randomUUID().toString(), salt));
+            }
+            cv.put("role", "USER");
+            cv.put("created_at", nowStr());
+            db.insert("users", null, cv);
+        }
+    }
+
+    public void updateLocalUserProfile(String phone, String nickname, String bio) {
+        if (phone == null || phone.trim().isEmpty()) return;
+        ContentValues cv = new ContentValues();
+        cv.put("nickname", nickname);
+        cv.put("bio", bio);
+        dbHelper.getWritableDatabase().update("users", cv, "phone=?", new String[]{phone.trim()});
+    }
+
+    // ---- Network Cache (SQLite offline backing store) ----
+    public void putNetworkCache(String key, String payloadJson, String sourceUrl) {
+        if (key == null || payloadJson == null) return;
+        ContentValues cv = new ContentValues();
+        cv.put("cache_key", key);
+        cv.put("payload_json", payloadJson);
+        cv.put("source_url", sourceUrl != null ? sourceUrl : "");
+        cv.put("updated_at", System.currentTimeMillis());
+        dbHelper.getWritableDatabase().insertWithOnConflict("network_cache", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    public String getNetworkCache(String key) {
+        if (key == null) return null;
+        try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT payload_json FROM network_cache WHERE cache_key=?", new String[]{key})) {
+            if (c.moveToFirst()) return c.getString(0);
+        }
+        return null;
+    }
+
+    public synchronized void mergeRemoteSpots(List<Spot> remoteSpots) {
+        if (remoteSpots == null || remoteSpots.isEmpty()) return;
+        for (Spot remote : remoteSpots) {
+            if (remote == null || remote.id == null) continue;
+            Spot local = spotMap.get(remote.id);
+            if (local != null) {
+                local.price = remote.price;
+                local.rating = remote.rating;
+                local.views = remote.views;
+                local.daily_stock = remote.daily_stock;
+                if (remote.description != null && !remote.description.isEmpty()) {
+                    local.description = remote.description;
+                }
+            } else {
+                if (remote.scene_webp == null || remote.scene_webp.isEmpty()) {
+                    remote.scene_webp = remote.scene != null ? remote.scene.replace(".jpg", ".webp") : "gugong.webp";
+                }
+                spots.add(remote);
+                spotMap.put(remote.id, remote);
+            }
+        }
+    }
+
+    // ---- Search History (ListView + SQLite CRUD) ----
+    public void recordSearchHistory(String keyword, int resultCount) {
+        if (keyword == null || keyword.trim().isEmpty()) return;
+        String kw = keyword.trim();
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete("search_history", "keyword=?", new String[]{kw});
+            ContentValues cv = new ContentValues();
+            cv.put("keyword", kw);
+            cv.put("result_count", resultCount);
+            cv.put("searched_at", nowStr());
+            db.insert("search_history", null, cv);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public List<SearchHistoryItem> getSearchHistory() {
+        List<SearchHistoryItem> list = new ArrayList<>();
+        try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT id, keyword, result_count, searched_at FROM search_history ORDER BY id DESC LIMIT 20", null)) {
+            while (c.moveToNext()) {
+                SearchHistoryItem it = new SearchHistoryItem();
+                it.id = c.getLong(0);
+                it.keyword = c.getString(1);
+                it.resultCount = c.getInt(2);
+                it.searchedAt = c.getString(3);
+                list.add(it);
+            }
+        }
+        return list;
+    }
+
+    public void deleteSearchHistory(long id) {
+        dbHelper.getWritableDatabase().delete("search_history", "id=?", new String[]{String.valueOf(id)});
+    }
+
+    public void clearSearchHistory() {
+        dbHelper.getWritableDatabase().delete("search_history", null, null);
     }
 }

@@ -13,6 +13,7 @@ import androidx.core.view.WindowCompat;
 
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.databinding.ActivitySplashBinding;
+import com.roamcity.ai.security.AuthManager;
 import com.roamcity.ai.ui.main.MainActivity;
 
 public class SplashActivity extends AppCompatActivity {
@@ -42,7 +43,7 @@ public class SplashActivity extends AppCompatActivity {
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             boolean seenOb = prefs.getBoolean("seen_onboarding", false);
-            boolean loggedIn = prefs.getBoolean("logged_in", false);
+            boolean loggedIn = AuthManager.isLoggedIn(this);
             Intent next;
             if (!seenOb) {
                 next = new Intent(this, OnboardingActivity.class);
