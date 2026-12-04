@@ -52,7 +52,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🤖 RoamCity Copilot"
+                    android:text="✨ 漫游小助手"
                     android:textColor="@color/brand_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -70,7 +70,7 @@
                     android:id="@+id/btnToggleTrace"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="推理轨迹 ▾"
+                    android:text="规划过程 ▾"
                     android:textColor="@color/brand_primary"
                     android:textSize="11sp" />
             </LinearLayout>

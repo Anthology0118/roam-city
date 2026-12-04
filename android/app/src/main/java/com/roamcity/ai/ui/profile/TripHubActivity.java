@@ -258,7 +258,7 @@ public class TripHubActivity extends AppCompatActivity {
 
             new AlertDialog.Builder(this)
                     .setTitle("PDF 路书生成成功")
-                    .setMessage("A4 矢量路书已保存至：\n" + pdf.getName() + "\n含 2-opt 里程统计、逐日站点、二维码与装备账本快照。")
+                    .setMessage("A4 矢量路书已保存至：\n" + pdf.getName() + "\n含行程里程统计、逐日站点、二维码与装备账本快照。")
                     .setPositiveButton("直接打开 / 打印", (d, w) -> {
                         try {
                             startActivity(Intent.createChooser(share, "查看出行路书 PDF"));

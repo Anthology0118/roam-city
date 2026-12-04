@@ -33,6 +33,7 @@ import com.roamcity.ai.data.model.ChatMessage;
 import com.roamcity.ai.data.model.ItineraryPlan;
 import com.roamcity.ai.databinding.FragmentAiPlannerBinding;
 import com.roamcity.ai.net.ApiClient;
+import com.roamcity.ai.security.AuthManager;
 import com.roamcity.ai.ui.mall.GearBundleSheet;
 import com.roamcity.ai.ui.map.Map3DActivity;
 import com.roamcity.ai.ui.profile.BookingActivity;
@@ -101,8 +102,8 @@ public class AiPlannerFragment extends Fragment {
         ChatMessage welcome = new ChatMessage();
         welcome.isUser = false;
         welcome.modeTag = "系统就绪";
-        welcome.text = "你好！我是 **RoamCity AI 行程规划师**。\n\n"
-                + "我可以结合 **126 个全国地标** 与 **Hybrid RRF 攻略知识库**，在本地离线或远端 FastAPI 模式下，为你实时规划包含 **2-opt 最优路径求解** 与预算拆解的逐日方案。\n\n"
+        welcome.text = "你好！我是 **漫游 AI 行程规划师**。\n\n"
+                + "我可以结合 **全国 126 处精选地标** 与 **实用避坑攻略**，为你一键规划顺路不绕弯的逐日行程与预算参考。\n\n"
                 + "点击上方快捷指令或直接告诉我你的目的地与天数吧！";
         messages.add(welcome);
         adapter.notifyDataSetChanged();
@@ -154,8 +155,8 @@ public class AiPlannerFragment extends Fragment {
     private void updateEngineBadge() {
         boolean remote = repo.getPrefs().getBoolean("use_remote_backend", false);
         binding.tvEngineBadge.setText(remote
-                ? "远端 SSE Agent 模式 · 自动兜底离线 2-opt"
-                : "本地确定性引擎 · ReAct + 2-opt TSP + RRF");
+                ? "云端智能规划 · 离线自动切换"
+                : "智能路线规划 · 景点推荐 · 行程一键生成");
     }
 
     private void sendQuery(String query) {
@@ -170,7 +171,7 @@ public class AiPlannerFragment extends Fragment {
         ChatMessage botMsg = new ChatMessage();
         botMsg.isUser = false;
         botMsg.modeTag = "思考中...";
-        botMsg.text = "正在分析需求并检索知识库...";
+        botMsg.text = "正在为你挑选景点并规划路线...";
         messages.add(botMsg);
         int botPos = messages.size() - 1;
         adapter.notifyDataSetChanged();
@@ -233,25 +234,25 @@ public class AiPlannerFragment extends Fragment {
         box.setPadding(48, 36, 48, 36);
 
         TextView head = new TextView(requireContext());
-        head.setText("AI 引擎与模型接口配置");
+        head.setText("智能规划服务设置");
         head.setTextSize(17f);
         head.setTextColor(getResources().getColor(R.color.text_primary));
         box.addView(head);
 
         CheckBox cbRemote = new CheckBox(requireContext());
-        cbRemote.setText("启用远端 FastAPI SSE 流式规划");
+        cbRemote.setText("开启云端智能规划服务");
         cbRemote.setChecked(prefs.getBoolean("use_remote_backend", false));
 
         EditText etUrl = new EditText(requireContext());
-        etUrl.setHint("FastAPI 后端地址（如 http://10.0.2.2:8000）");
+        etUrl.setHint("云端服务地址（选填）");
         etUrl.setText(prefs.getString("backend_url", "http://10.0.2.2:8000"));
 
         EditText etKey = new EditText(requireContext());
-        etKey.setHint("LLM API Key（选填，覆盖后端环境变量）");
-        etKey.setText(prefs.getString("llm_api_key", ""));
+        etKey.setHint("自定义访问密钥（选填）");
+        etKey.setText(AuthManager.getDecryptedApiKey(requireContext()));
 
         EditText etModel = new EditText(requireContext());
-        etModel.setHint("模型名称（如 deepseek-chat / gpt-4o-mini）");
+        etModel.setHint("自定义模型名称（选填）");
         etModel.setText(prefs.getString("llm_model", ""));
 
         box.addView(cbRemote);
@@ -273,12 +274,12 @@ public class AiPlannerFragment extends Fragment {
             prefs.edit()
                     .putBoolean("use_remote_backend", cbRemote.isChecked())
                     .putString("backend_url", etUrl.getText().toString().trim())
-                    .putString("llm_api_key", etKey.getText().toString().trim())
                     .putString("llm_model", etModel.getText().toString().trim())
                     .apply();
+            AuthManager.saveEncryptedApiKey(requireContext(), etKey.getText().toString().trim());
             updateEngineBadge();
             dialog.dismiss();
-            Toast.makeText(requireContext(), "AI 引擎配置已保存", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "规划服务设置已保存", Toast.LENGTH_SHORT).show();
         });
         box.addView(btnSave);
         dialog.setContentView(box);
@@ -312,7 +313,7 @@ public class AiPlannerFragment extends Fragment {
                 h.btnToggleTrace.setOnClickListener(v -> {
                     boolean shown = h.tvTraceBox.getVisibility() == View.VISIBLE;
                     h.tvTraceBox.setVisibility(shown ? View.GONE : View.VISIBLE);
-                    h.btnToggleTrace.setText(shown ? "推理轨迹 ▾" : "收起轨迹 ▴");
+                    h.btnToggleTrace.setText(shown ? "规划过程 ▾" : "收起过程 ▴");
                 });
             } else {
                 h.btnToggleTrace.setVisibility(View.GONE);
@@ -322,7 +323,7 @@ public class AiPlannerFragment extends Fragment {
             if (m.plan != null && m.plan.days != null && !m.plan.days.isEmpty()) {
                 h.cardPlanActions.setVisibility(View.VISIBLE);
                 h.tvPlanSummary.setText(String.format(Locale.CHINA,
-                        "🗺️ 2-opt 路线：%d 天 · 门票 ¥%d · 优化里程 %.1fkm（省 %.1fkm）",
+                        "🗺️ 推荐行程：%d 天 · 门票 ¥%d · 总里程 %.1fkm（省 %.1fkm）",
                         m.plan.days_requested, m.plan.total_ticket_cost,
                         m.plan.optimized_distance_km, m.plan.distance_saved_km));
 

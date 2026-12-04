@@ -32,7 +32,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="真实旅记 · 混合检索攻略库 · 126座地标超清画廊"
+                android:text="真实旅记 · 精选避坑攻略 · 126座地标超清画廊"
                 android:textColor="@color/text_tertiary"
                 android:textSize="12sp" />
 
@@ -49,11 +49,11 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    app:scenicBadge="RAG引擎"
+                    app:scenicBadge="攻略"
                     app:scenicCompact="true"
                     app:scenicImage="greatwall.webp"
-                    app:scenicSubtitle="BM25+向量 RRF 检索"
-                    app:scenicTitle="📚 攻略知识库" />
+                    app:scenicSubtitle="避坑指南 · 实用贴士"
+                    app:scenicTitle="📚 深度攻略库" />
 
                 <com.roamcity.ai.view.ScenicButtonView
                     android:id="@+id/cardGalleryEntry"

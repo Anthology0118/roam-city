@@ -46,16 +46,17 @@ public class MountainRadarView extends View {
     }
 
     private void init() {
-        bgPaint.setColor(0xFF0F172A);
+        bgPaint.setColor(0xFFEFF6F4);
         ringPaint.setStyle(Paint.Style.STROKE);
-        ringPaint.setColor(0x446366F1);
+        ringPaint.setColor(0x380F766E);
         ringPaint.setStrokeWidth(2f);
 
-        textPaint.setColor(0xFFCBD5E1);
+        textPaint.setColor(0xFF132A2E);
         textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setFakeBoldText(true);
 
-        blipPaint.setColor(0xFF38BDF8);
-        lockPaint.setColor(0xFFF97316);
+        blipPaint.setColor(0xFF0284C7);
+        lockPaint.setColor(0xFFD97706);
     }
 
     public void setHeadingAndBlips(float headingDeg, List<RadarBlip> blips) {
@@ -78,7 +79,7 @@ public class MountainRadarView extends View {
 
         // Sweep FOV cone (-25..+25 deg straight ahead)
         sweepRect.set(cx - r, cy - r, cx + r, cy + r);
-        sweepPaint.setShader(new SweepGradient(cx, cy, new int[]{0x004F46E5, 0x5522D3EE, 0x004F46E5}, new float[]{0f, 0.5f, 1f}));
+        sweepPaint.setShader(new SweepGradient(cx, cy, new int[]{0x000F766E, 0x4414B8A6, 0x000F766E}, new float[]{0f, 0.5f, 1f}));
         canvas.drawArc(sweepRect, -112f, 44f, true, sweepPaint);
 
         // Concentric distance rings
@@ -92,13 +93,14 @@ public class MountainRadarView extends View {
 
         // Forward aiming cone borders
         Paint aimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        aimPaint.setColor(0x8822D3EE);
+        aimPaint.setColor(0x990F766E);
         aimPaint.setStrokeWidth(3f);
         canvas.drawLine(cx, cy, cx, cy - r, aimPaint);
 
         // Cardinal directions rotating relative to heading
         String[] dirs = {"北 N", "东 E", "南 S", "西 W"};
         float[] dirAngles = {0f, 90f, 180f, 270f};
+        textPaint.setColor(0xFF132A2E);
         textPaint.setTextSize(28f);
         for (int i = 0; i < 4; i++) {
             double rad = Math.toRadians(dirAngles[i] - headingDeg - 90f);
@@ -118,19 +120,19 @@ public class MountainRadarView extends View {
 
             if (b.locked) {
                 canvas.drawCircle(bx, by, 18f, lockPaint);
-                textPaint.setColor(0xFFFDE68A);
+                textPaint.setColor(0xFFB45309);
                 canvas.drawText(b.name, bx, by - 24f, textPaint);
             } else {
                 canvas.drawCircle(bx, by, 10f, blipPaint);
-                textPaint.setColor(0xFF94A3B8);
+                textPaint.setColor(0xFF4A5D61);
                 canvas.drawText(b.name, bx, by - 14f, textPaint);
             }
         }
-        textPaint.setColor(0xFFCBD5E1);
+        textPaint.setColor(0xFF132A2E);
 
         // Center dot
         Paint centerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        centerPaint.setColor(0xFFFFFFFF);
+        centerPaint.setColor(0xFF0F766E);
         canvas.drawCircle(cx, cy, 9f, centerPaint);
     }
 }

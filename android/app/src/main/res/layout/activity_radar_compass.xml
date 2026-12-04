@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootRadarCompass"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/brand_slate"
-    android:orientation="vertical"
-    android:paddingTop="28dp">
+    android:background="@color/bg_page"
+    android:orientation="vertical">
 
     <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="58dp"
+        android:background="@color/bg_surface"
         android:gravity="center_vertical"
         android:paddingHorizontal="12dp">
 
@@ -18,23 +19,23 @@
             android:id="@+id/btnBack"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/bg_glass_pill"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_back"
             android:src="@drawable/ic_back"
-            app:tint="@android:color/white" />
+            app:tint="@color/text_primary" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🧭 山河方位雷达 HUD"
-                android:textColor="@android:color/white"
+                android:text="🧭 山河方位罗盘"
+                android:textColor="@color/text_primary"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -43,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="朝向 0° 北 · 参考基站：北京"
-                android:textColor="#94A3B8"
+                android:textColor="@color/text_tertiary"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -51,36 +52,50 @@
             android:id="@+id/btnSwitchAnchor"
             android:layout_width="wrap_content"
             android:layout_height="32dp"
-            android:background="@drawable/bg_glass_pill"
+            android:background="@drawable/bg_tag_indigo"
             android:gravity="center"
             android:paddingHorizontal="12dp"
             android:text="切换位置 ▾"
-            android:textColor="@android:color/white"
-            android:textSize="12sp" />
+            android:textColor="@color/brand_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Radar View -->
-    <com.roamcity.ai.view.MountainRadarView
-        android:id="@+id/radarView"
+    <!-- Radar View inside Light Card -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_margin="12dp"
-        android:layout_weight="1" />
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        app:cardBackgroundColor="@color/bg_surface"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/border_subtle"
+        app:strokeWidth="1dp">
 
-    <!-- Manual Heading Slider (Sensor + Emulator friendly) -->
+        <com.roamcity.ai.view.MountainRadarView
+            android:id="@+id/radarView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="8dp" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Manual Heading Slider -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="18dp"
-        android:paddingBottom="8dp">
+        android:paddingTop="10dp"
+        android:paddingBottom="4dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="手动扫描方位"
-            android:textColor="#CBD5E1"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
         <SeekBar
@@ -98,11 +113,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="14dp"
-        android:layout_marginBottom="18dp"
-        app:cardBackgroundColor="#1E293B"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="16dp"
+        app:cardBackgroundColor="@color/bg_surface"
         app:cardCornerRadius="18dp"
-        app:cardElevation="4dp"
-        app:strokeColor="#334155"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/border_subtle"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -128,7 +144,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:textColor="@android:color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -137,7 +153,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="#CBD5E1"
+                android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
             <LinearLayout
@@ -164,10 +180,10 @@
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_glass_pill"
+                    android:background="@drawable/bg_tag_indigo"
                     android:gravity="center"
                     android:text="飞往 3D 沙盘"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/brand_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>

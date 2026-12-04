@@ -25,7 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="系统与 AI 引擎设置"
+            android:text="系统与偏好设置"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -111,7 +111,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="启用远端 FastAPI Agent"
+                            android:text="开启云端智能规划服务"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -127,21 +127,21 @@
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
                         android:layout_marginTop="10dp"
-                        android:hint="FastAPI URL (http://10.0.2.2:8000)"
+                        android:hint="云端服务地址（选填，默认离线运行）"
                         android:textSize="13sp" />
 
                     <EditText
                         android:id="@+id/etLlmUrl"
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
-                        android:hint="LLM Base URL（选填）"
+                        android:hint="自定义服务地址（选填）"
                         android:textSize="13sp" />
 
                     <EditText
                         android:id="@+id/etLlmKey"
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
-                        android:hint="LLM API Key（选填）"
+                        android:hint="自定义访问密钥（选填）"
                         android:inputType="textPassword"
                         android:textSize="13sp" />
 
@@ -149,7 +149,7 @@
                         android:id="@+id/etLlmModel"
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
-                        android:hint="LLM 模型名（如 deepseek-chat）"
+                        android:hint="自定义模型名称（选填）"
                         android:textSize="13sp" />
 
                     <LinearLayout
@@ -166,7 +166,7 @@
                             android:layout_weight="1"
                             android:background="@color/brand_primary_soft"
                             android:gravity="center"
-                            android:text="测试后端连通性"
+                            android:text="检测服务连接"
                             android:textColor="@color/brand_primary_dark"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -200,7 +200,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:gravity="center"
-                android:text="漫游城市 AI (RoamCity Android) v2.0.0\n126 地标离线引擎 + 3D 三级阶梯沙盘 + 文旅商城"
+                android:text="漫游城市 AI v2.0.0\n覆盖全国 126 处精选地标 · 3D 立体沙盘 · 文旅严选"
                 android:textColor="@color/text_tertiary"
                 android:textSize="12sp" />
         </LinearLayout>

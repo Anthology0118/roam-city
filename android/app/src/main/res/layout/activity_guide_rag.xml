@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="RAG 深度攻略库"
+            android:text="精选旅行攻略库"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -38,7 +38,7 @@
             android:background="@drawable/bg_btn_primary"
             android:gravity="center"
             android:paddingHorizontal="12dp"
-            android:text="+ 导入攻略"
+            android:text="+ 分享攻略"
             android:textColor="@android:color/white"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -77,21 +77,21 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Hybrid RRF 双路融合" />
+                android:text="智能综合" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipBm25"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="BM25 词法精确" />
+                android:text="精准匹配" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipVector"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="N-gram 语义检索" />
+                android:text="相关主题" />
         </com.google.android.material.chip.ChipGroup>
     </LinearLayout>
 

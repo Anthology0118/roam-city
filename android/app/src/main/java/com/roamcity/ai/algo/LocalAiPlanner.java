@@ -18,7 +18,7 @@ public class LocalAiPlanner {
     public static ChatMessage planOffline(String query, List<Spot> allSpots, List<GuideChunk> allGuides) {
         ChatMessage msg = new ChatMessage();
         msg.isUser = false;
-        msg.modeTag = "本地确定性引擎 (2-opt + Hybrid RAG)";
+        msg.modeTag = "智能行程助手";
 
         int days = 3;
         Matcher dm = Pattern.compile("(\\d+)\\s*[天日]").matcher(query);
@@ -79,21 +79,21 @@ public class LocalAiPlanner {
             matched.add(s);
         }
 
-        msg.traces.add("🔧 [Tool Call] search_spots(cat=" + (catFilter == null ? "全部" : catFilter)
-                + ", budget=" + (budget == null ? "不限" : budget) + ") → 命中 " + matched.size() + " 处候选景点");
+        msg.traces.add("🔍 已按条件筛选精选景点（类型：" + (catFilter == null ? "全部" : catFilter)
+                + "，预算：" + (budget == null ? "不限" : "¥" + budget) + "），找到 " + matched.size() + " 处候选");
 
         double maxHours = (query.contains("不累") || query.contains("带娃") || query.contains("轻松")) ? 6.0 : 8.5;
         ItineraryPlan plan = RoutePlanner2Opt.buildItinerary(matched, days, budget, maxHours, startSpotId);
         msg.plan = plan;
-        msg.traces.add(String.format(Locale.CHINA, "🧮 [Tool Output] optimize_route_2opt → 总跨度 %.1f km（比贪心减少绕行 %.1f km）",
+        msg.traces.add(String.format(Locale.CHINA, "🧭 已完成顺路排线：总行程 %.1f km（为您少走 %.1f km 冤枉路）",
                 plan.optimized_distance_km, plan.distance_saved_km));
 
         List<GuideChunk> ragHits = HybridRagEngine.search(allGuides, query, "hybrid", 2);
-        msg.traces.add("📚 [Tool Output] hybrid_search_guides → 命中 " + ragHits.size() + " 条避坑攻略切片");
+        msg.traces.add("📚 已匹配 " + ragHits.size() + " 条实用出行避坑贴士");
 
         StringBuilder sb = new StringBuilder();
-        sb.append("### ✨ 为你定制的 ").append(plan.days.size()).append(" 日确定性行程方案\n\n");
-        sb.append(String.format(Locale.CHINA, "> 总路线跨度 **%.1f km**（2-opt 省路 **%.1f km**） · 门票合计 **¥%d**\n\n",
+        sb.append("### ✨ 为你定制的 ").append(plan.days.size()).append(" 日顺路行程方案\n\n");
+        sb.append(String.format(Locale.CHINA, "> 总行程约 **%.1f km**（已为您省路 **%.1f km**） · 门票预计 **¥%d**\n\n",
                 plan.optimized_distance_km, plan.distance_saved_km, plan.total_ticket_cost));
 
         sb.append("| 日程 | 景点 | 门票 | 建议时长 | 跨段交通 |\n");
@@ -109,7 +109,7 @@ public class LocalAiPlanner {
         }
 
         if (!ragHits.isEmpty()) {
-            sb.append("\n### 🛡️ 攻略库避坑贴士\n");
+            sb.append("\n### 🛡️ 出行避坑贴士\n");
             for (int i = 0; i < ragHits.size(); i++) {
                 GuideChunk g = ragHits.get(i);
                 sb.append("- **[").append(i + 1).append("] ").append(g.guide_title).append(" · ").append(g.section_title)

@@ -118,7 +118,7 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onFailure(int httpCode, String message, boolean networkUnreachable) {
                 if (networkUnreachable) {
-                    Toast.makeText(LoginActivity.this, "后端服务暂不可达，已自动切换本地 SQLite 安全认证", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(LoginActivity.this, "云端暂未连接，已使用本地账号登录", Toast.LENGTH_SHORT).show();
                     performLocalAuth(account, password, nickname, bio);
                 } else {
                     setLoading(false);

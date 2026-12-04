@@ -455,7 +455,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="山河探索与实验室"
+                    android:text="更多探索工具"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -545,7 +545,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="罗盘方位HUD"
+                                android:text="实景罗盘寻峰"
                                 android:textColor="@color/text_tertiary"
                                 android:textSize="10.5sp" />
                         </LinearLayout>
@@ -587,7 +587,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="2-opt动画"
+                                android:text="路线优化"
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -595,7 +595,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="路径解结演示"
+                                android:text="多城顺路演示"
                                 android:textColor="@color/text_tertiary"
                                 android:textSize="10.5sp" />
                         </LinearLayout>
@@ -719,7 +719,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:text="离线攻略 RAG 知识库"
+                        android:text="旅行避坑攻略库"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp" />
 
@@ -753,7 +753,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:text="系统设置（深色主题 / AI 接口）"
+                        android:text="系统设置（深色主题 / 偏好）"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp" />
 

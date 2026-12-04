@@ -35,6 +35,7 @@ import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.ActivityRadarCompassBinding;
 import com.roamcity.ai.ui.map.Map3DActivity;
+import com.roamcity.ai.ui.theme.ScenicThemeManager;
 import com.roamcity.ai.view.MountainRadarView;
 
 import java.util.ArrayList;
@@ -74,9 +75,14 @@ public class RadarCompassActivity extends AppCompatActivity implements SensorEve
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         binding = ActivityRadarCompassBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        ScenicThemeManager.getThemeLive(this).observe(this, theme -> {
+            if (theme != null) {
+                binding.rootRadarCompass.setBackgroundColor(ScenicThemeManager.resolvePageBg(this, theme));
+            }
+        });
 
         repo = RoamRepository.getInstance(this);
         sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);

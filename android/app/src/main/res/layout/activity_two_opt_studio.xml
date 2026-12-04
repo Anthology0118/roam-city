@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootTwoOptStudio"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/brand_slate"
-    android:orientation="vertical"
-    android:paddingTop="28dp">
+    android:background="@color/bg_page"
+    android:orientation="vertical">
 
     <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="56dp"
+        android:background="@color/bg_surface"
         android:gravity="center_vertical"
         android:paddingHorizontal="12dp">
 
@@ -18,18 +19,18 @@
             android:id="@+id/btnBack"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/bg_glass_pill"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_back"
             android:src="@drawable/ic_back"
-            app:tint="@android:color/white" />
+            app:tint="@color/text_primary" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="⚡ 2-opt TSP 路径解结动画演播室"
-            android:textColor="@android:color/white"
+            android:text="🗺️ 多城顺路路线优化演示"
+            android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -37,30 +38,43 @@
             android:id="@+id/btnShuffle8"
             android:layout_width="wrap_content"
             android:layout_height="32dp"
-            android:background="@drawable/bg_glass_pill"
+            android:background="@drawable/bg_tag_indigo"
             android:gravity="center"
             android:paddingHorizontal="12dp"
             android:text="随机8城"
-            android:textColor="@android:color/white"
-            android:textSize="12sp" />
+            android:textColor="@color/brand_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Live Canvas -->
-    <com.roamcity.ai.view.TwoOptCanvasView
-        android:id="@+id/canvasTwoOpt"
+    <!-- Live Canvas inside Light Card -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        app:cardBackgroundColor="@color/bg_surface"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/border_subtle"
+        app:strokeWidth="1dp">
+
+        <com.roamcity.ai.view.TwoOptCanvasView
+            android:id="@+id/canvasTwoOpt"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </com.google.android.material.card.MaterialCardView>
 
     <!-- Bottom Controls & Telemetry -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="14dp"
-        app:cardBackgroundColor="#1E293B"
+        app:cardBackgroundColor="@color/bg_surface"
         app:cardCornerRadius="18dp"
-        app:cardElevation="4dp"
-        app:strokeColor="#334155"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/border_subtle"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -74,7 +88,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="步骤 1 / 1"
-                android:textColor="#38BDF8"
+                android:textColor="@color/brand_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -83,7 +97,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@android:color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -92,7 +106,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="#34D399"
+                android:textColor="@color/accent_emerald"
                 android:textSize="12sp" />
 
             <LinearLayout
@@ -109,7 +123,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/bg_btn_primary"
                     android:gravity="center"
-                    android:text="⏸ 暂停演播"
+                    android:text="⏸ 暂停演示"
                     android:textColor="@android:color/white"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -120,11 +134,12 @@
                     android:layout_height="40dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="0.8"
-                    android:background="@drawable/bg_glass_pill"
+                    android:background="@drawable/bg_tag_indigo"
                     android:gravity="center"
                     android:text="单步 ⏭"
-                    android:textColor="@android:color/white"
-                    android:textSize="12sp" />
+                    android:textColor="@color/brand_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/btnSendToMap3d"

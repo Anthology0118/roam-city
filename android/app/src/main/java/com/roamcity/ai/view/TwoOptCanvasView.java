@@ -36,7 +36,7 @@ public class TwoOptCanvasView extends View {
     }
 
     private void init() {
-        gridPaint.setColor(0x2294A3B8);
+        gridPaint.setColor(0x1A0F766E);
         gridPaint.setStrokeWidth(1.5f);
 
         edgePaint.setStyle(Paint.Style.STROKE);
@@ -45,12 +45,12 @@ public class TwoOptCanvasView extends View {
 
         swapEdgePaint.setStyle(Paint.Style.STROKE);
         swapEdgePaint.setStrokeWidth(7f);
-        swapEdgePaint.setColor(0xFFF97316);
+        swapEdgePaint.setColor(0xFFD97706);
         swapEdgePaint.setPathEffect(new DashPathEffect(new float[]{14f, 10f}, 0f));
 
-        nodePaint.setColor(0xFF38BDF8);
-        startNodePaint.setColor(0xFF10B981);
-        labelPaint.setColor(0xFFF8FAFC);
+        nodePaint.setColor(0xFF0284C7);
+        startNodePaint.setColor(0xFF059669);
+        labelPaint.setColor(0xFF132A2E);
         labelPaint.setTextSize(26f);
         labelPaint.setTextAlign(Paint.Align.CENTER);
         labelPaint.setFakeBoldText(true);
@@ -67,7 +67,7 @@ public class TwoOptCanvasView extends View {
         super.onDraw(canvas);
         float w = getWidth();
         float h = getHeight();
-        canvas.drawColor(0xFF0F172A);
+        canvas.drawColor(0xFFF9FAF7);
 
         for (int i = 1; i < 6; i++) {
             canvas.drawLine(0, h * i / 6f, w, h * i / 6f, gridPaint);
@@ -100,7 +100,7 @@ public class TwoOptCanvasView extends View {
             ys[i] = padY + (float) (1.0 - (s.lat - minLat) / latSpan) * usableH;
         }
 
-        edgePaint.setColor(isFinal ? 0xFF10B981 : 0xFF6366F1);
+        edgePaint.setColor(isFinal ? 0xFF059669 : 0xFF0F766E);
         for (int i = 1; i < list.size(); i++) {
             boolean highlighted = !isFinal && step.swapI >= 0 && (i == step.swapI || i == step.swapJ + 1);
             canvas.drawLine(xs[i - 1], ys[i - 1], xs[i], ys[i], highlighted ? swapEdgePaint : edgePaint);

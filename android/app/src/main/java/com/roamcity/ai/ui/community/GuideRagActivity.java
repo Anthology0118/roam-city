@@ -88,7 +88,7 @@ public class GuideRagActivity extends AppCompatActivity {
         box.setPadding(48, 36, 48, 36);
 
         TextView head = new TextView(this);
-        head.setText("导入自定义攻略到 RAG 知识库");
+        head.setText("分享我的旅行攻略");
         head.setTextSize(17f);
         head.setTextColor(getResources().getColor(R.color.text_primary));
         box.addView(head);
@@ -96,9 +96,9 @@ public class GuideRagActivity extends AppCompatActivity {
         EditText etTitle = new EditText(this);
         etTitle.setHint("攻略标题（如：川西雨季拍照穿衣清单）");
         EditText etCat = new EditText(this);
-        etCat.setHint("分类标签（如：高原贴士 / 交通避坑）");
+        etCat.setHint("分类（如：高原贴士 / 交通避坑）");
         EditText etBody = new EditText(this);
-        etBody.setHint("攻略正文内容（支持长文实时分块检索）");
+        etBody.setHint("写下你的交通、拍照或避坑经验...");
         etBody.setMinLines(4);
 
         box.addView(etTitle);
@@ -106,7 +106,7 @@ public class GuideRagActivity extends AppCompatActivity {
         box.addView(etBody);
 
         TextView btnSave = new TextView(this);
-        btnSave.setText("写入本地 SQLite 知识库");
+        btnSave.setText("发布并保存");
         btnSave.setBackgroundResource(R.drawable.bg_btn_primary);
         btnSave.setTextColor(Color.WHITE);
         btnSave.setGravity(android.view.Gravity.CENTER);
@@ -166,9 +166,9 @@ public class GuideRagActivity extends AppCompatActivity {
             h.tvSection.setText(g.section_title);
             h.tvSnippet.setText(highlightText(g.content, currentQuery));
             if (TextUtils.isEmpty(currentQuery)) {
-                h.tvScore.setText("知识库文档");
+                h.tvScore.setText("精选攻略");
             } else {
-                h.tvScore.setText(String.format(Locale.CHINA, "RRF %.3f · BM25 %.2f · Vec %.2f", g.rrfScore, g.bm25Score, g.vectorScore));
+                h.tvScore.setText(String.format(Locale.CHINA, "匹配度 %d%%", Math.min(99, Math.max(60, (int) Math.round(60 + g.rrfScore * 1200)))));
             }
             h.itemView.setOnClickListener(v -> new AlertDialog.Builder(GuideRagActivity.this)
                     .setTitle(g.guide_title + " · " + g.section_title)

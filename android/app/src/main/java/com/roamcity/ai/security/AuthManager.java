@@ -86,7 +86,7 @@ public final class AuthManager {
         }
         MAIN.post(() -> {
             String msg = (detail != null && !detail.isEmpty())
-                    ? "登录认证失效：" + detail + "，请重新登录"
+                    ? detail + "，请重新登录"
                     : "登录凭证已过期或无效，请重新登录";
             Toast.makeText(app, msg, Toast.LENGTH_LONG).show();
             Intent i = new Intent(app, LoginActivity.class);

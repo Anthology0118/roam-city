@@ -39,7 +39,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="PBKDF2 口令校验 + JWT 加密会话保护，开启 3D 沙盘与智能行程"
+            android:text="安全登录，开启你的山河漫游与智能行程之旅"
             android:textColor="@color/text_secondary"
             android:textSize="13.5sp" />
 
@@ -202,7 +202,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="默认内置账号：13800138000 / 123456（也可点击上方切换注册新账号）"
+                    android:text="体验账号：13800138000，密码：123456（也可随时注册新账号）"
                     android:textColor="@color/text_tertiary"
                     android:textSize="12sp" />
 

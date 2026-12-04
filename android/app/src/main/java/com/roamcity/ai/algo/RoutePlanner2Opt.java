@@ -251,7 +251,7 @@ public class RoutePlanner2Opt {
         s0.totalKm = hist.initialKm;
         s0.swapI = -1;
         s0.swapJ = -1;
-        s0.caption = String.format(Locale.CHINA, "初始交叉路径：总里程 %.1f km", hist.initialKm);
+        s0.caption = String.format(Locale.CHINA, "初始游览顺序：总行程 %.1f km", hist.initialKm);
         hist.steps.add(s0);
 
         if (cur.size() >= 4) {
@@ -280,7 +280,7 @@ public class RoutePlanner2Opt {
                             step.swapI = i;
                             step.swapJ = j - 1;
                             step.caption = String.format(Locale.CHINA,
-                                    "第 %d 次解结：反转 [%s ↔ %s]，省 %.1f km → 当前 %.1f km",
+                                    "第 %d 步优化：调整 [%s ↔ %s] 顺序，少走 %.1f km → 当前 %.1f km",
                                     round++, b.getShortName(), c.getShortName(), (curLen - newLen), dist);
                             hist.steps.add(step);
                             improved = true;

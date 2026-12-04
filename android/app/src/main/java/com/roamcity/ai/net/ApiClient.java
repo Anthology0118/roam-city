@@ -79,6 +79,18 @@ public class ApiClient {
         return fallback;
     }
 
+    private static String friendlyTrace(String type, String label) {
+        if ("rewrite".equals(type)) return "💡 已理解你的出行需求";
+        if ("reflection".equals(type)) return "✅ 已复核行程安排是否合理";
+        String key = label != null ? label : "";
+        if (key.contains("search_spots") || key.contains("景点")) return "🔍 正在筛选合适的景点";
+        if (key.contains("guide") || key.contains("攻略")) return "📚 正在查找实用避坑攻略";
+        if (key.contains("route") || key.contains("路线")) return "🧭 正在安排顺路游览顺序";
+        if (key.contains("booking") || key.contains("预约")) return "🎫 正在准备门票预约信息";
+        if (key.contains("favorite") || key.contains("收藏")) return "♥ 正在读取你的收藏";
+        return "tool_result".equals(type) ? "✔ 已完成一步规划" : "⏳ 正在规划中";
+    }
+
     public interface AgentStreamCallback {
         void onStatus(String msg);
         void onTrace(String trace);
@@ -145,7 +157,7 @@ public class ApiClient {
                     ResponseBody rb = resp.body();
                     String raw = rb != null ? rb.string() : "";
                     if (!resp.isSuccessful()) {
-                        String msg = parseDetailError(raw, "认证失败 (HTTP " + resp.code() + ")");
+                        String msg = parseDetailError(raw, "登录失败，请稍后重试");
                         MAIN.post(() -> cb.onFailure(resp.code(), msg, false));
                         return;
                     }
@@ -159,7 +171,7 @@ public class ApiClient {
                     String bio = user.has("bio") ? user.get("bio").getAsString() : "";
                     MAIN.post(() -> cb.onSuccess(token, exp, phone, uname, nick, bio));
                 } catch (Exception ex) {
-                    MAIN.post(() -> cb.onFailure(500, "响应解析异常：" + ex.getMessage(), false));
+                    MAIN.post(() -> cb.onFailure(500, "服务异常，请稍后重试", false));
                 }
             }
         });
@@ -182,14 +194,14 @@ public class ApiClient {
         getClient(ctx).newCall(req).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                MAIN.post(() -> cb.onResult(false, "已更新本地 SQLite（云端同步离线）"));
+                MAIN.post(() -> cb.onResult(false, "资料已保存"));
             }
 
             @Override
             public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
                 try (Response resp = response) {
                     boolean ok = resp.isSuccessful();
-                    MAIN.post(() -> cb.onResult(ok, ok ? "云端与本地资料已同步" : "云端同步失败 HTTP " + resp.code()));
+                    MAIN.post(() -> cb.onResult(ok, ok ? "资料已更新" : "资料已保存，稍后自动同步"));
                 }
             }
         });
@@ -208,10 +220,10 @@ public class ApiClient {
                         List<Spot> cachedList = GSON.fromJson(cached, new TypeToken<List<Spot>>() {}.getType());
                         repo.mergeRemoteSpots(cachedList);
                     } catch (Exception ignored) {}
-                    MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已从 SQLite 缓存加载 " + repo.getAllSpots().size() + " 处景点"));
+                    MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已刷新 " + repo.getAllSpots().size() + " 处精选景点"));
                 } else {
                     repo.putNetworkCache("spots_list", GSON.toJson(repo.getAllSpots()), "asset://spots_data.json");
-                    MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已刷新本地景点库并写入 SQLite 缓存"));
+                    MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已刷新精选景点列表"));
                 }
             });
             return;
@@ -238,7 +250,7 @@ public class ApiClient {
                     List<Spot> remoteList = GSON.fromJson(items, new TypeToken<List<Spot>>() {}.getType());
                     repo.putNetworkCache("spots_list", items.toString(), url);
                     repo.mergeRemoteSpots(remoteList);
-                    MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已通过 OkHttp 同步并缓存 " + remoteList.size() + " 处实时景区数据"));
+                    MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已更新 " + remoteList.size() + " 处最新景区信息"));
                 } catch (Exception ex) {
                     loadFromSqliteCacheFallback(repo, cb);
                 }
@@ -252,11 +264,11 @@ public class ApiClient {
             try {
                 List<Spot> list = GSON.fromJson(cached, new TypeToken<List<Spot>>() {}.getType());
                 repo.mergeRemoteSpots(list);
-                MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "远端不可达，已自动回退 SQLite 离线缓存"));
+                MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "当前网络较慢，已展示本地景点数据"));
                 return;
             } catch (Exception ignored) {}
         }
-        MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已加载本地离线景点库"));
+        MAIN.post(() -> cb.onLoaded(repo.getAllSpots(), "已刷新精选景点列表"));
     }
 
     public static void createBookingOnlineOrOffline(
@@ -279,7 +291,7 @@ public class ApiClient {
         if (!online) {
             EXEC.execute(() -> {
                 TicketOrder local = repo.bookTicketOffline(spot, visitDate, slot, cleanType, count, name, phone, idCard, email);
-                MAIN.post(() -> cb.onBooked(local, "本地 SQLite 事务出票成功！凭证号 " + local.id));
+                MAIN.post(() -> cb.onBooked(local, "预约出票成功！凭证号 " + local.id));
             });
             return;
         }
@@ -304,7 +316,7 @@ public class ApiClient {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
                 TicketOrder local = repo.bookTicketOffline(spot, visitDate, slot, cleanType, count, name, phone, idCard, email);
-                MAIN.post(() -> cb.onBooked(local, "云端未连通，已转为本地 SQLite 出票：" + local.id));
+                MAIN.post(() -> cb.onBooked(local, "预约出票成功！凭证号 " + local.id));
             }
 
             @Override
@@ -313,7 +325,7 @@ public class ApiClient {
                     ResponseBody rb = resp.body();
                     String raw = rb != null ? rb.string() : "";
                     if (!resp.isSuccessful()) {
-                        String msg = parseDetailError(raw, "预约失败 (HTTP " + resp.code() + ")");
+                        String msg = parseDetailError(raw, "预约失败，请稍后重试");
                         MAIN.post(() -> cb.onError(msg));
                         return;
                     }
@@ -340,9 +352,9 @@ public class ApiClient {
                     repo.saveTicketOrder(order);
                     repo.markFootprint(spot.id);
                     repo.addExpense("门票", spot.name + " ×" + count, order.totalPrice);
-                    MAIN.post(() -> cb.onBooked(order, "云端核验出票并已缓存至本地！凭证号 " + order.id));
+                    MAIN.post(() -> cb.onBooked(order, "预约出票成功！凭证号 " + order.id));
                 } catch (Exception ex) {
-                    MAIN.post(() -> cb.onError("解析订单失败：" + ex.getMessage()));
+                    MAIN.post(() -> cb.onError("订单生成异常，请稍后重试"));
                 }
             }
         });
@@ -352,7 +364,7 @@ public class ApiClient {
         RoamRepository repo = RoamRepository.getInstance(ctx);
         repo.ingestCustomGuide(title, category, content);
         if (!repo.getPrefs().getBoolean("use_remote_backend", false)) {
-            MAIN.post(() -> cb.onResult(true, "攻略已切分写入本地 SQLite 知识库"));
+            MAIN.post(() -> cb.onResult(true, "攻略已发布并保存"));
             return;
         }
         JsonObject body = new JsonObject();
@@ -366,14 +378,14 @@ public class ApiClient {
         getClient(ctx).newCall(req).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                MAIN.post(() -> cb.onResult(true, "已写入本地 SQLite（云端同步待连接）"));
+                MAIN.post(() -> cb.onResult(true, "攻略已保存"));
             }
 
             @Override
             public void onResponse(@NonNull Call call, @NonNull Response response) {
                 try (Response resp = response) {
                     boolean ok = resp.isSuccessful();
-                    MAIN.post(() -> cb.onResult(true, ok ? "攻略已同步云端 RAG 与本地 SQLite" : "已存本地（云端返回 HTTP " + resp.code() + "）"));
+                    MAIN.post(() -> cb.onResult(true, ok ? "攻略已发布并同步" : "攻略已保存"));
                 }
             }
         });
@@ -387,7 +399,7 @@ public class ApiClient {
 
         if (!onlineEnabled) {
             EXEC.execute(() -> {
-                MAIN.post(() -> cb.onStatus("本地确定性引擎解析中..."));
+                MAIN.post(() -> cb.onStatus("正在为你规划顺路行程..."));
                 try { Thread.sleep(220); } catch (InterruptedException ignored) {}
                 ChatMessage res = LocalAiPlanner.planOffline(query, repo.getAllSpots(), repo.getAllGuides());
                 MAIN.post(() -> cb.onFallback(res));
@@ -423,7 +435,7 @@ public class ApiClient {
                     } else if ("tool_call".equals(type) || "tool_result".equals(type) || "rewrite".equals(type) || "reflection".equals(type)) {
                         String tool = obj.has("tool") ? obj.get("tool").getAsString() : type;
                         String label = obj.has("label") ? obj.get("label").getAsString() : tool;
-                        MAIN.post(() -> cb.onTrace("[" + type + "] " + label));
+                        MAIN.post(() -> cb.onTrace(friendlyTrace(type, label)));
                     } else if ("plan".equals(type)) {
                         ItineraryPlan plan = GSON.fromJson(obj, ItineraryPlan.class);
                         MAIN.post(() -> cb.onPlan(plan));
@@ -431,7 +443,7 @@ public class ApiClient {
                         String delta = obj.has("delta") ? obj.get("delta").getAsString() : "";
                         MAIN.post(() -> cb.onToken(delta));
                     } else if ("done".equals(type)) {
-                        String mode = obj.has("mode") ? obj.get("mode").getAsString() : "FastAPI SSE";
+                        String mode = obj.has("mode") ? obj.get("mode").getAsString() : "云端智能规划";
                         MAIN.post(() -> cb.onDone(mode));
                     }
                 } catch (Exception ignored) {}
@@ -440,7 +452,7 @@ public class ApiClient {
             @Override
             public void onFailure(@NonNull EventSource es, Throwable t, Response response) {
                 ChatMessage fallback = LocalAiPlanner.planOffline(query, repo.getAllSpots(), repo.getAllGuides());
-                fallback.modeTag = "远程未连接，已无缝切换本地引擎";
+                fallback.modeTag = "离线智能规划";
                 MAIN.post(() -> cb.onFallback(fallback));
             }
         });
@@ -452,9 +464,9 @@ public class ApiClient {
             Request req = new Request.Builder().url(clean + "/api/health").get().build();
             try (Response resp = getClient(ctx).newCall(req).execute()) {
                 boolean ok = resp.isSuccessful();
-                MAIN.post(() -> cb.onResult(ok, ok ? "✅ 已连接 FastAPI 后端服务" : "❌ HTTP " + resp.code()));
+                MAIN.post(() -> cb.onResult(ok, ok ? "✅ 云端服务连接正常" : "❌ 云端服务暂不可用"));
             } catch (IOException e) {
-                MAIN.post(() -> cb.onResult(false, "❌ 无法连接 (" + e.getMessage() + ")，将使用内置离线引擎"));
+                MAIN.post(() -> cb.onResult(false, "❌ 暂无法连接云端服务，当前可正常离线使用"));
             }
         });
     }

@@ -61,7 +61,7 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
     private final Random random = new Random();
 
     private static final String[][] BANNERS = {
-            {"jiuzhaigou", "自然山水 · 川西秘境", "九寨沟五花海秋色", "AI 智能规划 + 2-opt 排线一键生成川西环线"},
+            {"jiuzhaigou", "自然山水 · 川西秘境", "九寨沟五花海秋色", "AI 智能规划一键生成顺路川西环线"},
             {"gugong", "人文古迹 · 北京中轴线", "紫禁城六百年雪景", "支持门票预约 + 故宫联名文创商城直邮"},
             {"kanas", "大美北疆 · 秋景天花板", "喀纳斯神仙湾晨雾", "点亮 3D 中国沙盘，探索 34 省海拔与气候带"}
     };

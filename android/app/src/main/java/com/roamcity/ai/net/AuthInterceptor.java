@@ -44,7 +44,7 @@ public class AuthInterceptor implements Interceptor {
 
         Response response = chain.proceed(builder.build());
         if (response.code() == 401 && !isAuthPublic) {
-            AuthManager.handleUnauthorized401(appContext, "令牌过期或无访问权限 (401)");
+            AuthManager.handleUnauthorized401(appContext, "登录状态已过期");
         }
         return response;
     }

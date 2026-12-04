@@ -54,7 +54,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="RoamCity AI 行程规划师"
+                    android:text="漫游 AI 行程规划师"
                     android:textColor="@android:color/white"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -64,7 +64,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="本地确定性引擎 · ReAct + 2-opt TSP + RRF"
+                    android:text="智能路线规划 · 景点推荐 · 行程一键生成"
                     android:textColor="#E2E8F0"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -88,7 +88,7 @@
                 android:background="@drawable/bg_glass_pill"
                 android:gravity="center"
                 android:paddingHorizontal="10dp"
-                android:text="⚙️ 模型"
+                android:text="⚙️ 设置"
                 android:textColor="@android:color/white"
                 android:textSize="12sp" />
         </LinearLayout>

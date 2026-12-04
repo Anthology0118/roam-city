@@ -179,7 +179,7 @@ public class Map3DActivity extends AppCompatActivity {
                 }
             }
             new AlertDialog.Builder(this)
-                    .setTitle("勾选 2-opt 途径地标（建议 3~8 站）")
+                    .setTitle("选择途径地标（建议 3~8 站）")
                     .setMultiChoiceItems(names, checked, (d, which, isChecked) -> checked[which] = isChecked)
                     .setNegativeButton("取消", null)
                     .setPositiveButton("确定", (d, w) -> {
@@ -193,7 +193,7 @@ public class Map3DActivity extends AppCompatActivity {
 
         binding.btnSolve2Opt.setOnClickListener(v -> {
             if (selectedForSolver.size() < 2) {
-                Toast.makeText(this, "请至少选择 2 个地标进行路径求解", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "请至少选择 2 个地标生成路线", Toast.LENGTH_SHORT).show();
                 return;
             }
             int days = Math.max(2, Math.min(7, (selectedForSolver.size() + 1) / 2));
@@ -214,7 +214,7 @@ public class Map3DActivity extends AppCompatActivity {
     private void renderSolverPlan(ItineraryPlan plan) {
         if (plan == null) return;
         StringBuilder sb = new StringBuilder();
-        sb.append(String.format(Locale.CHINA, "总里程 %.1fkm（较贪心省 %.1fkm）· 门票总计 ¥%d\n",
+        sb.append(String.format(Locale.CHINA, "总里程 %.1fkm（已省路 %.1fkm）· 门票预计 ¥%d\n",
                 plan.optimized_distance_km, plan.distance_saved_km, plan.total_ticket_cost));
         for (ItineraryPlan.DayPlan dp : plan.days) {
             sb.append(dp.day).append(": ");
@@ -291,7 +291,7 @@ public class Map3DActivity extends AppCompatActivity {
                             for (Spot s : selectedForSolver) if (s.id.equals(id)) exists = true;
                             if (!exists) selectedForSolver.add(sp);
                             binding.tvSelectedSpotsCount.setText("已选 " + selectedForSolver.size() + " 站");
-                            Toast.makeText(Map3DActivity.this, "已加入 2-opt 待规划序列", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(Map3DActivity.this, "已加入待规划路线", Toast.LENGTH_SHORT).show();
                         }
                     });
                 } catch (Exception ignored) {}

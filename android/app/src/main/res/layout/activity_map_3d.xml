@@ -164,7 +164,7 @@
                 android:id="@+id/tvFlightTelemetry"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="✈️ 正在沿 2-opt 航线低空巡演..."
+                android:text="✈️ 正在沿推荐航线低空巡游..."
                 android:textColor="@android:color/white"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -308,7 +308,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="🧭 2-opt 多城联动智能路线求解器"
+                android:text="🧭 多城联动顺路路线规划"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -349,7 +349,7 @@
                 android:layout_weight="1.1"
                 android:background="@drawable/bg_btn_primary"
                 android:gravity="center"
-                android:text="⚡ 2-opt 求解"
+                android:text="✨ 智能排线"
                 android:textColor="@android:color/white"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -361,7 +361,7 @@
                 android:layout_weight="1"
                 android:background="@color/brand_primary_soft"
                 android:gravity="center"
-                android:text="🎬 解结动画"
+                android:text="🎬 路线演示"
                 android:textColor="@color/brand_primary_dark"
                 android:textSize="12sp"
                 android:textStyle="bold" />

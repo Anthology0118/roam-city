@@ -96,7 +96,7 @@ public class TravelPersonaEngine {
             default:
                 res.title = "精算漫游策略师";
                 res.badge = "极简智行派";
-                res.subtitle = "擅长以 2-opt 最优路径与免费 5A 地标组合高性价比深度游";
+                res.subtitle = "擅长规划高效顺路的深度游路线，偏爱高性价比精选地标";
                 break;
         }
         return res;

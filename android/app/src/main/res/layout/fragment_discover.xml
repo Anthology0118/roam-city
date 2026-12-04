@@ -324,7 +324,7 @@
                             android:layout_height="match_parent"
                             android:layout_marginEnd="8dp"
                             android:layout_weight="1"
-                            app:scenicBadge="传感器"
+                            app:scenicBadge="寻峰"
                             app:scenicImage="daocheng.webp"
                             app:scenicSubtitle="罗盘测向寻峰"
                             app:scenicTitle="山河方位雷达" />

@@ -13,6 +13,7 @@ import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.ItineraryPlan;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.ActivityTwoOptStudioBinding;
+import com.roamcity.ai.ui.theme.ScenicThemeManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,7 +38,7 @@ public class TwoOptStudioActivity extends AppCompatActivity {
                 handler.postDelayed(this, 900);
             } else {
                 playing = false;
-                binding.btnPlayPause.setText("🔄 重播演练");
+                binding.btnPlayPause.setText("🔄 重新演示");
             }
         }
     };
@@ -46,10 +47,15 @@ public class TwoOptStudioActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         binding = ActivityTwoOptStudioBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         repo = RoamRepository.getInstance(this);
+
+        ScenicThemeManager.getThemeLive(this).observe(this, theme -> {
+            if (theme != null) {
+                binding.rootTwoOptStudio.setBackgroundColor(ScenicThemeManager.resolvePageBg(this, theme));
+            }
+        });
 
         binding.btnBack.setOnClickListener(v -> finish());
 
@@ -82,19 +88,19 @@ public class TwoOptStudioActivity extends AppCompatActivity {
             if (stepIdx >= history.steps.size() - 1 && !playing) {
                 stepIdx = 0;
                 playing = true;
-                binding.btnPlayPause.setText("⏸ 暂停演播");
+                binding.btnPlayPause.setText("⏸ 暂停演示");
                 renderCurrentStep();
                 handler.postDelayed(ticker, 900);
             } else {
                 playing = !playing;
-                binding.btnPlayPause.setText(playing ? "⏸ 暂停演播" : "▶ 继续演播");
+                binding.btnPlayPause.setText(playing ? "⏸ 暂停演示" : "▶ 继续演示");
                 if (playing) handler.postDelayed(ticker, 900);
             }
         });
 
         binding.btnNextStep.setOnClickListener(v -> {
             playing = false;
-            binding.btnPlayPause.setText("▶ 继续演播");
+            binding.btnPlayPause.setText("▶ 继续演示");
             if (history != null && !history.steps.isEmpty()) {
                 stepIdx = (stepIdx + 1) % history.steps.size();
                 renderCurrentStep();
@@ -116,7 +122,7 @@ public class TwoOptStudioActivity extends AppCompatActivity {
         history = RoutePlanner2Opt.solveWithHistory(spots);
         stepIdx = 0;
         playing = true;
-        binding.btnPlayPause.setText("⏸ 暂停演播");
+        binding.btnPlayPause.setText("⏸ 暂停演示");
         renderCurrentStep();
         handler.postDelayed(ticker, 900);
     }
@@ -126,8 +132,8 @@ public class TwoOptStudioActivity extends AppCompatActivity {
         RoutePlanner2Opt.SolveStep st = history.steps.get(stepIdx);
         boolean isFinal = stepIdx == history.steps.size() - 1;
         binding.canvasTwoOpt.setStep(st, isFinal);
-        binding.tvStepProgress.setText(String.format(Locale.CHINA, "迭代步 %d / %d  %s",
-                stepIdx + 1, history.steps.size(), isFinal ? "✅ 已收敛至局部最优" : "🔄 正在检测交叉边..."));
+        binding.tvStepProgress.setText(String.format(Locale.CHINA, "优化第 %d / %d 步  %s",
+                stepIdx + 1, history.steps.size(), isFinal ? "✅ 已排成最顺路线" : "🔄 正在优化绕路站点..."));
         binding.tvStepCaption.setText(st.caption);
         double savedSoFar = Math.max(0, history.initialKm - st.totalKm);
         binding.tvSummaryDelta.setText(String.format(Locale.CHINA,

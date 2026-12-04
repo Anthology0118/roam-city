@@ -49,11 +49,11 @@ public class SettingsActivity extends AppCompatActivity {
                     .putString("llm_model", binding.etLlmModel.getText().toString().trim())
                     .apply();
             AuthManager.saveEncryptedApiKey(this, binding.etLlmKey.getText().toString().trim());
-            Toast.makeText(this, "设置已保存（API Key 已通过 AES-GCM 加密保管）", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "设置已安全保存", Toast.LENGTH_SHORT).show();
         });
 
         binding.btnTestBackend.setOnClickListener(v -> {
-            binding.tvTestStatus.setText("正在探测 FastAPI 健康检查端点...");
+            binding.tvTestStatus.setText("正在检测服务连接...");
             String url = binding.etBackendUrl.getText().toString().trim();
             ApiClient.testBackendHealth(this, url, (ok, msg) -> binding.tvTestStatus.setText(msg));
         });

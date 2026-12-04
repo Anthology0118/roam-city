@@ -49,7 +49,7 @@ public class TripPdfExporter {
         titlePaint.setColor(Color.WHITE);
         titlePaint.setTextSize(20f);
         titlePaint.setFakeBoldText(true);
-        c.drawText("漫游城市 AI · 出行路书（2-opt 最优方案）", 28, 46, titlePaint);
+        c.drawText("漫游城市 AI · 定制出行路书", 28, 46, titlePaint);
 
         mutedPaint.setColor(0xFFC7D2FE);
         mutedPaint.setTextSize(11f);
@@ -78,7 +78,7 @@ public class TripPdfExporter {
         bodyPaint.setFakeBoldText(true);
         if (plan != null) {
             c.drawText(String.format(Locale.CHINA,
-                    "总天数：%d 天     门票合计：¥%d     2-opt 优化里程：%.1f km（比贪心节省 %.1f km）",
+                    "总天数：%d 天     门票合计：¥%d     总里程：%.1f km（已优化省路 %.1f km）",
                     plan.days_requested, plan.total_ticket_cost, plan.optimized_distance_km, plan.distance_saved_km),
                     42, y + 32, bodyPaint);
         } else {

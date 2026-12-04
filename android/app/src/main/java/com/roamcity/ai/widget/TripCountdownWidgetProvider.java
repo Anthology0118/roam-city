@@ -53,7 +53,7 @@ public class TripCountdownWidgetProvider extends AppWidgetProvider {
                 int days = tr.plan != null ? tr.plan.days_requested : 3;
                 rv.setTextViewText(R.id.tvCountdownTag, "🧭 最近漫游方案 · " + tr.createdAt);
                 rv.setTextViewText(R.id.tvCountdownTitle, tr.title);
-                rv.setTextViewText(R.id.tvCountdownSub, days + "天 2-opt 路线 · 点击导出 PDF 路书 ›");
+                rv.setTextViewText(R.id.tvCountdownSub, days + "天顺路行程 · 点击导出 PDF 路书 ›");
                 clickIntent = new Intent(context, TripHubActivity.class);
             } else {
                 rv.setTextViewText(R.id.tvCountdownTag, "🧭 ROAM CITY 行程管家");
