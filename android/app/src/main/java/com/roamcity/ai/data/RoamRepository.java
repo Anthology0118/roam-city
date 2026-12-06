@@ -164,10 +164,22 @@ public class RoamRepository {
     public List<CouponItem> getClaimableCouponTemplates() {
         List<CouponItem> list = new ArrayList<>();
         list.add(makeCoupon("cp_new_15", "新人文旅专享券", 99, 15, "2026-12-31", "商城全品类满 ¥99 立减 ¥15"));
-        list.add(makeCoupon("cp_pickup_10", "景区自提立减券", 59, 10, "2026-12-31", "满 ¥59 立减 ¥10，见面自提通用"));
+        list.add(makeCoupon("cp_pickup_10", "景区自提立减券", 59, 10, "2026-12-31", "满 ¥59 立减 ¥10，18城驿站见面自提通用"));
+        list.add(makeCoupon("cp_central_20", "荆楚湘韵风物券", 119, 20, "2026-12-31", "满 ¥119 减 ¥20，武汉/长沙/津门特色特产通用"));
+        list.add(makeCoupon("cp_intangible_25", "非遗手作专享券", 129, 25, "2026-12-31", "满 ¥129 减 ¥25，适用全国非遗手作馆"));
         list.add(makeCoupon("cp_culture_35", "山河文创满减券", 199, 35, "2026-12-31", "满 ¥199 减 ¥35，支持自提与快递订单"));
+        list.add(makeCoupon("cp_gear_45", "高原户外装备券", 249, 45, "2026-12-31", "满 ¥249 减 ¥45，极地户外馆满减直降"));
         list.add(makeCoupon("cp_vip_60", "精选礼盒大额券", 299, 60, "2026-12-31", "满 ¥299 减 ¥60，适用高客单礼盒装"));
+        list.add(makeCoupon("cp_festival_80", "山河臻享满减券", 399, 80, "2026-12-31", "满 ¥399 减 ¥80，全场联名与多件组合立享"));
         return list;
+    }
+
+    public int claimAllCoupons() {
+        int count = 0;
+        for (CouponItem c : getClaimableCouponTemplates()) {
+            if (claimCoupon(c)) count++;
+        }
+        return count;
     }
 
     private CouponItem makeCoupon(String id, String title, int threshold, int discount, String exp, String desc) {

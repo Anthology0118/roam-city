@@ -356,3 +356,36 @@ async def test_jwt_auth_register_login_me_and_interceptor_protection():
             async with AsyncSessionLocal() as db:
                 await db.execute(delete(User).where(User.phone == test_phone))
                 await db.commit()
+
+
+@pytest.mark.asyncio
+async def test_mall_products_and_pickup_points_endpoints():
+    async with lifespan(app):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            r_all = await client.get("/api/products")
+            assert r_all.status_code == 200
+            data = r_all.json()
+            assert data["total"] == 64
+            cats = {item["category"] for item in data["items"]}
+            assert cats == {"博物馆文创", "地方特产", "非遗手作", "户外装备"}
+            assert all(item["image_jpg"].startswith("/scenes/") and item["image_jpg"].endswith(".jpg") for item in data["items"])
+
+            r_cat = await client.get("/api/products", params={"category": "非遗手作"})
+            assert r_cat.status_code == 200
+            assert r_cat.json()["total"] == 14
+
+            r_kw = await client.get("/api/products", params={"keyword": "黄鹤楼"})
+            assert r_kw.status_code == 200
+            assert r_kw.json()["total"] >= 1
+
+            r_flash = await client.get("/api/products", params={"flash_only": "true"})
+            assert r_flash.status_code == 200
+            assert r_flash.json()["total"] >= 10
+
+            r_pk = await client.get("/api/pickup-points")
+            assert r_pk.status_code == 200
+            pk_data = r_pk.json()
+            assert pk_data["total"] == 18
+            cities = {pt["city"] for pt in pk_data["items"]}
+            assert {"北京", "武汉", "天津", "长沙"}.issubset(cities)

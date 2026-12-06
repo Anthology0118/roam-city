@@ -49,7 +49,54 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:paddingHorizontal="14dp"
-            android:paddingBottom="10dp" />
+            android:paddingBottom="8dp" />
+    </HorizontalScrollView>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_surface"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgSearchFilter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="14dp"
+            android:paddingBottom="6dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSearchAll"
+                style="@style/RoamChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="全部" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSearchSpots"
+                style="@style/RoamChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="景点" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSearchProducts"
+                style="@style/RoamChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="好物" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSearchNotes"
+                style="@style/RoamChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="游记" />
+        </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
     <!-- SQLite-backed Search History Section (ListView + BaseAdapter) -->

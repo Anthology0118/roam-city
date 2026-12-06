@@ -1,18 +1,20 @@
 import { useState } from "react";
 import { AgentPlanner } from "./components/AgentPlanner";
 import { BookingDesk } from "./components/BookingDesk";
+import { CulturalMall } from "./components/CulturalMall";
 import { GalleryView } from "./components/GalleryView";
 import { GuideRag } from "./components/GuideRag";
 import { MapStudio } from "./components/MapStudio";
 import { ScenicExplorer } from "./components/ScenicExplorer";
 import type { BookingDraft } from "./types";
 
-type Tab = "agent" | "map" | "scenic" | "guide" | "gallery" | "booking";
+type Tab = "agent" | "map" | "scenic" | "mall" | "guide" | "gallery" | "booking";
 
 const NAV_ITEMS: Array<{ id: Tab; icon: string; label: string }> = [
   { id: "agent", icon: "✨", label: "AI 行程规划" },
   { id: "map", icon: "🗺️", label: "3D 中国沙盘" },
   { id: "scenic", icon: "🏔️", label: "精选景点" },
+  { id: "mall", icon: "🛍️", label: "文旅商城" },
   { id: "guide", icon: "📚", label: "RAG 攻略库" },
   { id: "gallery", icon: "📸", label: "视觉图集" },
   { id: "booking", icon: "🎫", label: "门票预约" },
@@ -100,8 +102,31 @@ export function App() {
             }}
           />
         )}
+        {tab === "mall" && (
+          <CulturalMall
+            onLocateSpot={(spotId) => {
+              setMapTransfer({ spotIds: [spotId], days: 1, budget: null });
+              setTab("map");
+            }}
+            onBookSpot={(spotId) => {
+              setBookingPrefill({ spotId, count: 1 });
+              setTab("booking");
+            }}
+          />
+        )}
         {tab === "guide" && <GuideRag initialGuideId={activeGuideId} />}
-        {tab === "gallery" && <GalleryView />}
+        {tab === "gallery" && (
+          <GalleryView
+            onLocateSpot={(spotId) => {
+              setMapTransfer({ spotIds: [spotId], days: 1, budget: null });
+              setTab("map");
+            }}
+            onBookSpot={(spotId) => {
+              setBookingPrefill({ spotId, count: 1 });
+              setTab("booking");
+            }}
+          />
+        )}
         {tab === "booking" && (
           <BookingDesk initialSpotId={bookingPrefill.spotId} initialCount={bookingPrefill.count} />
         )}

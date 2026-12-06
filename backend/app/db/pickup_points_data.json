@@ -1,0 +1,164 @@
+[
+  {
+    "id": "pk_gugong",
+    "name": "故宫神武门文创驿站",
+    "city": "北京",
+    "spot_id": "gugong",
+    "address": "北京市东城区景山前街4号神武门出口东侧文创屋",
+    "business_hours": "08:30 - 18:00",
+    "contact_phone": "010-85007421"
+  },
+  {
+    "id": "pk_westlake",
+    "name": "西湖断桥风物自提点",
+    "city": "杭州",
+    "spot_id": "westlake",
+    "address": "杭州市西湖区白堤东口文创服务亭 2 号窗",
+    "business_hours": "09:00 - 20:00",
+    "contact_phone": "0571-87179617"
+  },
+  {
+    "id": "pk_xian",
+    "name": "西安大唐不夜城取货驿站",
+    "city": "西安",
+    "spot_id": "datang_night",
+    "address": "西安市雁塔区慈恩路大唐不夜城步行街中段驿站",
+    "business_hours": "09:30 - 22:00",
+    "contact_phone": "029-85512900"
+  },
+  {
+    "id": "pk_jiuzhaigou",
+    "name": "九寨沟游客中心服务柜",
+    "city": "阿坝",
+    "spot_id": "jiuzhaigou",
+    "address": "阿坝州九寨沟县漳扎镇游客中心大厅东侧 3 号柜",
+    "business_hours": "07:30 - 18:30",
+    "contact_phone": "0837-7739753"
+  },
+  {
+    "id": "pk_lijiang",
+    "name": "丽江古城四方街文创屋",
+    "city": "丽江",
+    "spot_id": "lijiang",
+    "address": "丽江市古城区大研街道四方街北口花巷 12 号",
+    "business_hours": "09:00 - 21:30",
+    "contact_phone": "0888-5121234"
+  },
+  {
+    "id": "pk_chengdu",
+    "name": "成都宽窄巷子蜀韵驿站",
+    "city": "成都",
+    "spot_id": "panda",
+    "address": "成都市青羊区宽巷子东入口文创自提中心",
+    "business_hours": "09:00 - 21:00",
+    "contact_phone": "028-86259233"
+  },
+  {
+    "id": "pk_wuhan_yellowcrane",
+    "name": "武汉黄鹤楼南门荆楚驿站",
+    "city": "武汉",
+    "spot_id": "yellowcrane",
+    "address": "武汉市武昌区蛇山西山坡特1号黄鹤楼游客中心B区",
+    "business_hours": "08:30 - 18:00",
+    "contact_phone": "027-88875096"
+  },
+  {
+    "id": "pk_wuhan_jianghan",
+    "name": "武汉江汉路百年关楼驿站",
+    "city": "武汉",
+    "spot_id": "jianghanlu",
+    "address": "武汉市江汉区沿江大道江汉关大楼旁文创服务亭",
+    "business_hours": "10:00 - 22:00",
+    "contact_phone": "027-82831199"
+  },
+  {
+    "id": "pk_shanghai_bund",
+    "name": "上海外滩万国风物站",
+    "city": "上海",
+    "spot_id": "bund",
+    "address": "上海市黄浦区中山东一路南京路广场游客服务中心",
+    "business_hours": "09:30 - 21:30",
+    "contact_phone": "021-63218800"
+  },
+  {
+    "id": "pk_changsha_juzizhou",
+    "name": "长沙橘子洲湘江文创柜",
+    "city": "长沙",
+    "spot_id": "yuelu",
+    "address": "长沙市岳麓区橘子洲景区地铁口游客广场东翼",
+    "business_hours": "08:30 - 20:30",
+    "contact_phone": "0731-88614640"
+  },
+  {
+    "id": "pk_tianjin_wudadao",
+    "name": "天津五大道民园广场驿站",
+    "city": "天津",
+    "spot_id": "wudadao",
+    "address": "天津市和平区重庆道83号民园体育场西门游客柜台",
+    "business_hours": "09:00 - 20:00",
+    "contact_phone": "022-23310668"
+  },
+  {
+    "id": "pk_chongqing_hongyadong",
+    "name": "重庆洪崖洞巴渝江景取货点",
+    "city": "重庆",
+    "spot_id": "hongyadong",
+    "address": "重庆市渝中区嘉陵江滨江路88号4楼非遗城市阳台",
+    "business_hours": "10:00 - 22:30",
+    "contact_phone": "023-63039988"
+  },
+  {
+    "id": "pk_nanjing_fuzimiao",
+    "name": "南京夫子庙秦淮灯影驿站",
+    "city": "南京",
+    "spot_id": "fuzimiao",
+    "address": "南京市秦淮区贡院街152号大成殿广场文创驿站",
+    "business_hours": "09:00 - 21:30",
+    "contact_phone": "025-52209788"
+  },
+  {
+    "id": "pk_suzhou_pingjiang",
+    "name": "苏州平江路姑苏非遗亭",
+    "city": "苏州",
+    "spot_id": "pingjianglu",
+    "address": "苏州市姑苏区平江路大儒巷口吴韵游客驿站",
+    "business_hours": "09:00 - 20:30",
+    "contact_phone": "0512-67271616"
+  },
+  {
+    "id": "pk_guangzhou_yongqing",
+    "name": "广州永庆坊西关骑楼驿站",
+    "city": "广州",
+    "spot_id": "yongqingfang",
+    "address": "广州市荔湾区恩宁路99号粤剧艺术博物馆东门口",
+    "business_hours": "09:30 - 21:00",
+    "contact_phone": "020-81820088"
+  },
+  {
+    "id": "pk_guilin_yangshuo",
+    "name": "桂林阳朔西街漓江驿站",
+    "city": "桂林",
+    "spot_id": "guilin",
+    "address": "桂林市阳朔县西街叠翠路游客服务柜台 1 号窗",
+    "business_hours": "08:30 - 21:30",
+    "contact_phone": "0773-8822399"
+  },
+  {
+    "id": "pk_xiamen_gulangyu",
+    "name": "厦门鼓浪屿钢琴码头自提站",
+    "city": "厦门",
+    "spot_id": "gulangyu",
+    "address": "厦门市思明区鼓浪屿龙头路海滨邮局旁伴手礼屋",
+    "business_hours": "08:30 - 21:00",
+    "contact_phone": "0592-2063566"
+  },
+  {
+    "id": "pk_sanya_yalong",
+    "name": "三亚亚龙湾南海热带驿站",
+    "city": "三亚",
+    "spot_id": "sanya",
+    "address": "三亚市吉阳区亚龙湾中心广场滨海珊瑚文创亭",
+    "business_hours": "09:00 - 21:30",
+    "contact_phone": "0898-88567788"
+  }
+]

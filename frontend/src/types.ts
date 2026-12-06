@@ -166,3 +166,32 @@ export interface AgentDoneMetrics {
     total_tokens?: number;
   } | null;
 }
+
+export interface MallProduct {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  price: number;
+  originalPrice: number;
+  sales: number;
+  rating: number;
+  origin: string;
+  spotId: string;
+  image: string;
+  image_jpg: string;
+  isFlashSale?: boolean;
+  tags: string[];
+  specs: string[];
+  desc: string;
+}
+
+export interface PickupPoint {
+  id: string;
+  name: string;
+  city: string;
+  spot_id: string;
+  address: string;
+  business_hours: string;
+  contact_phone: string;
+}

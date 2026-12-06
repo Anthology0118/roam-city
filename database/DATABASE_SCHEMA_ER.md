@@ -1,6 +1,6 @@
 # 山河行（ShanHeXing）数据库设计与 ER 关系文档
 
-> 本文档对应系统最新持久化架构：**Android 本地 SQLite v3（`roamcity_app.db`，共 22 张表 · 含显式 `FOREIGN KEY` 外键约束与 11 条查询索引）** 与 **FastAPI 后端 SQLite（`roamcity.db`，共 7 张表 · 含 9 条查询索引）**。
+> 本文档对应系统最新持久化架构：**Android 本地 SQLite v4（`roamcity_app.db`，共 22 张表 · 含显式 `FOREIGN KEY` 外键约束、11 条查询索引、18 城景区自提驿站与 20 条初始真实评价）** 与 **FastAPI 后端 SQLite（`roamcity.db`，共 7 张表 · 含 9 条查询索引）**。
 >
 > 配套可执行建表脚本：[Android 建表脚本](roamcity_android_sqlite.sql) ｜ [Backend 建表脚本](roamcity_backend_sqlite.sql)
 
@@ -20,7 +20,7 @@
 
 ## 二、Mermaid 实体关系代码（可直接用于答辩/论文渲染）
 
-### 1. Android 客户端 SQLite v3（22 张表）
+### 1. Android 客户端 SQLite v4（22 张表）
 
 ```mermaid
 erDiagram
@@ -644,7 +644,7 @@ erDiagram
 
 ## 五、索引清单汇总
 
-- **Android SQLite v3 索引（11 条）**：
+- **Android SQLite v4 索引（11 条）**：
   - `idx_shop_orders_user (user_id, status)` · `idx_shop_order_items_no (order_no)` · `idx_pickup_verifications_no (order_no)`
   - `idx_ticket_orders_spot (spot_id)` · `idx_note_comments_note (note_id)` · `idx_custom_guides_gid (guide_id)`
   - `idx_users_phone (phone)` · `idx_search_history_kw (keyword)` · `idx_reviews_target (target_type, target_id)`

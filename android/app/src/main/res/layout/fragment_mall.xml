@@ -71,7 +71,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="博物馆联名文创 · 地道风物 · 高原装备"
+                            android:text="博物馆联名 · 非遗手作 · 地道风物 · 高原装备"
                             android:textColor="#E2E8F0"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -91,7 +91,7 @@
 
                     <FrameLayout
                         android:id="@+id/btnMallCart"
-                        android:layout_width="40dp"
+                        android:layout_width="46dp"
                         android:layout_height="34dp"
                         android:background="@drawable/bg_btn_coral">
 
@@ -101,6 +101,23 @@
                             android:layout_gravity="center"
                             android:src="@drawable/ic_cart"
                             app:tint="@android:color/white" />
+
+                        <TextView
+                            android:id="@+id/tvCartBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="15dp"
+                            android:layout_gravity="top|end"
+                            android:layout_marginTop="2dp"
+                            android:layout_marginEnd="3dp"
+                            android:background="@drawable/bg_tag_indigo"
+                            android:gravity="center"
+                            android:minWidth="15dp"
+                            android:paddingHorizontal="4dp"
+                            android:text="0"
+                            android:textColor="@color/brand_primary"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
                     </FrameLayout>
                 </LinearLayout>
 
@@ -110,7 +127,7 @@
                     android:layout_height="40dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_scenic_badge"
-                    android:hint="🔍 搜故宫文创、鲜花饼、高原氧气瓶、偏振镜..."
+                    android:hint="🔍 搜黄鹤楼夜灯、热干面、泥人张、汉绣、氧气瓶..."
                     android:paddingHorizontal="14dp"
                     android:textColor="@android:color/white"
                     android:textColorHint="#CBD5E1"
@@ -139,28 +156,42 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="全部好物 (24)" />
+                    android:text="全部好物 (64)" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipMallCulture"
                     style="@style/RoamChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="博物馆文创" />
+                    android:text="博物馆文创 (18)" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipMallFood"
                     style="@style/RoamChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="地方特产" />
+                    android:text="地方特产 (18)" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMallIntangible"
+                    style="@style/RoamChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="非遗手作 (14)" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipMallGear"
                     style="@style/RoamChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="户外装备" />
+                    android:text="户外装备 (14)" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMallFlash"
+                    style="@style/RoamChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🔥 限时秒杀" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
     </com.google.android.material.appbar.AppBarLayout>
@@ -176,48 +207,72 @@
             android:orientation="vertical"
             android:paddingBottom="24dp">
 
-            <!-- Scenic Thematic Pavilions -->
+            <!-- 2x2 Scenic Thematic Pavilions -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="84dp"
+                android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="12dp"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
-                <com.roamcity.ai.view.ScenicButtonView
-                    android:id="@+id/btnPavilionCulture"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    app:scenicBadge="文创馆"
-                    app:scenicCompact="true"
-                    app:scenicImage="gugong.webp"
-                    app:scenicSubtitle="故宫/敦煌"
-                    app:scenicTitle="博物风雅" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="76dp"
+                    android:orientation="horizontal">
 
-                <com.roamcity.ai.view.ScenicButtonView
-                    android:id="@+id/btnPavilionFood"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    app:scenicBadge="特产馆"
-                    app:scenicCompact="true"
-                    app:scenicImage="dali.webp"
-                    app:scenicSubtitle="伴手礼直邮"
-                    app:scenicTitle="风物百味" />
+                    <com.roamcity.ai.view.ScenicButtonView
+                        android:id="@+id/btnPavilionCulture"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        app:scenicBadge="文创馆"
+                        app:scenicCompact="true"
+                        app:scenicImage="yellowcrane.webp"
+                        app:scenicSubtitle="故宫/黄鹤楼/湘博"
+                        app:scenicTitle="博物风雅" />
 
-                <com.roamcity.ai.view.ScenicButtonView
-                    android:id="@+id/btnPavilionGear"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    app:scenicBadge="户外馆"
-                    app:scenicCompact="true"
-                    app:scenicImage="daocheng.webp"
-                    app:scenicSubtitle="冲锋衣/高反"
-                    app:scenicTitle="极地装备" />
+                    <com.roamcity.ai.view.ScenicButtonView
+                        android:id="@+id/btnPavilionFood"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        app:scenicBadge="特产馆"
+                        app:scenicCompact="true"
+                        app:scenicImage="hubuxiang.webp"
+                        app:scenicSubtitle="热干面/单丛/麻花"
+                        app:scenicTitle="风物百味" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="76dp"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <com.roamcity.ai.view.ScenicButtonView
+                        android:id="@+id/btnPavilionIntangible"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        app:scenicBadge="非遗馆"
+                        app:scenicCompact="true"
+                        app:scenicImage="guwenhuajie.webp"
+                        app:scenicSubtitle="泥人张/汉绣/云锦"
+                        app:scenicTitle="非遗手作" />
+
+                    <com.roamcity.ai.view.ScenicButtonView
+                        android:id="@+id/btnPavilionGear"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        app:scenicBadge="户外馆"
+                        app:scenicCompact="true"
+                        app:scenicImage="daocheng.webp"
+                        app:scenicSubtitle="冲锋衣/登山杖"
+                        app:scenicTitle="极地装备" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Flash Sale Strip -->
@@ -240,9 +295,22 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="限时特惠 · 景区联名直邮"
+                        android:text="限时特惠 · 景区直邮"
                         android:textColor="@android:color/white"
-                        android:textSize="14.5sp"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvFlashCountdown"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_glass_pill"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:text="距结束 02:59:59"
+                        android:textColor="#FEF08A"
+                        android:textSize="10.5sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -250,9 +318,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_btn_coral"
-                        android:paddingHorizontal="10dp"
+                        android:paddingHorizontal="9dp"
                         android:paddingVertical="4dp"
-                        android:text="领券中心 · 满199减35 ›"
+                        android:text="8张神券待领 ›"
                         android:textColor="@android:color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -263,6 +331,20 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp" />
+
+                <TextView
+                    android:id="@+id/btnPickupStations"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_glass_pill"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="7dp"
+                    android:text="📍 全国 18 城景区自提驿站一览（武汉 / 长沙 / 天津 / 北京等） ›"
+                    android:textColor="@android:color/white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout

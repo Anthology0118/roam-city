@@ -89,13 +89,13 @@ public class GearRecommender {
             boolean matchOrigin = false;
             if (p.origin != null) {
                 for (String c : stopCities) {
-                    if (p.origin.contains(c) || c.contains(p.origin)) {
+                    if (cityMatchesOrigin(c, p.origin)) {
                         matchOrigin = true;
                         break;
                     }
                 }
             }
-            if ((matchOrigin || (hasHistory && "博物馆文创".equals(p.category))) && pickedIds.add(p.id)) {
+            if ((matchOrigin || (hasHistory && ("博物馆文创".equals(p.category) || "非遗手作".equals(p.category)))) && pickedIds.add(p.id)) {
                 picked.add(p);
             }
         }
@@ -126,10 +126,17 @@ public class GearRecommender {
             if (spot.id.equals(p.spotId)) return p;
         }
         for (Product p : allProducts) {
-            if (p.origin != null && spot.city != null && (p.origin.contains(spot.city) || spot.city.contains(p.origin))) {
+            if (p.origin != null && spot.city != null && cityMatchesOrigin(spot.city, p.origin)) {
                 return p;
             }
         }
         return allProducts.get(0);
+    }
+
+    private static boolean cityMatchesOrigin(String city, String origin) {
+        if (city == null || origin == null || city.isEmpty() || origin.isEmpty()) return false;
+        if (origin.contains(city) || city.contains(origin)) return true;
+        String tail = city.length() >= 4 ? city.substring(city.length() - 2) : city;
+        return tail.length() >= 2 && origin.contains(tail);
     }
 }

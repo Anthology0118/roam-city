@@ -3,6 +3,8 @@ package com.roamcity.ai.ui.community;
 import android.content.res.ColorStateList;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,12 +27,15 @@ import com.roamcity.ai.utils.ImageLoader;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class CommunityFragment extends Fragment {
     private FragmentCommunityBinding binding;
     private RoamRepository repo;
     private final String[] categories = {"全部", "深度攻略", "摄影打卡", "美食探店", "避坑指南"};
+    private final List<Chip> categoryChips = new ArrayList<>();
     private String selectedCat = "全部";
+    private String keyword = "";
     private final List<TravelNote> visibleNotes = new ArrayList<>();
     private NoteAdapter adapter;
 
@@ -45,6 +50,7 @@ public class CommunityFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         repo = RoamRepository.getInstance(requireContext());
 
+        categoryChips.clear();
         for (String cat : categories) {
             Chip chip = new Chip(requireContext());
             chip.setText(cat);
@@ -54,8 +60,18 @@ public class CommunityFragment extends Fragment {
                 selectedCat = cat;
                 filterNotes();
             });
+            categoryChips.add(chip);
             binding.chipGroupCategory.addView(chip);
         }
+
+        binding.etNoteSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                keyword = s.toString().trim().toLowerCase(Locale.ROOT);
+                filterNotes();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
 
         adapter = new NoteAdapter();
         binding.rvNotes.setLayoutManager(new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL));
@@ -79,11 +95,23 @@ public class CommunityFragment extends Fragment {
     }
 
     private void filterNotes() {
+        List<TravelNote> all = repo.getAllNotes();
+        int[] counts = new int[categories.length];
         visibleNotes.clear();
-        for (TravelNote n : repo.getAllNotes()) {
-            if ("全部".equals(selectedCat) || selectedCat.equals(n.category)) {
-                visibleNotes.add(n);
+        for (TravelNote n : all) {
+            counts[0]++;
+            for (int i = 1; i < categories.length; i++) {
+                if (categories[i].equals(n.category)) counts[i]++;
             }
+            if (!"全部".equals(selectedCat) && !selectedCat.equals(n.category)) continue;
+            if (!keyword.isEmpty()) {
+                String hay = (n.title + " " + n.city + " " + n.author + " " + n.content + " " + (n.tags != null ? n.tags : "")).toLowerCase(Locale.ROOT);
+                if (!hay.contains(keyword)) continue;
+            }
+            visibleNotes.add(n);
+        }
+        for (int i = 0; i < categoryChips.size() && i < categories.length; i++) {
+            categoryChips.get(i).setText(categories[i] + " (" + counts[i] + ")");
         }
         adapter.notifyDataSetChanged();
         boolean empty = visibleNotes.isEmpty();

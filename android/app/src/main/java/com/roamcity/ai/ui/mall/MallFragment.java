@@ -3,6 +3,8 @@ package com.roamcity.ai.ui.mall;
 import android.content.Intent;
 import android.graphics.Paint;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -23,6 +25,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.roamcity.ai.R;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.CouponItem;
+import com.roamcity.ai.data.model.PickupPoint;
 import com.roamcity.ai.data.model.Product;
 import com.roamcity.ai.databinding.FragmentMallBinding;
 import com.roamcity.ai.ui.theme.ScenicThemeManager;
@@ -40,6 +43,24 @@ public class MallFragment extends Fragment {
     private int sortMode = 0; // 0: default, 1: sales desc, 2: price asc, 3: price desc
     private List<Product> visible = new ArrayList<>();
     private RecyclerView.Adapter<ProdHolder> gridAdapter;
+    private final Handler flashHandler = new Handler(Looper.getMainLooper());
+    private long flashEndMs = 0L;
+    private final Runnable flashTicker = new Runnable() {
+        @Override
+        public void run() {
+            if (binding == null || !isAdded()) return;
+            long remainSec = Math.max(0L, (flashEndMs - System.currentTimeMillis()) / 1000L);
+            if (remainSec <= 0L) {
+                flashEndMs = System.currentTimeMillis() + 3 * 3600L * 1000L;
+                remainSec = 3 * 3600L;
+            }
+            long h = remainSec / 3600L;
+            long m = (remainSec % 3600L) / 60L;
+            long s = remainSec % 60L;
+            binding.tvFlashCountdown.setText(String.format(Locale.CHINA, "距结束 %02d:%02d:%02d", h, m, s));
+            flashHandler.postDelayed(this, 1000L);
+        }
+    };
 
     @Nullable
     @Override
@@ -54,6 +75,16 @@ public class MallFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         setupFlashSale();
+        updateCategoryCounts();
+        flashEndMs = System.currentTimeMillis() + (2 * 3600L + 48 * 60L + 30L) * 1000L;
+        flashHandler.post(flashTicker);
+
+        repo.getCartCountLive().observe(getViewLifecycleOwner(), count -> {
+            if (binding == null) return;
+            int n = count != null ? count : 0;
+            binding.tvCartBadge.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
+            binding.tvCartBadge.setText(n > 99 ? "99+" : String.valueOf(n));
+        });
         binding.rvMallProducts.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         gridAdapter = new RecyclerView.Adapter<ProdHolder>() {
             @NonNull
@@ -97,13 +128,16 @@ public class MallFragment extends Fragment {
         binding.chipGroupMall.setOnCheckedChangeListener((g, id) -> {
             if (id == R.id.chipMallCulture) activeCat = "博物馆文创";
             else if (id == R.id.chipMallFood) activeCat = "地方特产";
+            else if (id == R.id.chipMallIntangible) activeCat = "非遗手作";
             else if (id == R.id.chipMallGear) activeCat = "户外装备";
+            else if (id == R.id.chipMallFlash) activeCat = "FLASH";
             else activeCat = "全部";
             filterProducts();
         });
 
         binding.btnPavilionCulture.setOnClickListener(v -> binding.chipMallCulture.setChecked(true));
         binding.btnPavilionFood.setOnClickListener(v -> binding.chipMallFood.setChecked(true));
+        binding.btnPavilionIntangible.setOnClickListener(v -> binding.chipMallIntangible.setChecked(true));
         binding.btnPavilionGear.setOnClickListener(v -> binding.chipMallGear.setChecked(true));
 
         binding.tvMallSort.setOnClickListener(v -> {
@@ -146,8 +180,34 @@ public class MallFragment extends Fragment {
         binding.btnMallCart.setOnClickListener(v -> startActivity(new Intent(requireContext(), CartActivity.class)));
         binding.btnMallOrders.setOnClickListener(v -> startActivity(new Intent(requireContext(), ShopOrdersActivity.class)));
         binding.btnCouponCenter.setOnClickListener(v -> showCouponCenter());
+        binding.btnPickupStations.setOnClickListener(v -> showPickupStationsDialog());
 
         filterProducts();
+    }
+
+    @Override
+    public void onDestroyView() {
+        flashHandler.removeCallbacks(flashTicker);
+        super.onDestroyView();
+        binding = null;
+    }
+
+    private void updateCategoryCounts() {
+        int cAll = 0, cCulture = 0, cFood = 0, cIntangible = 0, cGear = 0, cFlash = 0;
+        for (Product p : repo.getAllProducts()) {
+            cAll++;
+            if ("博物馆文创".equals(p.category)) cCulture++;
+            else if ("地方特产".equals(p.category)) cFood++;
+            else if ("非遗手作".equals(p.category)) cIntangible++;
+            else if ("户外装备".equals(p.category)) cGear++;
+            if (p.isFlashSale) cFlash++;
+        }
+        binding.chipMallAll.setText("全部好物 (" + cAll + ")");
+        binding.chipMallCulture.setText("博物馆文创 (" + cCulture + ")");
+        binding.chipMallFood.setText("地方特产 (" + cFood + ")");
+        binding.chipMallIntangible.setText("非遗手作 (" + cIntangible + ")");
+        binding.chipMallGear.setText("户外装备 (" + cGear + ")");
+        binding.chipMallFlash.setText("🔥 限时秒杀 (" + cFlash + ")");
     }
 
     private void showCouponCenter() {
@@ -162,7 +222,7 @@ public class MallFragment extends Fragment {
             labels[i] = state + "  " + c.title + "（满" + c.threshold + "减" + c.discount + "）\n" + c.desc;
         }
         new AlertDialog.Builder(requireContext())
-                .setTitle("山河行 · 领券中心")
+                .setTitle("山河行 · 领券中心（" + templates.size() + " 张专享券）")
                 .setItems(labels, (d, which) -> {
                     CouponItem picked = templates.get(which);
                     boolean ok = repo.claimCoupon(picked);
@@ -170,7 +230,27 @@ public class MallFragment extends Fragment {
                             ok ? "领取成功！「" + picked.title + "」已放入卡券包" : "该优惠券已在您的卡券包中",
                             Toast.LENGTH_SHORT).show();
                 })
+                .setPositiveButton("一键全部领取", (d, w) -> {
+                    int n = repo.claimAllCoupons();
+                    Toast.makeText(requireContext(),
+                            n > 0 ? "已为您一键领取 " + n + " 张优惠券至卡券包！" : "全部优惠券已在您的卡券包中",
+                            Toast.LENGTH_SHORT).show();
+                })
                 .setNegativeButton("关闭", null)
+                .show();
+    }
+
+    private void showPickupStationsDialog() {
+        List<PickupPoint> pts = repo.getPickupPoints();
+        String[] rows = new String[pts.size()];
+        for (int i = 0; i < pts.size(); i++) {
+            PickupPoint pt = pts.get(i);
+            rows[i] = "📍 " + pt.city + " · " + pt.name + "\n营业：" + pt.businessHours + " | 电话：" + pt.contactPhone + "\n地址：" + pt.address;
+        }
+        new AlertDialog.Builder(requireContext())
+                .setTitle("全国 " + pts.size() + " 城景区自提驿站")
+                .setItems(rows, null)
+                .setPositiveButton("下单支持自提", null)
                 .show();
     }
 
@@ -211,8 +291,12 @@ public class MallFragment extends Fragment {
     private void filterProducts() {
         visible.clear();
         for (Product p : repo.getAllProducts()) {
-            if (!"全部".equals(activeCat) && !activeCat.equals(p.category)) continue;
-            if (!keyword.isEmpty() && !(p.title + " " + p.origin + " " + p.desc).toLowerCase(Locale.ROOT).contains(keyword)) continue;
+            if ("FLASH".equals(activeCat)) {
+                if (!p.isFlashSale) continue;
+            } else if (!"全部".equals(activeCat) && !activeCat.equals(p.category)) {
+                continue;
+            }
+            if (!keyword.isEmpty() && !(p.title + " " + p.origin + " " + p.category + " " + p.desc + " " + (p.tags != null ? p.tags : "")).toLowerCase(Locale.ROOT).contains(keyword)) continue;
             visible.add(p);
         }
         if (sortMode == 1) {

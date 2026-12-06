@@ -11,6 +11,8 @@ import type {
   ItineraryPlan,
   LlmConfig,
   LlmTestResult,
+  MallProduct,
+  PickupPoint,
   RagMode,
   Spot,
 } from "../types";
@@ -118,6 +120,30 @@ export async function toggleFavorite(spotId: string): Promise<{ spot_id: string;
   const data = await res.json();
   if (!res.ok) throw new Error(data.detail || "收藏操作失败");
   return data;
+}
+
+export async function fetchProducts(opts?: {
+  category?: string;
+  keyword?: string;
+  flashOnly?: boolean;
+}): Promise<MallProduct[]> {
+  const qs = new URLSearchParams();
+  if (opts?.category && opts.category !== "全部") qs.set("category", opts.category);
+  if (opts?.keyword) qs.set("keyword", opts.keyword);
+  if (opts?.flashOnly) qs.set("flash_only", "true");
+  const res = await fetch(`/api/products?${qs.toString()}`);
+  if (!res.ok) throw new Error("获取商城好物失败");
+  const data = await res.json();
+  return data.items || [];
+}
+
+export async function fetchPickupPoints(city?: string): Promise<PickupPoint[]> {
+  const qs = new URLSearchParams();
+  if (city) qs.set("city", city);
+  const res = await fetch(`/api/pickup-points?${qs.toString()}`);
+  if (!res.ok) throw new Error("获取自提驿站失败");
+  const data = await res.json();
+  return data.items || [];
 }
 
 export async function detectLlmModels(payload: {

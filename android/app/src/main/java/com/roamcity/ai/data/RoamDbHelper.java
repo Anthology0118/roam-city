@@ -10,7 +10,7 @@ import com.roamcity.ai.security.CryptoVault;
 
 public class RoamDbHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "roamcity_app.db";
-    private static final int DB_VERSION = 3;
+    private static final int DB_VERSION = 4;
 
     public RoamDbHelper(Context context) {
         super(context.getApplicationContext(), DB_NAME, null, DB_VERSION);
@@ -22,6 +22,7 @@ public class RoamDbHelper extends SQLiteOpenHelper {
         ensureDefaultUser(db);
         seedDefaults(db);
         seedV3Defaults(db);
+        seedV4Defaults(db);
     }
 
     private void createTables(SQLiteDatabase db) {
@@ -321,5 +322,66 @@ public class RoamDbHelper extends SQLiteOpenHelper {
         }
         ensureDefaultUser(db);
         seedV3Defaults(db);
+        seedV4Defaults(db);
+    }
+
+    private void seedV4Defaults(SQLiteDatabase db) {
+        String[][] extraPoints = {
+                {"pk_wuhan_yellowcrane", "武汉黄鹤楼南门荆楚驿站", "武汉", "yellowcrane", "武汉市武昌区蛇山西山坡特1号黄鹤楼游客中心B区", "08:30 - 18:00", "027-88875096"},
+                {"pk_wuhan_jianghan", "武汉江汉路百年关楼驿站", "武汉", "jianghanlu", "武汉市江汉区沿江大道江汉关大楼旁文创服务亭", "10:00 - 22:00", "027-82831199"},
+                {"pk_shanghai_bund", "上海外滩万国风物站", "上海", "bund", "上海市黄浦区中山东一路南京路广场游客服务中心", "09:30 - 21:30", "021-63218800"},
+                {"pk_changsha_juzizhou", "长沙橘子洲湘江文创柜", "长沙", "yuelu", "长沙市岳麓区橘子洲景区地铁口游客广场东翼", "08:30 - 20:30", "0731-88614640"},
+                {"pk_tianjin_wudadao", "天津五大道民园广场驿站", "天津", "wudadao", "天津市和平区重庆道83号民园体育场西门游客柜台", "09:00 - 20:00", "022-23310668"},
+                {"pk_chongqing_hongyadong", "重庆洪崖洞巴渝江景取货点", "重庆", "hongyadong", "重庆市渝中区嘉陵江滨江路88号4楼非遗城市阳台", "10:00 - 22:30", "023-63039988"},
+                {"pk_nanjing_fuzimiao", "南京夫子庙秦淮灯影驿站", "南京", "fuzimiao", "南京市秦淮区贡院街152号大成殿广场文创驿站", "09:00 - 21:30", "025-52209788"},
+                {"pk_suzhou_pingjiang", "苏州平江路姑苏非遗亭", "苏州", "pingjianglu", "苏州市姑苏区平江路大儒巷口吴韵游客驿站", "09:00 - 20:30", "0512-67271616"},
+                {"pk_guangzhou_yongqing", "广州永庆坊西关骑楼驿站", "广州", "yongqingfang", "广州市荔湾区恩宁路99号粤剧艺术博物馆东门口", "09:30 - 21:00", "020-81820088"},
+                {"pk_guilin_yangshuo", "桂林阳朔西街漓江驿站", "桂林", "guilin", "桂林市阳朔县西街叠翠路游客服务柜台 1 号窗", "08:30 - 21:30", "0773-8822399"},
+                {"pk_xiamen_gulangyu", "厦门鼓浪屿钢琴码头自提站", "厦门", "gulangyu", "厦门市思明区鼓浪屿龙头路海滨邮局旁伴手礼屋", "08:30 - 21:00", "0592-2063566"},
+                {"pk_sanya_yalong", "三亚亚龙湾南海热带驿站", "三亚", "sanya", "三亚市吉阳区亚龙湾中心广场滨海珊瑚文创亭", "09:00 - 21:30", "0898-88567788"}
+        };
+        for (String[] pt : extraPoints) {
+            ContentValues cv = new ContentValues();
+            cv.put("id", pt[0]);
+            cv.put("name", pt[1]);
+            cv.put("city", pt[2]);
+            cv.put("spot_id", pt[3]);
+            cv.put("address", pt[4]);
+            cv.put("business_hours", pt[5]);
+            cv.put("contact_phone", pt[6]);
+            db.insertWithOnConflict("pickup_points", null, cv, SQLiteDatabase.CONFLICT_IGNORE);
+        }
+
+        if (countRows(db, "reviews") < 12) {
+            Object[][] extraReviews = {
+                    {"SPOT", "yellowcrane", "楚天行客", 5, "黄鹤楼公园登顶看长江大桥与龟山同框特别震撼，傍晚走去户部巷吃热干面顺路不绕弯。", "视野开阔,江城地标", "2026-12-03"},
+                    {"SPOT", "jianghanlu", "汉口漫游家", 5, "百年江汉关和民国建筑夜景很浪漫，旁边就能顺便在江汉关驿站自提汉绣书签。", "夜景浪漫,自提便捷", "2026-12-02"},
+                    {"SPOT", "wudadao", "海河旅拍", 5, "五大道万国洋楼群非常安静好拍，从民园广场租一辆双人自行车骑一圈太惬意了。", "建筑精美,散步优选", "2026-12-01"},
+                    {"SPOT", "yuelu", "星城风月", 5, "爱晚亭红叶配上岳麓书院千古雅韵，记得在橘子洲地铁口扫码领讲解地图。", "文化厚重,免费预约", "2026-11-29"},
+                    {"SPOT", "hongyadong", "山城夜猫", 5, "晚八点从千厮门大桥拍整个洪崖洞全景简直赛博朋克拉满，桥头下台阶就能进驿站取货。", "夜景绝绝子,不走回头路", "2026-11-30"},
+                    {"SPOT", "fuzimiao", "金陵画舫", 5, "秦淮河夜游坐手摇画舫很有氛围感，大成殿文创驿站兑换的荷花灯孩子非常喜欢。", "桨声灯影,亲子必去", "2026-12-01"},
+                    {"PRODUCT", "p_yellowcrane_lamp", "武汉小陈", 5, "黄铜镂空透光太精致了，晚上亮灯时桌面都有黄鹤楼剪影，黄鹤楼南门驿站核验超快！", "做工精细,自提秒核", "2026-12-04"},
+                    {"PRODUCT", "p_wuhan_hotdry", "过早爱好者", 5, "黑芝麻酱特别香，水掸碱面很劲道，加了萝卜丁和酸豆角在家也能吃到地道武汉过早。", "麻酱醇香,分量足", "2026-12-03"},
+                    {"PRODUCT", "p_nirenzhang_clay", "津门收藏控", 5, "不愧是国家级非遗泥人张，矿物彩绘色彩饱和度很高，细节神态栩栩如生。", "非遗精品,收藏佳作", "2026-12-02"},
+                    {"PRODUCT", "p_hunanmuseum_bag", "星城学妹", 5, "马王堆云纹质感绝美，帆布加厚防水很能装，背去图书馆和自习室朋友都问链接。", "容量大,质感高级", "2026-12-01"},
+                    {"PRODUCT", "p_chaoshan_dancong", "功夫茶痴", 5, "鸭屎香一开水冲泡就是兰花蜜香扑鼻，十泡后汤色依旧清甜，两罐装送茶友体面。", "高香耐泡,炭焙正宗", "2026-12-02"},
+                    {"PRODUCT", "p_hanxiu_bookmark", "楚韵留声", 5, "汉绣双面刺绣针脚平整又饱满，真丝流苏手感细腻，作为武汉行纪念品太合适了。", "非遗汉绣,精致典雅", "2026-12-04"},
+                    {"PRODUCT", "p_trekking_poles", "川西重装", 5, "折叠起来才一瓶矿泉水长度，走牛奶海和长白山徒步全靠它保护膝盖，非常扎实。", "超轻碳纤,爬坡省力", "2026-11-28"},
+                    {"PRODUCT", "p_dali_tie_dye", "风花雪月", 5, "真正白族阿妈手工板蓝根染制的，水洗不掉色还很软糯亲肤，洱海海风大拿它当披肩正合适。", "植物草木染,拍照上镜", "2026-12-01"}
+            };
+            for (Object[] r : extraReviews) {
+                ContentValues cv = new ContentValues();
+                cv.put("user_id", 1);
+                cv.put("target_type", (String) r[0]);
+                cv.put("target_id", (String) r[1]);
+                cv.put("order_ref", "");
+                cv.put("author", (String) r[2]);
+                cv.put("rating", (Integer) r[3]);
+                cv.put("content", (String) r[4]);
+                cv.put("tags", (String) r[5]);
+                cv.put("created_at", (String) r[6]);
+                db.insert("reviews", null, cv);
+            }
+        }
     }
 }

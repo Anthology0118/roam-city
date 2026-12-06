@@ -84,6 +84,8 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             {"guilin", "banner_guilin.webp", "山水画卷 · 桂林漓江", "漓江晨雾喀斯特峰林", "舟行碧波水墨画境，体验离线导览与实景打卡"},
             {"daocheng", "banner_daocheng.webp", "雪域高原 · 稻城亚丁", "神山日照金山与牛奶海", "打开 3D 立体地形沙盘，提前掌握高海拔装备"},
             {"westlake", "banner_westlake.webp", "江南烟雨 · 杭州西湖", "断桥春晓与湖山暮色", "漫步白堤品明前龙井，断桥风物驿站核验自提"},
+            {"yellowcrane", "yellowcrane.webp", "极目楚天 · 武汉黄鹤楼", "白云千载江汉三镇风华", "联动江汉路与户部巷过早，黄鹤楼南门驿站核验直取"},
+            {"datang_night", "datang_night.webp", "盛唐华灯 · 大唐不夜城", "十三朝古都璀璨不夜街", "穿越长安灯火长街，大唐不夜城驿站 22 点超长取货"},
             {"kanas", "banner_kanas.webp", "大美北疆 · 喀纳斯秋色", "神仙湾金色白桦与碧湾", "收藏心愿目的地，畅游全国 766 处精选山河地标"}
     };
 

@@ -21,7 +21,7 @@ import java.util.Calendar;
 import java.util.List;
 
 /**
- * Desktop 4x2 AppWidget showcasing a rotating scenic landmark from the 126-spot catalog.
+ * Desktop 4x2 AppWidget showcasing a rotating scenic landmark from the 766-spot catalog.
  */
 public class DailySpotWidgetProvider extends AppWidgetProvider {
     private static final String ACTION_SHUFFLE = "com.roamcity.ai.widget.ACTION_SHUFFLE_SPOT";

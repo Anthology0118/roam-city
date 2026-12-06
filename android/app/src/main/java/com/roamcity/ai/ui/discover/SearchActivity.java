@@ -46,6 +46,7 @@ public class SearchActivity extends AppCompatActivity {
     private RoamRepository repo;
     private final List<SearchResult> results = new ArrayList<>();
     private final List<SearchHistoryItem> historyList = new ArrayList<>();
+    private String activeKindFilter = "all"; // all, spot, product, note
     private RecyclerView.Adapter<Holder> adapter;
     private SearchHistoryAdapter historyAdapter;
 
@@ -57,7 +58,7 @@ public class SearchActivity extends AppCompatActivity {
         repo = RoamRepository.getInstance(this);
 
         binding.btnBack.setOnClickListener(v -> finish());
-        String[] hots = {"故宫", "九寨沟", "四川", "云南", "新疆", "氧气瓶", "鲜花饼", "免费"};
+        String[] hots = {"故宫", "黄鹤楼", "江汉路", "九寨沟", "五大道", "橘子洲", "热干面", "氧气瓶", "免费"};
         for (String kw : hots) {
             TextView tv = new TextView(this);
             tv.setText(kw);
@@ -129,6 +130,14 @@ public class SearchActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) {}
         });
 
+        binding.cgSearchFilter.setOnCheckedChangeListener((g, id) -> {
+            if (id == R.id.chipSearchSpots) activeKindFilter = "spot";
+            else if (id == R.id.chipSearchProducts) activeKindFilter = "product";
+            else if (id == R.id.chipSearchNotes) activeKindFilter = "note";
+            else activeKindFilter = "all";
+            doSearch(binding.etSearchInput.getText().toString());
+        });
+
         binding.etSearchInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 String q = binding.etSearchInput.getText().toString().trim();
@@ -174,45 +183,60 @@ public class SearchActivity extends AppCompatActivity {
         String q = raw.trim().toLowerCase(Locale.ROOT);
         results.clear();
 
+        int spotCnt = 0, prodCnt = 0, noteCnt = 0;
         for (Spot s : repo.getAllSpots()) {
             if (q.isEmpty() || (s.name + " " + s.city + " " + s.category + " " + s.description + " " + (s.tags != null ? s.tags : "")).toLowerCase(Locale.ROOT).contains(q)
                     || ("免费".equals(q) && s.price == 0)) {
-                SearchResult r = new SearchResult();
-                r.kind = "spot";
-                r.id = s.id;
-                r.title = s.name;
-                r.sub = s.city + " · " + s.category + " · ⭐" + s.rating;
-                r.rightText = s.price == 0 ? "免费" : "¥" + s.price;
-                r.imageUri = s.getAssetSceneUri();
-                results.add(r);
+                spotCnt++;
+                if ("all".equals(activeKindFilter) || "spot".equals(activeKindFilter)) {
+                    SearchResult r = new SearchResult();
+                    r.kind = "spot";
+                    r.id = s.id;
+                    r.title = s.name;
+                    r.sub = s.city + " · " + s.category + " · ⭐" + s.rating;
+                    r.rightText = s.price == 0 ? "免费" : "¥" + s.price;
+                    r.imageUri = s.getAssetSceneUri();
+                    results.add(r);
+                }
             }
         }
-        if (!q.isEmpty()) {
+        if (!q.isEmpty() || !"all".equals(activeKindFilter)) {
             for (Product p : repo.getAllProducts()) {
-                if ((p.title + " " + p.category + " " + p.origin + " " + p.desc).toLowerCase(Locale.ROOT).contains(q)) {
-                    SearchResult r = new SearchResult();
-                    r.kind = "product";
-                    r.id = p.id;
-                    r.title = p.title;
-                    r.sub = "文旅商城 · " + p.origin;
-                    r.rightText = "¥" + p.price;
-                    r.imageUri = p.getAssetImageUri();
-                    results.add(r);
+                if (q.isEmpty() || (p.title + " " + p.category + " " + p.origin + " " + p.desc + " " + (p.tags != null ? p.tags : "")).toLowerCase(Locale.ROOT).contains(q)) {
+                    prodCnt++;
+                    if ("all".equals(activeKindFilter) || "product".equals(activeKindFilter)) {
+                        SearchResult r = new SearchResult();
+                        r.kind = "product";
+                        r.id = p.id;
+                        r.title = p.title;
+                        r.sub = "文旅商城 · " + p.origin;
+                        r.rightText = "¥" + p.price;
+                        r.imageUri = p.getAssetImageUri();
+                        results.add(r);
+                    }
                 }
             }
             for (TravelNote n : repo.getAllNotes()) {
-                if ((n.title + " " + n.city + " " + n.content).toLowerCase(Locale.ROOT).contains(q)) {
-                    SearchResult r = new SearchResult();
-                    r.kind = "note";
-                    r.id = n.id;
-                    r.title = n.title;
-                    r.sub = "旅拍游记 · " + n.author;
-                    r.rightText = "♥ " + n.likes;
-                    r.imageUri = n.getCoverUri();
-                    results.add(r);
+                if (q.isEmpty() || (n.title + " " + n.city + " " + n.category + " " + n.content).toLowerCase(Locale.ROOT).contains(q)) {
+                    noteCnt++;
+                    if ("all".equals(activeKindFilter) || "note".equals(activeKindFilter)) {
+                        SearchResult r = new SearchResult();
+                        r.kind = "note";
+                        r.id = n.id;
+                        r.title = n.title;
+                        r.sub = "旅拍游记 · " + n.author;
+                        r.rightText = "♥ " + n.likes;
+                        r.imageUri = n.getCoverUri();
+                        results.add(r);
+                    }
                 }
             }
         }
+        int totalCnt = spotCnt + prodCnt + noteCnt;
+        binding.chipSearchAll.setText("全部 (" + totalCnt + ")");
+        binding.chipSearchSpots.setText("景点 (" + spotCnt + ")");
+        binding.chipSearchProducts.setText("好物 (" + (q.isEmpty() && "all".equals(activeKindFilter) ? repo.getAllProducts().size() : prodCnt) + ")");
+        binding.chipSearchNotes.setText("游记 (" + (q.isEmpty() && "all".equals(activeKindFilter) ? repo.getAllNotes().size() : noteCnt) + ")");
         adapter.notifyDataSetChanged();
         boolean emptyRes = results.isEmpty();
         binding.tvEmptySearch.setVisibility(emptyRes ? View.VISIBLE : View.GONE);

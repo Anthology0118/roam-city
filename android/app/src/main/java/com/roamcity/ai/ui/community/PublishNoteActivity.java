@@ -14,6 +14,7 @@ import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.ActivityPublishNoteBinding;
 import com.roamcity.ai.utils.ImageLoader;
+import com.roamcity.ai.utils.SpotPickerDialog;
 
 import java.util.Arrays;
 import java.util.List;
@@ -72,17 +73,10 @@ public class PublishNoteActivity extends AppCompatActivity {
     }
 
     private void showSpotPicker() {
-        List<Spot> spots = repo.getAllSpots();
-        String[] names = new String[spots.size()];
-        for (int i = 0; i < spots.size(); i++) {
-            names[i] = spots.get(i).name + " (" + spots.get(i).city + ")";
-        }
-        new AlertDialog.Builder(this)
-                .setTitle("选择关联景区地标")
-                .setItems(names, (d, which) -> {
-                    selectedSpot = spots.get(which);
-                    updatePreviewSpot();
-                }).show();
+        SpotPickerDialog.showSingle(this, "搜索关联景区地标", repo.getAllSpots(), spot -> {
+            selectedSpot = spot;
+            updatePreviewSpot();
+        });
     }
 
     private void submit() {

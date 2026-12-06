@@ -2,6 +2,7 @@ import asyncio
 from datetime import date, timezone
 import datetime as dt
 import json
+from pathlib import Path
 import re
 import time
 from typing import Literal
@@ -857,3 +858,56 @@ async def toggle_favorite(
         liked = True
     rows = (await db.execute(select(FavoriteSpot.spot_id).order_by(FavoriteSpot.created_at.desc()))).scalars().all()
     return {"spot_id": spot_id, "liked": liked, "spot_ids": list(rows)}
+
+
+_DB_ASSET_DIR = Path(__file__).resolve().parent.parent / "db"
+
+
+def _load_db_json(filename: str) -> list[dict]:
+    p = _DB_ASSET_DIR / filename
+    if not p.exists():
+        return []
+    return json.loads(p.read_text("utf-8"))
+
+
+@router.get("/products")
+async def list_products(
+    category: str | None = Query(default=None),
+    keyword: str | None = Query(default=None),
+    flash_only: bool = Query(default=False),
+) -> dict:
+    raw = _load_db_json("products_data.json")
+    kw = (keyword or "").strip().lower()
+    items = []
+    for prod in raw:
+        if category and category != "全部" and prod.get("category") != category:
+            continue
+        if flash_only and not prod.get("isFlashSale"):
+            continue
+        if kw:
+            hay = " ".join(
+                [
+                    str(prod.get("title", "")),
+                    str(prod.get("subtitle", "")),
+                    str(prod.get("origin", "")),
+                    str(prod.get("category", "")),
+                    str(prod.get("desc", "")),
+                    " ".join(prod.get("tags") or []),
+                ]
+            ).lower()
+            if kw not in hay:
+                continue
+        img_name = str(prod.get("image", "gugong.webp"))
+        jpg_name = img_name.rsplit(".", 1)[0] + ".jpg"
+        enriched = dict(prod)
+        enriched["image_jpg"] = f"/scenes/{jpg_name}"
+        items.append(enriched)
+    return {"total": len(items), "items": items}
+
+
+@router.get("/pickup-points")
+async def list_pickup_points(city: str | None = Query(default=None)) -> dict:
+    raw = _load_db_json("pickup_points_data.json")
+    c = (city or "").strip().lower()
+    items = [pt for pt in raw if not c or c in str(pt.get("city", "")).lower() or c in str(pt.get("name", "")).lower()]
+    return {"total": len(items), "items": items}

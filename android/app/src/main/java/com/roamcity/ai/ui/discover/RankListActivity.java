@@ -36,11 +36,11 @@ public class RankListActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         repo = RoamRepository.getInstance(this);
-        binding.tvPageTitle.setText("年度口碑必去 TOP 榜单");
+        binding.tvPageTitle.setText("年度口碑必去 TOP 50 榜单");
         binding.btnBack.setOnClickListener(v -> finish());
         binding.subTabScroll.setVisibility(View.VISIBLE);
 
-        String[] tabs = {"高分总榜", "人气热榜", "免费宝藏榜", "自然山水榜", "人文古迹榜"};
+        String[] tabs = {"高分总榜", "人气热榜", "免费宝藏榜", "自然山水榜", "人文古迹榜", "古城古镇榜", "海岛海滨榜", "华中人气榜"};
         for (int i = 0; i < tabs.length; i++) {
             Chip chip = (Chip) getLayoutInflater().inflate(R.layout.view_chip_choice, binding.subChipGroup, false);
             chip.setId(View.generateViewId());
@@ -93,12 +93,25 @@ public class RankListActivity extends AppCompatActivity {
             if ("免费宝藏榜".equals(tab) && s.price != 0) continue;
             if ("自然山水榜".equals(tab) && !"自然山水".equals(s.category)) continue;
             if ("人文古迹榜".equals(tab) && !"人文历史".equals(s.category)) continue;
+            if ("古城古镇榜".equals(tab) && !"古城古镇".equals(s.category)) continue;
+            if ("海岛海滨榜".equals(tab) && !"海岛海滨".equals(s.category)) continue;
+            if ("华中人气榜".equals(tab)) {
+                String c = s.city != null ? s.city : "";
+                if (!c.contains("湖北") && !c.contains("武汉") && !c.contains("湖南") && !c.contains("长沙")
+                        && !c.contains("张家界") && !c.contains("河南") && !c.contains("洛阳") && !c.contains("郑州")) {
+                    continue;
+                }
+            }
             list.add(s);
         }
-        list.sort((a, b) -> "人气热榜".equals(tab)
-                ? Integer.compare(b.views, a.views)
-                : Double.compare(b.rating, a.rating));
-        current = list.subList(0, Math.min(20, list.size()));
+        list.sort((a, b) -> {
+            if ("人气热榜".equals(tab) || "华中人气榜".equals(tab)) {
+                return Integer.compare(b.views, a.views);
+            }
+            int cmp = Double.compare(b.rating, a.rating);
+            return cmp != 0 ? cmp : Integer.compare(b.views, a.views);
+        });
+        current = list.subList(0, Math.min(50, list.size()));
         adapter.notifyDataSetChanged();
     }
 

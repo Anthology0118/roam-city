@@ -15,6 +15,7 @@ import com.roamcity.ai.data.model.TicketOrder;
 import com.roamcity.ai.databinding.ActivityBookingBinding;
 import com.roamcity.ai.net.ApiClient;
 import com.roamcity.ai.security.CryptoVault;
+import com.roamcity.ai.utils.SpotPickerDialog;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -87,18 +88,10 @@ public class BookingActivity extends AppCompatActivity {
     }
 
     private void showSpotPicker() {
-        List<Spot> spots = repo.getAllSpots();
-        String[] labels = new String[spots.size()];
-        for (int i = 0; i < spots.size(); i++) {
-            Spot s = spots.get(i);
-            labels[i] = s.name + " (" + s.city + " · " + (s.price == 0 ? "免费" : "¥" + s.price) + ")";
-        }
-        new AlertDialog.Builder(this)
-                .setTitle("选择预约景区")
-                .setItems(labels, (d, which) -> {
-                    selectedSpot = spots.get(which);
-                    updateSpotUi();
-                }).show();
+        SpotPickerDialog.showSingle(this, "搜索并选择预约景区 (766)", repo.getAllSpots(), spot -> {
+            selectedSpot = spot;
+            updateSpotUi();
+        });
     }
 
     private void updateSpotUi() {

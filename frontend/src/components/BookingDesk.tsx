@@ -12,6 +12,7 @@ type OrderFilter = "ALL" | "CONFIRMED" | "CANCELLED";
 export function BookingDesk({ initialSpotId, initialCount = 1 }: Props) {
   const today = new Date().toISOString().slice(0, 10);
   const [spots, setSpots] = useState<Spot[]>([]);
+  const [spotQuery, setSpotQuery] = useState("");
   const [orders, setOrders] = useState<BookingOrder[]>([]);
   const [spotId, setSpotId] = useState(initialSpotId || "gugong");
   const [visitDate, setVisitDate] = useState(today);
@@ -55,6 +56,15 @@ export function BookingDesk({ initialSpotId, initialCount = 1 }: Props) {
   }, []);
 
   const currentSpot = spots.find((s) => s.id === spotId);
+  const filteredSpots = spotQuery.trim()
+    ? spots.filter((s) =>
+        `${s.name} ${s.city} ${s.category} ${s.tags.join(" ")}`.toLowerCase().includes(spotQuery.trim().toLowerCase()),
+      )
+    : spots;
+  const selectSpots =
+    currentSpot && !filteredSpots.some((s) => s.id === currentSpot.id)
+      ? [currentSpot, ...filteredSpots]
+      : filteredSpots;
   const unitPrice = currentSpot ? Math.round(currentSpot.price * (ticketType === "学生票" ? 0.5 : 1)) : 0;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -102,15 +112,58 @@ export function BookingDesk({ initialSpotId, initialCount = 1 }: Props) {
           <h3 style={{ marginBottom: 12 }}>数据库事务门票预约（乐观锁防超卖）</h3>
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <label>
-              选择景区
+              快速定位景区（支持 766 处地标模糊检索）
+              <input
+                value={spotQuery}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setSpotQuery(v);
+                  const kw = v.trim().toLowerCase();
+                  if (kw) {
+                    const hit = spots.find((s) =>
+                      `${s.name} ${s.city} ${s.category}`.toLowerCase().includes(kw),
+                    );
+                    if (hit) setSpotId(hit.id);
+                  }
+                }}
+                placeholder="🔍 输城市/景区名筛选（如：黄鹤楼、五大道、九寨沟）..."
+              />
+            </label>
+            <label>
+              选择景区（匹配 {filteredSpots.length} / {spots.length} 处）
               <select value={spotId} onChange={(e) => setSpotId(e.target.value)}>
-                {spots.map((s) => (
+                {selectSpots.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}（¥{s.price} · 余票 {s.daily_stock}）
                   </option>
                 ))}
               </select>
             </label>
+            {currentSpot && (
+              <div
+                style={{
+                  display: "flex",
+                  gap: 12,
+                  alignItems: "center",
+                  padding: "8px 10px",
+                  borderRadius: 10,
+                  border: "1px solid var(--line)",
+                  background: "var(--surface)",
+                }}
+              >
+                <img
+                  src={`/scenes/${currentSpot.scene}`}
+                  alt={currentSpot.name}
+                  style={{ width: 72, height: 50, objectFit: "cover", borderRadius: 8 }}
+                />
+                <div style={{ flex: 1 }}>
+                  <strong style={{ fontSize: "0.94rem" }}>{currentSpot.name}</strong>
+                  <div style={{ fontSize: "0.8rem", color: "var(--ink-soft)" }}>
+                    {currentSpot.city} · {currentSpot.category} · ⭐ {currentSpot.rating} · 每日余票 {currentSpot.daily_stock}
+                  </div>
+                </div>
+              </div>
+            )}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <label>
                 游玩日期

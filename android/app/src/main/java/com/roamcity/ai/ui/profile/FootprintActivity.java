@@ -30,6 +30,7 @@ import com.roamcity.ai.data.model.TicketOrder;
 import com.roamcity.ai.databinding.ActivityFootprintBinding;
 import com.roamcity.ai.ui.discover.SpotDetailActivity;
 import com.roamcity.ai.utils.PosterGenerator;
+import com.roamcity.ai.utils.SpotPickerDialog;
 import com.roamcity.ai.view.StampSealView;
 
 import java.io.InputStream;
@@ -74,10 +75,25 @@ public class FootprintActivity extends AppCompatActivity {
         unlockedBadges.clear();
         unlockedBadges.add("启程行者 (完成首次探索)");
         if (visitedIds.size() >= 3) unlockedBadges.add("山河初探 (打卡 ≥ 3 处)");
-        if (visitedIds.size() >= 6) unlockedBadges.add("华夏拾光 (打卡 ≥ 6 处)");
-        if (provCount >= 3) unlockedBadges.add("跨省漫游家 (≥ 3 省市)");
-        if (!repo.getShopOrders().isEmpty()) unlockedBadges.add("非遗文创鉴赏家");
-        if (!repo.getTicketOrders().isEmpty()) unlockedBadges.add("先声预约达人");
+        if (visitedIds.size() >= 10) unlockedBadges.add("华夏拾光 (打卡 ≥ 10 处)");
+        if (visitedIds.size() >= 30) unlockedBadges.add("山河行万里 (打卡 ≥ 30 处)");
+        if (visitedIds.size() >= 50) unlockedBadges.add("巅峰百景大师 (打卡 ≥ 50 处)");
+        if (provCount >= 3) unlockedBadges.add("跨省漫游家 (点亮 ≥ 3 省)");
+        if (provCount >= 8) unlockedBadges.add("九州风物官 (点亮 ≥ 8 省)");
+        if (provCount >= 15) unlockedBadges.add("华夏行省通 (点亮 ≥ 15 省)");
+        java.util.Set<String> visitedCats = new java.util.HashSet<>();
+        for (String vid : visitedIds) {
+            Spot sp = repo.getSpotById(vid);
+            if (sp != null && sp.category != null) visitedCats.add(sp.category);
+        }
+        if (visitedCats.size() >= 4) unlockedBadges.add("四境全能旅人 (集齐四类景区)");
+        if (!repo.getShopOrders().isEmpty()) unlockedBadges.add("非遗文创鉴赏家 (完成文创订单)");
+        boolean hasPickup = false;
+        for (com.roamcity.ai.data.model.ShopOrder so : repo.getShopOrders()) {
+            if ("PICKUP".equals(so.deliveryMode)) { hasPickup = true; break; }
+        }
+        if (hasPickup) unlockedBadges.add("驿站交接达人 (体验景区自提)");
+        if (!repo.getTicketOrders().isEmpty()) unlockedBadges.add("先声预约达人 (完成门票预约)");
 
         StringBuilder badgeStr = new StringBuilder();
         for (String b : unlockedBadges) badgeStr.append("✦ ").append(b).append("\n");
@@ -186,17 +202,11 @@ public class FootprintActivity extends AppCompatActivity {
     }
 
     private void showCheckinDialog() {
-        List<Spot> spots = repo.getAllSpots();
-        String[] labels = new String[spots.size()];
-        for (int i = 0; i < spots.size(); i++) labels[i] = spots.get(i).name + " (" + spots.get(i).city + ")";
-        new AlertDialog.Builder(this)
-                .setTitle("选择打卡点亮地标")
-                .setItems(labels, (d, which) -> {
-                    Spot sp = spots.get(which);
-                    repo.markFootprint(sp.id);
-                    Toast.makeText(this, "已点亮足迹：" + sp.name, Toast.LENGTH_SHORT).show();
-                    refresh();
-                }).show();
+        SpotPickerDialog.showSingle(this, "搜索打卡点亮地标", repo.getAllSpots(), sp -> {
+            repo.markFootprint(sp.id);
+            Toast.makeText(this, "已点亮足迹：" + sp.name, Toast.LENGTH_SHORT).show();
+            refresh();
+        });
     }
 
     private void generateAndShowPoster() {

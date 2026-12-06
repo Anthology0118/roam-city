@@ -9,6 +9,7 @@ import com.roamcity.ai.algo.RoutePlanner2Opt;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.ActivityToolkitBinding;
+import com.roamcity.ai.utils.SpotPickerDialog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,12 +33,12 @@ public class ToolkitActivity extends AppCompatActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
 
-        altSpot = findOrFirst("budalagong");
+        altSpot = findOrFirst("potala");
         fromSpot = findOrFirst("gugong");
         toSpot = findOrFirst("jiuzhaigou");
         budgetSpots.add(findOrFirst("gugong"));
-        budgetSpots.add(findOrFirst("xihu"));
-        budgetSpots.add(findOrFirst("bingmayong"));
+        budgetSpots.add(findOrFirst("westlake"));
+        budgetSpots.add(findOrFirst("terracotta"));
 
         binding.btnPickAltSpot.setOnClickListener(v -> pickSpot("选择目标海拔景点", s -> {
             altSpot = s;
@@ -71,13 +72,7 @@ public class ToolkitActivity extends AppCompatActivity {
     interface SpotCb { void onPicked(Spot s); }
 
     private void pickSpot(String title, SpotCb cb) {
-        List<Spot> all = repo.getAllSpots();
-        String[] labels = new String[all.size()];
-        for (int i = 0; i < all.size(); i++) labels[i] = all.get(i).name + " (" + all.get(i).city + ")";
-        new AlertDialog.Builder(this)
-                .setTitle(title)
-                .setItems(labels, (d, which) -> cb.onPicked(all.get(which)))
-                .show();
+        SpotPickerDialog.showSingle(this, title, repo.getAllSpots(), cb::onPicked);
     }
 
     private void updateAltitudeCard() {
@@ -120,23 +115,11 @@ public class ToolkitActivity extends AppCompatActivity {
     }
 
     private void showBudgetMultiPicker() {
-        List<Spot> all = repo.getAllSpots();
-        String[] labels = new String[all.size()];
-        boolean[] checked = new boolean[all.size()];
-        for (int i = 0; i < all.size(); i++) {
-            Spot s = all.get(i);
-            labels[i] = s.name + " (¥" + s.price + ")";
-            for (Spot b : budgetSpots) if (b.id.equals(s.id)) checked[i] = true;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle("勾选行程计划景区")
-                .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> checked[which] = isChecked)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("确定", (d, w) -> {
-                    budgetSpots.clear();
-                    for (int i = 0; i < all.size(); i++) if (checked[i]) budgetSpots.add(all.get(i));
-                    updateBudgetCard();
-                }).show();
+        SpotPickerDialog.showMulti(this, "搜索勾选行程计划景区", repo.getAllSpots(), budgetSpots, picked -> {
+            budgetSpots.clear();
+            budgetSpots.addAll(picked);
+            updateBudgetCard();
+        });
     }
 
     private void updateBudgetCard() {

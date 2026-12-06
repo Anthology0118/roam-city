@@ -1,0 +1,1551 @@
+[
+  {
+    "id": "p_gugong_fan",
+    "title": "故宫文创 · 千里江山鎏金折扇礼盒",
+    "subtitle": "紫禁城博物院联名 · 宣纸金箔工艺",
+    "category": "博物馆文创",
+    "price": 128,
+    "originalPrice": 188,
+    "sales": 4620,
+    "rating": 4.9,
+    "origin": "北京 · 故宫博物院",
+    "spotId": "gugong",
+    "image": "gugong.webp",
+    "isFlashSale": true,
+    "tags": [
+      "故宫联名",
+      "非遗手作",
+      "送礼首选"
+    ],
+    "specs": [
+      "鎏金千里江山款",
+      "红墙瑞雪款",
+      "太和金顶礼盒装"
+    ],
+    "desc": "灵感源自故宫馆藏《千里江山图》与红墙金瓦，精选湘妃竹扇骨与洒金宣纸，自带国风丝绸流苏与高定礼盒，轻巧便携、兼具实用与收藏价值。"
+  },
+  {
+    "id": "p_sanxingdui_box",
+    "title": "三星堆博物馆 · 青铜大立人考古盲盒",
+    "subtitle": "古蜀文明联名 · 含黄金面具隐藏款",
+    "category": "博物馆文创",
+    "price": 79,
+    "originalPrice": 99,
+    "sales": 8910,
+    "rating": 5.0,
+    "origin": "四川德阳 · 三星堆",
+    "spotId": "sanxingdui",
+    "image": "sanxingdui.webp",
+    "isFlashSale": true,
+    "tags": [
+      "顶流文创",
+      "潮玩盲盒",
+      "隐藏款"
+    ],
+    "specs": [
+      "单盒随机款",
+      "青铜纵目特惠2盒",
+      "整套6款端盒"
+    ],
+    "desc": "高度还原青铜神树、青铜大立人、纵目面具与黄金面具，配微型考古洛阳铲体验真实发掘乐趣，桌面摆件吸睛满分。"
+  },
+  {
+    "id": "p_dunhuang_scarf",
+    "title": "敦煌研究院 · 九色鹿飞天真丝丝巾",
+    "subtitle": "100% 桑蚕丝 · 莫高窟壁画配色",
+    "category": "博物馆文创",
+    "price": 238,
+    "originalPrice": 328,
+    "sales": 2840,
+    "rating": 4.9,
+    "origin": "甘肃敦煌 · 莫高窟",
+    "spotId": "mogaoku",
+    "image": "mogaoku.webp",
+    "isFlashSale": false,
+    "tags": [
+      "桑蚕丝",
+      "敦煌美学",
+      "旅拍百搭"
+    ],
+    "specs": [
+      "青金飞天方巾 90cm",
+      "九色鹿长披肩 180cm",
+      "礼盒丝巾+丝巾扣"
+    ],
+    "desc": "取色自敦煌莫高窟第257窟《鹿王本生图》，青金蓝与矿物赭石碰撞，6A级双面数码印染桑蚕丝，西北大漠旅拍防晒出片两不误。"
+  },
+  {
+    "id": "p_jingdezhen_cup",
+    "title": "景德镇陶溪川 · 手绘青花瓷主人杯",
+    "subtitle": "高温釉下彩 · 非遗传承人落款",
+    "category": "博物馆文创",
+    "price": 156,
+    "originalPrice": 220,
+    "sales": 3450,
+    "rating": 4.9,
+    "origin": "江西景德镇 · 陶溪川",
+    "spotId": "yaoli",
+    "image": "yaoli.webp",
+    "isFlashSale": false,
+    "tags": [
+      "手工拉坯",
+      "釉下彩",
+      "非遗瓷器"
+    ],
+    "specs": [
+      "青花山水款 120ml",
+      "影青缠枝莲款 120ml",
+      "双杯对饮礼盒"
+    ],
+    "desc": "景德镇原矿高岭土经1320℃柴窑还原烧制，胎质如玉、釉面温润，手绘山水青花层次灵动，旅途归来泡一杯清茶回味江南。"
+  },
+  {
+    "id": "p_xian_bookmark",
+    "title": "长安盛唐 · 大秦兵马俑黄铜书签套装",
+    "subtitle": "陕西历史文创 · 镂空鎏金浮雕",
+    "category": "博物馆文创",
+    "price": 58,
+    "originalPrice": 88,
+    "sales": 5120,
+    "rating": 4.8,
+    "origin": "陕西西安 · 古城墙",
+    "spotId": "terracotta",
+    "image": "terracotta.webp",
+    "isFlashSale": true,
+    "tags": [
+      "金属书签",
+      "国风文具",
+      "学生最爱"
+    ],
+    "specs": [
+      "大秦将军俑款",
+      "长安灯火城墙款",
+      "四枚典藏礼盒装"
+    ],
+    "desc": "精工蚀刻黄铜材质辅以手工点彩珐琅，将西安永宁门灯火与秦俑威仪凝于方寸之间，轻薄不伤书页。"
+  },
+  {
+    "id": "p_potala_bracelet",
+    "title": "雪域匠心 · 拉萨藏式青金石手串",
+    "subtitle": "雪域高原手工编织 · 祈福伴手礼",
+    "category": "博物馆文创",
+    "price": 168,
+    "originalPrice": 238,
+    "sales": 2190,
+    "rating": 4.9,
+    "origin": "西藏拉萨 · 布达拉宫",
+    "spotId": "potala",
+    "image": "potala.webp",
+    "isFlashSale": false,
+    "tags": [
+      "高原祈福",
+      "天然矿石",
+      "手工编绳"
+    ],
+    "specs": [
+      "青金石6mm女款",
+      "青金石8mm中性款",
+      "朱砂绿松石联名款"
+    ],
+    "desc": "采用天然青金石配藏银吉祥结，拉萨八廓街老匠人手工编织，附赠藏纸祝福卡片与绒布收纳袋。"
+  },
+  {
+    "id": "p_suzhou_fan",
+    "title": "江南雅韵 · 苏州拙政园苏绣团扇",
+    "subtitle": "双面手工苏绣 · 檀木柄流苏",
+    "category": "博物馆文创",
+    "price": 148,
+    "originalPrice": 198,
+    "sales": 1980,
+    "rating": 4.9,
+    "origin": "江苏苏州 · 拙政园",
+    "spotId": "zhuozhengyuan",
+    "image": "zhuozhengyuan.webp",
+    "isFlashSale": false,
+    "tags": [
+      "非遗苏绣",
+      "汉服绝配",
+      "江南雅物"
+    ],
+    "specs": [
+      "碧荷锦鲤款",
+      "烟雨江南亭台款",
+      "苏绣团扇+实木底座"
+    ],
+    "desc": "真丝绢面配传统平针苏绣工艺，针脚细密光影流转，搭配紫光檀扇柄，无论江南古镇汉服旅拍还是案头陈设皆显清雅。"
+  },
+  {
+    "id": "p_hongcun_ink",
+    "title": "徽州四宝 · 宏村水墨徽墨礼盒",
+    "subtitle": "古法松烟制墨 · 写生纪念珍藏",
+    "category": "博物馆文创",
+    "price": 118,
+    "originalPrice": 168,
+    "sales": 1430,
+    "rating": 4.8,
+    "origin": "安徽黄山 · 宏村",
+    "spotId": "hongcun",
+    "image": "hongcun.webp",
+    "isFlashSale": false,
+    "tags": [
+      "文房四宝",
+      "徽派艺术",
+      "写生伴手礼"
+    ],
+    "specs": [
+      "月沼浮雕单锭装",
+      "徽墨歙砚迷你套装"
+    ],
+    "desc": "秉承徽州古法松烟点漆工艺，墨锭正面精雕宏村南湖画桥与马头墙，墨香清雅持久，书法写生与收藏送礼两相宜。"
+  },
+  {
+    "id": "p_westlake_tea",
+    "title": "西湖明前特级龙井 · 狮峰核心产区",
+    "subtitle": "2026新茶现炒 · 豆香馥郁甘醇",
+    "category": "地方特产",
+    "price": 198,
+    "originalPrice": 298,
+    "sales": 6240,
+    "rating": 4.9,
+    "origin": "浙江杭州 · 西湖龙井村",
+    "spotId": "westlake",
+    "image": "westlake.webp",
+    "isFlashSale": true,
+    "tags": [
+      "地理标志",
+      "明前头采",
+      "顺丰包邮"
+    ],
+    "specs": [
+      "品鉴铁罐 100g",
+      "自饮礼盒 250g",
+      "尊享双罐装 500g"
+    ],
+    "desc": "采自杭州西湖核心茶园嫩芽，经验老师傅铁锅手工辉干，干茶扁平光滑、色泽糙米绿，冲泡后清香高扬、回甘持久。"
+  },
+  {
+    "id": "p_lijiang_cake",
+    "title": "云南丽江 · 现烤重瓣玫瑰鲜花饼",
+    "subtitle": "高原食用重瓣红玫瑰 · 酥皮掉渣",
+    "category": "地方特产",
+    "price": 49,
+    "originalPrice": 69,
+    "sales": 15800,
+    "rating": 4.9,
+    "origin": "云南丽江 · 大研古城",
+    "spotId": "lijiang",
+    "image": "lijiang.webp",
+    "isFlashSale": true,
+    "tags": [
+      "现烤现发",
+      "网红必买",
+      "0反式脂肪"
+    ],
+    "specs": [
+      "经典玫瑰10枚装",
+      "玫瑰+茉莉+抹茶12枚",
+      "古镇手提礼盒20枚"
+    ],
+    "desc": "甄选云南清晨带露采摘重瓣红玫瑰，蜂蜜古法腌制花馅饱满不甜腻，36层手作起酥外皮，下单次日现烤直发。"
+  },
+  {
+    "id": "p_kashgar_nuts",
+    "title": "新疆喀什 · 丝路每日坚果葡萄干礼盒",
+    "subtitle": "纸皮核桃/红枣/无核白葡萄干",
+    "category": "地方特产",
+    "price": 89,
+    "originalPrice": 129,
+    "sales": 7450,
+    "rating": 4.9,
+    "origin": "新疆喀什 · 原产地直发",
+    "spotId": "kashgar",
+    "image": "kashgar.webp",
+    "isFlashSale": false,
+    "tags": [
+      "自然风干",
+      "无添加糖",
+      "旅途零食"
+    ],
+    "specs": [
+      "丝路四拼 1000g",
+      "巴旦木+核桃仁 750g",
+      "西域大礼盒 1500g"
+    ],
+    "desc": "天山雪水灌溉、年均3000小时日照孕育，自然树上挂干锁住清甜，颗粒饱满无碎渣，自驾游与办公室补充能量绝配。"
+  },
+  {
+    "id": "p_chongqing_hotpot",
+    "title": "重庆洪崖洞 · 老字号手工牛油火锅底料",
+    "subtitle": "非遗炒料工艺 · 麻辣鲜香不上火",
+    "category": "地方特产",
+    "price": 45,
+    "originalPrice": 68,
+    "sales": 11200,
+    "rating": 4.8,
+    "origin": "重庆 · 解放碑老灶",
+    "spotId": "hongyadong",
+    "image": "hongyadong.webp",
+    "isFlashSale": false,
+    "tags": [
+      "重庆必带",
+      "手工牛油",
+      "独立小块"
+    ],
+    "specs": [
+      "微辣醇香 500g*2袋",
+      "特辣老灶 500g*2袋",
+      "一人食独立9小块装"
+    ],
+    "desc": "精选石柱朝天椒与茂汶大红袍花椒，纯正牧场牛油慢火熬制4小时，回家煮一锅瞬间重返8D魔幻山城夜市。"
+  },
+  {
+    "id": "p_wuyi_tea",
+    "title": "福建武夷山 · 正岩大红袍乌龙茶礼盒",
+    "subtitle": "传统炭焙岩骨花香 · 耐泡十余道",
+    "category": "地方特产",
+    "price": 168,
+    "originalPrice": 248,
+    "sales": 3890,
+    "rating": 4.9,
+    "origin": "福建南平 · 武夷山",
+    "spotId": "wuyishan",
+    "image": "wuyishan.webp",
+    "isFlashSale": false,
+    "tags": [
+      "岩茶名品",
+      "炭焙工艺",
+      "商务礼盒"
+    ],
+    "specs": [
+      "中火醇香 160g/20泡",
+      "足火老枞水仙+大红袍双拼"
+    ],
+    "desc": "生长于武夷丹霞岩缝砂砾土壤，三道炭火慢焙激发独特岩韵兰花香，茶汤橙红透亮、顺滑生津。"
+  },
+  {
+    "id": "p_sanya_coconut",
+    "title": "海南三亚 · 手工烤椰子片 & 椰子粉礼盒",
+    "subtitle": "老椰肉低温烘焙 · 满满热带椰香",
+    "category": "地方特产",
+    "price": 56,
+    "originalPrice": 78,
+    "sales": 6730,
+    "rating": 4.8,
+    "origin": "海南三亚 · 亚龙湾",
+    "spotId": "sanya",
+    "image": "sanya.webp",
+    "isFlashSale": false,
+    "tags": [
+      "热带风味",
+      "亲子零食",
+      "酥脆不腻"
+    ],
+    "specs": [
+      "原味烤椰片 5袋组合",
+      "生椰拿铁椰子粉+椰片礼盒"
+    ],
+    "desc": "精选海南文昌成熟老椰肉切片低温慢烤，保留天然清甜椰脂香气，酥脆爽口，搭配速溶纯椰粉轻松在家DIY生椰拿铁。"
+  },
+  {
+    "id": "p_qingdao_craft",
+    "title": "青岛栈桥 · 原浆鲜啤露营便携礼盒",
+    "subtitle": "7天短保冷链直达 · 麦香浓郁顺滑",
+    "category": "地方特产",
+    "price": 98,
+    "originalPrice": 138,
+    "sales": 4310,
+    "rating": 4.8,
+    "origin": "山东青岛 · 百年酒厂",
+    "spotId": "qingdao",
+    "image": "qingdao.webp",
+    "isFlashSale": false,
+    "tags": [
+      "顺丰冷链",
+      "原浆不过滤",
+      "露营微醺"
+    ],
+    "specs": [
+      "1L铝瓶*2桶装",
+      "精酿白啤+IPA 6罐品鉴装"
+    ],
+    "desc": "保留活性酵母与丰富泡沫，入口醇厚回甘带有淡淡果香，冰镇后配海鲜烧烤复刻青岛海边夏夜。"
+  },
+  {
+    "id": "p_wuzhen_pastry",
+    "title": "乌镇西栅 · 江南定胜糕桂花糕礼盒",
+    "subtitle": "古法石磨米粉 · 清甜软糯桂花香",
+    "category": "地方特产",
+    "price": 52,
+    "originalPrice": 75,
+    "sales": 5240,
+    "rating": 4.8,
+    "origin": "浙江桐乡 · 乌镇",
+    "spotId": "wuzhen",
+    "image": "wuzhen.webp",
+    "isFlashSale": false,
+    "tags": [
+      "江南茶点",
+      "古法手作",
+      "低糖健康"
+    ],
+    "specs": [
+      "桂花糕+定胜糕 12枚",
+      "江南四味糕点礼盒 16枚"
+    ],
+    "desc": "江南水乡传统节令茶点，严选太湖糯米与金秋丹桂糖渍入馅，微甜不粘牙，配一杯绿茶清雅解腻。"
+  },
+  {
+    "id": "p_oxygen_can",
+    "title": "川西西藏高反救星 · 医用级便携氧气瓶",
+    "subtitle": "99.5%高纯度 · 稻城亚丁/拉萨/玉龙必备",
+    "category": "户外装备",
+    "price": 68,
+    "originalPrice": 99,
+    "sales": 18900,
+    "rating": 5.0,
+    "origin": "高原户外直营",
+    "spotId": "daocheng",
+    "image": "daocheng.webp",
+    "isFlashSale": true,
+    "tags": [
+      "高反必备",
+      "航空铝罐",
+      "高原清单推荐"
+    ],
+    "specs": [
+      "1000ml*3瓶 轻量装",
+      "1000ml*6瓶 家庭环线装"
+    ],
+    "desc": "专为海拔3500m+高原旅行研发，自带一体式人体工学呼吸面罩，按压即吸缓解头痛胸闷，川西、西藏、青海湖自驾刚需装备。"
+  },
+  {
+    "id": "p_jacket_3in1",
+    "title": "极境三合一防风防水冲锋衣",
+    "subtitle": "暴雨级防泼水 · 抓绒内胆可拆卸",
+    "category": "户外装备",
+    "price": 399,
+    "originalPrice": 699,
+    "sales": 9420,
+    "rating": 4.9,
+    "origin": "户外装备严选",
+    "spotId": "changbaishan",
+    "image": "changbaishan.webp",
+    "isFlashSale": true,
+    "tags": [
+      "防风防水",
+      "四季可穿",
+      "长白山/川西"
+    ],
+    "specs": [
+      "曜石黑 M/L/XL",
+      "冰川蓝 M/L/XL",
+      "荒漠卡其 M/L/XL"
+    ],
+    "desc": "采用三层微孔透湿防水膜（静水压15000mm+），内搭280g摇粒绒内胆，从江南春雨到西北风沙、东北雪乡一件搞定。"
+  },
+  {
+    "id": "p_cpl_filter",
+    "title": "旅拍神器 · 手机磁吸 CPL 偏振镜套装",
+    "subtitle": "茶卡盐湖倒影/雪山蓝天/消除水面反光",
+    "category": "户外装备",
+    "price": 129,
+    "originalPrice": 189,
+    "sales": 5640,
+    "rating": 4.9,
+    "origin": "摄影配件严选",
+    "spotId": "chaka",
+    "image": "chaka.webp",
+    "isFlashSale": false,
+    "tags": [
+      "茶卡必带",
+      "消除反光",
+      "高清镀膜"
+    ],
+    "specs": [
+      "52mm 通用夹子+CPL偏振镜",
+      "CPL+星芒+渐变灰三镜套装"
+    ],
+    "desc": "RAG攻略强烈推荐的盐湖/水景出片神器！旋转镜框瞬间压暗天空与水面眩光，手机直出堪比单反大片的澄澈倒影。"
+  },
+  {
+    "id": "p_crampons",
+    "title": "长白山/老君山雪地 18齿不锈钢防滑冰爪",
+    "subtitle": "锰钢加厚防滑 · 硅胶高弹不冻裂",
+    "category": "户外装备",
+    "price": 48,
+    "originalPrice": 79,
+    "sales": 7820,
+    "rating": 4.9,
+    "origin": "冬季户外严选",
+    "spotId": "laojunshan",
+    "image": "laojunshan.webp",
+    "isFlashSale": false,
+    "tags": [
+      "雪地防滑",
+      "3秒快穿",
+      "冬季必备"
+    ],
+    "specs": [
+      "M码 (35-40鞋码)",
+      "L码 (41-46鞋码)"
+    ],
+    "desc": "零下30℃低温依然保持弹性的TPE鞋套，底部18颗立体精钢冰齿牢牢抓地，冬季爬黄山、老君山、长白山安全无忧。"
+  },
+  {
+    "id": "p_powerbank",
+    "title": "超薄磁吸 20000mAh 航空快充充电宝",
+    "subtitle": "自带双线 65W 快充 · 可直接登机",
+    "category": "户外装备",
+    "price": 159,
+    "originalPrice": 229,
+    "sales": 14300,
+    "rating": 4.9,
+    "origin": "数码出行严选",
+    "spotId": "bund",
+    "image": "bund.webp",
+    "isFlashSale": true,
+    "tags": [
+      "可上飞机",
+      "自带快充线",
+      "低温耐寒"
+    ],
+    "specs": [
+      "星际灰 10000mAh 磁吸",
+      "曜石黑 20000mAh 65W"
+    ],
+    "desc": "符合民航携带标准，自带Type-C与Lightning双向快充线，智能数显剩余电量，全天导航+拍视频告别电量焦虑。"
+  },
+  {
+    "id": "p_neck_pillow",
+    "title": "长途高铁飞机 · 记忆棉按压充气U型颈枕",
+    "subtitle": "360°托扶不歪头 · 折叠仅巴掌大小",
+    "category": "户外装备",
+    "price": 69,
+    "originalPrice": 109,
+    "sales": 8760,
+    "rating": 4.8,
+    "origin": "舒眠出行严选",
+    "spotId": "greatwall",
+    "image": "greatwall.webp",
+    "isFlashSale": false,
+    "tags": [
+      "高铁神器",
+      "便携收纳",
+      "亲肤透气"
+    ],
+    "specs": [
+      "星空灰（送耳塞眼罩）",
+      "莫兰迪蓝（送耳塞眼罩）"
+    ],
+    "desc": "高密度慢回弹记忆棉贴合颈椎曲线，磁吸前扣稳固不滑落，附赠遮光眼罩与收纳袋，跨城长途飞行也能安稳补觉。"
+  },
+  {
+    "id": "p_backpack",
+    "title": "轻量 28L 多仓位防泼水城市旅行双肩包",
+    "subtitle": "干湿分离 + 16寸电脑仓 + 行李箱拉杆带",
+    "category": "户外装备",
+    "price": 219,
+    "originalPrice": 329,
+    "sales": 6120,
+    "rating": 4.9,
+    "origin": "城市漫游严选",
+    "spotId": "huangshan",
+    "image": "huangshan.webp",
+    "isFlashSale": false,
+    "tags": [
+      "轻量化",
+      "可登机",
+      "减负背负"
+    ],
+    "specs": [
+      "午夜黑 28L",
+      "苍山灰 28L",
+      "靛青蓝 32L扩容版"
+    ],
+    "desc": "仅重780g，高密防撕裂尼龙面料，背部蜂窝透气减压垫，2-4天短途出游一包走天下。"
+  },
+  {
+    "id": "p_sunscreen_kit",
+    "title": "三亚/高原强紫外线 · SPF50+ 防晒冰袖套装",
+    "subtitle": "UPF50+ 冰感防晒面罩 + 防水防汗防晒霜",
+    "category": "户外装备",
+    "price": 88,
+    "originalPrice": 128,
+    "sales": 10450,
+    "rating": 4.9,
+    "origin": "海岛高原防晒",
+    "spotId": "wuzhizhou",
+    "image": "wuzhizhou.webp",
+    "isFlashSale": false,
+    "tags": [
+      "海岛必备",
+      "高原防晒",
+      "冰感透气"
+    ],
+    "specs": [
+      "基础防晒3件套",
+      "海岛潜水全护5件套"
+    ],
+    "desc": "专为三亚海岛与青藏高原高海拔紫外线设计，物理原纱防晒面罩冰凉透气不闷汗，防水防汗下海不花妆。"
+  },
+  {
+    "id": "p_yellowcrane_lamp",
+    "title": "黄鹤楼 · 崔颢诗韵黄鹤铜雕夜灯",
+    "subtitle": "湖北地标联名 · 暖光可调台灯",
+    "category": "博物馆文创",
+    "price": 168,
+    "originalPrice": 228,
+    "sales": 5340,
+    "rating": 4.9,
+    "origin": "湖北武汉 · 黄鹤楼",
+    "spotId": "yellowcrane",
+    "isFlashSale": true,
+    "tags": [
+      "荆楚地标",
+      "铜雕镂空",
+      "礼盒"
+    ],
+    "specs": [
+      "黄铜暖光款",
+      "礼盒刻字版"
+    ],
+    "desc": "以武汉黄鹤楼飞檐斗拱为原型镂空打造，柔和暖光投射出江城夜影，支持黄鹤楼驿站核验自提。",
+    "image": "yellowcrane.webp"
+  },
+  {
+    "id": "p_hubeimuseum_sword",
+    "title": "湖北省博 · 越王勾践剑纯铜书签尺",
+    "subtitle": "菱形暗格纹复刻 · 礼盒装",
+    "category": "博物馆文创",
+    "price": 68,
+    "originalPrice": 98,
+    "sales": 7820,
+    "rating": 5.0,
+    "origin": "湖北武汉 · 东湖湖北省博",
+    "spotId": "eastlake_wh",
+    "isFlashSale": false,
+    "tags": [
+      "镇馆之宝",
+      "纯铜蚀刻",
+      "伴手礼"
+    ],
+    "specs": [
+      "经典青铜尺",
+      "双支礼盒装"
+    ],
+    "desc": "精细还原越王勾践剑鸟篆铭文与菱形暗格花纹，兼具直尺与书签功能。",
+    "image": "eastlake_wh_2.webp"
+  },
+  {
+    "id": "p_hunanmuseum_bag",
+    "title": "湖南博物院 · 素纱襌衣云气斜挎帆布包",
+    "subtitle": "马王堆汉墓纹样 · 加厚防泼水",
+    "category": "博物馆文创",
+    "price": 89,
+    "originalPrice": 129,
+    "sales": 6190,
+    "rating": 4.9,
+    "origin": "湖南长沙 · 湖南博物院",
+    "spotId": "hunanmuseum",
+    "isFlashSale": true,
+    "tags": [
+      "马王堆IP",
+      "通勤帆布包",
+      "馆藏联名"
+    ],
+    "specs": [
+      "墨黑云纹版",
+      "米白朱雀版"
+    ],
+    "desc": "提取马王堆汉墓T形帛画与云气纹元素，内置减震平板夹层。",
+    "image": "hunanmuseum.webp"
+  },
+  {
+    "id": "p_tianjin_wudadao_album",
+    "title": "天津五大道 · 万国洋楼手绘立体明信片册",
+    "subtitle": "铜版水彩折页 · 含邮资纪念章",
+    "category": "博物馆文创",
+    "price": 49,
+    "originalPrice": 68,
+    "sales": 4210,
+    "rating": 4.8,
+    "origin": "天津 · 五大道",
+    "spotId": "wudadao",
+    "isFlashSale": false,
+    "tags": [
+      "津门洋楼",
+      "手绘明信片",
+      "集章"
+    ],
+    "specs": [
+      "16张珍藏盒装",
+      "带专属邮戳印章"
+    ],
+    "desc": "收录庆王府、疙瘩楼、民园广场等十六处建筑手绘水彩明信片，附可撕邮寄卡。",
+    "image": "wudadao.webp"
+  },
+  {
+    "id": "p_cifangzi_mug",
+    "title": "天津瓷房子 · 青花碎瓷肌理马克杯",
+    "subtitle": "高温瓷釉礼盒 · 送杯垫",
+    "category": "博物馆文创",
+    "price": 96,
+    "originalPrice": 138,
+    "sales": 2860,
+    "rating": 4.8,
+    "origin": "天津 · 瓷房子博物馆",
+    "spotId": "cifangzi",
+    "isFlashSale": false,
+    "tags": [
+      "青花瓷韵",
+      "日常实用",
+      "津味文创"
+    ],
+    "specs": [
+      "天青釉380ml",
+      "缠枝莲对杯"
+    ],
+    "desc": "灵感源自和平路瓷房子宋元碎瓷片拼贴肌理，釉色润泽耐高温。",
+    "image": "cifangzi.webp"
+  },
+  {
+    "id": "p_nanjing_lantern",
+    "title": "夫子庙秦淮 · 荷花灯微景观手提宫灯",
+    "subtitle": "非遗秦淮花灯DIY · 暖黄LED",
+    "category": "博物馆文创",
+    "price": 78,
+    "originalPrice": 108,
+    "sales": 5120,
+    "rating": 4.9,
+    "origin": "江苏南京 · 夫子庙",
+    "spotId": "fuzimiao",
+    "isFlashSale": false,
+    "tags": [
+      "秦淮灯会",
+      "夜游提灯",
+      "国风"
+    ],
+    "specs": [
+      "古典朱红莲花",
+      "冰蓝锦鲤款"
+    ],
+    "desc": "15分钟即可组装完成的便携式秦淮花灯，夜游秦淮河打卡出片利器。",
+    "image": "fuzimiao.webp"
+  },
+  {
+    "id": "p_hongyadong_paper",
+    "title": "洪崖洞 · 巴渝吊脚楼3D立体纸雕夜灯",
+    "subtitle": "激光精雕卡纸 · USB双供电",
+    "category": "博物馆文创",
+    "price": 118,
+    "originalPrice": 168,
+    "sales": 6430,
+    "rating": 4.9,
+    "origin": "重庆 · 洪崖洞",
+    "spotId": "hongyadong",
+    "isFlashSale": false,
+    "tags": [
+      "山城夜景",
+      "立体纸雕",
+      "桌面摆件"
+    ],
+    "specs": [
+      "经典金黄夜景",
+      "亚克力防尘罩版"
+    ],
+    "desc": "8层激光精雕错落还原嘉陵江岸十一层吊脚楼夜色。",
+    "image": "hongyadong_2.webp"
+  },
+  {
+    "id": "p_shanghai_bund_calendar",
+    "title": "上海外滩 · 万国建筑钢印透雕便签砖",
+    "subtitle": "逐页撕出海关大楼剪影 · 180页",
+    "category": "博物馆文创",
+    "price": 135,
+    "originalPrice": 180,
+    "sales": 3910,
+    "rating": 4.9,
+    "origin": "上海 · 外滩",
+    "spotId": "bund",
+    "isFlashSale": false,
+    "tags": [
+      "海派建筑",
+      "透雕便签",
+      "办公礼物"
+    ],
+    "specs": [
+      "外滩天际线版",
+      "带氛围灯底座"
+    ],
+    "desc": "特种艺术纸激光模切，随日常撕下便签逐步呈现上海外滩立体天际线。",
+    "image": "bund_2.webp"
+  },
+  {
+    "id": "p_cantontower_badge",
+    "title": "岭南广府 · 广州塔与粤剧凤冠金属徽章",
+    "subtitle": "烤漆流沙工艺 · 四枚套盒",
+    "category": "博物馆文创",
+    "price": 62,
+    "originalPrice": 88,
+    "sales": 3420,
+    "rating": 4.8,
+    "origin": "广东广州 · 永庆坊",
+    "spotId": "yongqingfang",
+    "isFlashSale": false,
+    "tags": [
+      "广府风情",
+      "徽章收藏",
+      "流沙"
+    ],
+    "specs": [
+      "单枚盲抽",
+      "四枚珍藏礼盒"
+    ],
+    "desc": "融合广州塔、粤剧凤冠、早茶虾饺与骑楼满洲窗四大岭南符号。",
+    "image": "yongqingfang.webp"
+  },
+  {
+    "id": "p_taibei_npm_tape",
+    "title": "古建雅韵 · 千里山水烫金和纸胶带礼盒",
+    "subtitle": "8卷全幅山水画卷 · 手账必备",
+    "category": "博物馆文创",
+    "price": 56,
+    "originalPrice": 78,
+    "sales": 4890,
+    "rating": 4.9,
+    "origin": "北京 · 紫禁城",
+    "spotId": "gugong",
+    "isFlashSale": false,
+    "tags": [
+      "和纸手账",
+      "烫金工艺",
+      "礼盒"
+    ],
+    "specs": [
+      "8卷装青绿山水",
+      "4卷装金秋红叶"
+    ],
+    "desc": "进口日本和纸印刷搭配精细烫金工艺，可连续拼接出完整山水长卷。",
+    "image": "gugong_3.webp"
+  },
+  {
+    "id": "p_wuhan_hotdry",
+    "title": "武汉户部巷 · 非遗碱面热干面家庭礼盒",
+    "subtitle": "石磨纯黑芝麻酱 · 6人份独立装",
+    "category": "地方特产",
+    "price": 46,
+    "originalPrice": 62,
+    "sales": 9650,
+    "rating": 4.9,
+    "origin": "湖北武汉 · 户部巷",
+    "spotId": "hubuxiang",
+    "isFlashSale": true,
+    "tags": [
+      "武汉过早",
+      "石磨麻酱",
+      "非遗美食"
+    ],
+    "specs": [
+      "6盒装(原味)",
+      "8盒装(微辣+酸豆角)"
+    ],
+    "desc": "传统水煮掸面工艺复刻江城清晨热气腾腾的过早味道，配足量萝卜丁与老卤水。",
+    "image": "hubuxiang.webp"
+  },
+  {
+    "id": "p_wuhan_wuchang_tea",
+    "title": "江夏恩施 · 恩施玉露高山富硒蒸青茶",
+    "subtitle": "明前特级芽叶 · 非遗蒸青工艺",
+    "category": "地方特产",
+    "price": 138,
+    "originalPrice": 188,
+    "sales": 3180,
+    "rating": 4.9,
+    "origin": "湖北恩施 · 湖北山茶",
+    "spotId": "enshi",
+    "isFlashSale": false,
+    "tags": [
+      "中国名茶",
+      "蒸青绿茶",
+      "富硒"
+    ],
+    "specs": [
+      "150g铁罐装",
+      "250g双罐礼盒"
+    ],
+    "desc": "中国极少数保留唐代蒸青工艺的针形名茶，三绿特征鲜明，滋味醇爽回甘。",
+    "image": "enshi.webp"
+  },
+  {
+    "id": "p_tianjin_mahua",
+    "title": "天津十八街 · 什锦酥脆桂花大麻花礼盒",
+    "subtitle": "老字号手工拧花 · 多重什锦馅料",
+    "category": "地方特产",
+    "price": 58,
+    "originalPrice": 79,
+    "sales": 7120,
+    "rating": 4.8,
+    "origin": "天津 · 古文化街",
+    "spotId": "guwenhuajie",
+    "isFlashSale": false,
+    "tags": [
+      "中华老字号",
+      "津门伴手礼",
+      "酥脆"
+    ],
+    "specs": [
+      "600g经典双支装",
+      "1kg阖家什锦罐"
+    ],
+    "desc": "精选冰糖桂花、青红丝、核桃仁夹馅炸制，久放依然酥脆香甜。",
+    "image": "guwenhuajie.webp"
+  },
+  {
+    "id": "p_changsha_tea",
+    "title": "长沙岳麓山 · 安化金花黑茶小方砖礼盒",
+    "subtitle": "冠突散囊菌发花 · 便携独立小泡",
+    "category": "地方特产",
+    "price": 98,
+    "originalPrice": 138,
+    "sales": 4380,
+    "rating": 4.9,
+    "origin": "湖南长沙 · 橘子洲",
+    "spotId": "yuelu",
+    "isFlashSale": false,
+    "tags": [
+      "湖湘名茶",
+      "黑茶消腻",
+      "独立小泡"
+    ],
+    "specs": [
+      "24颗礼盒装",
+      "48颗超值分享装"
+    ],
+    "desc": "配搭长沙美食火锅后的温和解腻佳饮，菌香浓郁，一颗可泡一整壶。",
+    "image": "yuelu.webp"
+  },
+  {
+    "id": "p_chaoshan_dancong",
+    "title": "潮州凤凰山 · 鸭屎香蜜兰香双拼单丛",
+    "subtitle": "中轻焙炭火提香 · 银花高香",
+    "category": "地方特产",
+    "price": 128,
+    "originalPrice": 178,
+    "sales": 5640,
+    "rating": 5.0,
+    "origin": "广东潮州 · 牌坊街",
+    "spotId": "chaozhou",
+    "isFlashSale": true,
+    "tags": [
+      "潮汕功夫茶",
+      "高香单丛",
+      "炭焙"
+    ],
+    "specs": [
+      "双味各100g礼盒",
+      "品鉴12泡小罐装"
+    ],
+    "desc": "海拔900米以上核心老枞茶青，山韵显著，十泡仍留余香。",
+    "image": "chaozhou.webp"
+  },
+  {
+    "id": "p_xinhui_chenpi",
+    "title": "岭南新会 · 十年核心产区老陈皮普洱",
+    "subtitle": "大红柑天马柑芯 · 古树熟普",
+    "category": "地方特产",
+    "price": 148,
+    "originalPrice": 198,
+    "sales": 4090,
+    "rating": 4.9,
+    "origin": "广东广州 · 西关风物",
+    "spotId": "cantontower",
+    "isFlashSale": false,
+    "tags": [
+      "岭南老陈皮",
+      "养胃熟普",
+      "送长辈"
+    ],
+    "specs": [
+      "200g瓷罐装",
+      "400g双罐贺礼"
+    ],
+    "desc": "正宗新会梅江陈皮配六年勐海熟普，柑皮油室饱满，茶汤红浓透亮。",
+    "image": "cantontower_2.webp"
+  },
+  {
+    "id": "p_suzhou_biluochun",
+    "title": "苏州洞庭东山 · 碧螺春雨前嫩芽茶叶",
+    "subtitle": "果茶共生花果香 · 锡罐锁鲜",
+    "category": "地方特产",
+    "price": 178,
+    "originalPrice": 240,
+    "sales": 2950,
+    "rating": 4.9,
+    "origin": "江苏苏州 · 平江路",
+    "spotId": "pingjianglu",
+    "isFlashSale": false,
+    "tags": [
+      "江南名茶",
+      "花果香",
+      "伴手礼"
+    ],
+    "specs": [
+      "100g精品罐",
+      "200g对罐礼盒"
+    ],
+    "desc": "枇杷、杨梅林间套种采摘，白毫隐翠、清冽爽口。",
+    "image": "pingjianglu.webp"
+  },
+  {
+    "id": "p_huangshan_maofeng",
+    "title": "安徽黄山 · 高山云雾特级黄山毛峰",
+    "subtitle": "一芽一叶初展 · 兰花香韵",
+    "category": "地方特产",
+    "price": 116,
+    "originalPrice": 158,
+    "sales": 3710,
+    "rating": 4.9,
+    "origin": "安徽黄山 · 黄山风景区",
+    "spotId": "huangshan",
+    "isFlashSale": false,
+    "tags": [
+      "十大名茶",
+      "高山云雾",
+      "清甜回甘"
+    ],
+    "specs": [
+      "150g礼盒装",
+      "250g家庭罐"
+    ],
+    "desc": "产自黄山南麓800米高山茶园，入水如兰花初绽，鲜醇回甘。",
+    "image": "huangshan_3.webp"
+  },
+  {
+    "id": "p_gulangyu_pie",
+    "title": "厦门鼓浪屿 · 海盐凤梨酥与馅饼双拼",
+    "subtitle": "当日现烤 · 不甜腻伴手礼盒",
+    "category": "地方特产",
+    "price": 64,
+    "originalPrice": 86,
+    "sales": 6840,
+    "rating": 4.9,
+    "origin": "福建厦门 · 鼓浪屿",
+    "spotId": "gulangyu",
+    "isFlashSale": false,
+    "tags": [
+      "闽南茶点",
+      "手工烘焙",
+      "现烤"
+    ],
+    "specs": [
+      "16枚经典双拼",
+      "24枚旗舰礼盒"
+    ],
+    "desc": "奶香外皮包裹拉丝金钻凤梨内馅与海盐蛋黄肉松馅饼，配乌龙茶绝佳。",
+    "image": "gulangyu_2.webp"
+  },
+  {
+    "id": "p_guilin_osmanthus",
+    "title": "桂林阳朔 · 漓江手工桂花米酒冻糕组",
+    "subtitle": "低度微醺米香 + 冰糖金桂蜜",
+    "category": "地方特产",
+    "price": 54,
+    "originalPrice": 74,
+    "sales": 4560,
+    "rating": 4.8,
+    "origin": "广西桂林 · 阳朔",
+    "spotId": "yangshuo",
+    "isFlashSale": false,
+    "tags": [
+      "桂林三宝",
+      "金桂清香",
+      "甜品"
+    ],
+    "specs": [
+      "双瓶桂花米酒+蜜",
+      "双盒桂花糕+金桂蜜"
+    ],
+    "desc": "采集桂林金桂鲜花酿制蜜酱搭配绵软手工桂花糕，入口花香四溢。",
+    "image": "yangshuo.webp"
+  },
+  {
+    "id": "p_nirenzhang_clay",
+    "title": "天津非遗 · 泥人张彩塑福娃生肖摆件",
+    "subtitle": "国家级非遗传承人监制 · 胶泥矿物彩绘",
+    "category": "非遗手作",
+    "price": 198,
+    "originalPrice": 268,
+    "sales": 2430,
+    "rating": 5.0,
+    "origin": "天津 · 泥人张世家",
+    "spotId": "guwenhuajie",
+    "isFlashSale": true,
+    "tags": [
+      "国家级非遗",
+      "津门绝活",
+      "收藏"
+    ],
+    "specs": [
+      "招财童子款",
+      "平安锦鲤对塑"
+    ],
+    "desc": "采用千年传承胶泥塑造，手工施以天然矿物颜料，衣褶传神不褪色。",
+    "image": "guwenhuajie_2.webp"
+  },
+  {
+    "id": "p_hanzhi_paper_umbrella",
+    "title": "杭州西湖 · 国家级非遗西湖绸伞折扇套装",
+    "subtitle": "竹骨真丝伞面 · 可收合如竹节",
+    "category": "非遗手作",
+    "price": 268,
+    "originalPrice": 360,
+    "sales": 1920,
+    "rating": 5.0,
+    "origin": "浙江杭州 · 西湖",
+    "spotId": "westlake",
+    "isFlashSale": false,
+    "tags": [
+      "西湖之花",
+      "真丝竹骨",
+      "汉服旅拍"
+    ],
+    "specs": [
+      "青荷垂柳款",
+      "断桥春色粉"
+    ],
+    "desc": "撑开若春花照水，合拢似一段翠竹，江南汉服拍摄与珍藏雅器。",
+    "image": "westlake_3.webp"
+  },
+  {
+    "id": "p_hanxiu_bookmark",
+    "title": "湖北武汉 · 国家级非遗汉绣双面真丝书签",
+    "subtitle": "荆楚高绣盘金工艺 · 朱雀凤纹",
+    "category": "非遗手作",
+    "price": 86,
+    "originalPrice": 118,
+    "sales": 3340,
+    "rating": 4.9,
+    "origin": "湖北武汉 · 江汉路非遗馆",
+    "spotId": "jianghanlu",
+    "isFlashSale": false,
+    "tags": [
+      "汉绣非遗",
+      "真丝刺绣",
+      "文化伴手礼"
+    ],
+    "specs": [
+      "楚风朱雀蓝底",
+      "江城黄鹤红底"
+    ],
+    "desc": "以汉绣“平金夹绣、层层铺金”技法绣制于桑蚕丝缎，流苏精致典雅。",
+    "image": "jianghanlu.webp"
+  },
+  {
+    "id": "p_xiangxiu_fan",
+    "title": "湖南长沙 · 湘绣水墨白梅真丝团扇",
+    "subtitle": "四大名绣 · 紫檀扇柄配流苏",
+    "category": "非遗手作",
+    "price": 176,
+    "originalPrice": 238,
+    "sales": 2670,
+    "rating": 4.9,
+    "origin": "湖南长沙 · 太平老街",
+    "spotId": "yuelu",
+    "isFlashSale": false,
+    "tags": [
+      "四大名绣",
+      "国风团扇",
+      "手工绣制"
+    ],
+    "specs": [
+      "月白雪梅款",
+      "翠竹仙鹤款"
+    ],
+    "desc": "鬅毛针法生动展现枝干肌理，搭配打磨圆润竹骨紫檀手柄。",
+    "image": "yuelu_2.webp"
+  },
+  {
+    "id": "p_yunjin_cardholder",
+    "title": "南京云锦 · 寸锦寸金吉祥纹真丝卡包",
+    "subtitle": "世界级非遗妆花缎 · RFID防盗刷",
+    "category": "非遗手作",
+    "price": 148,
+    "originalPrice": 198,
+    "sales": 3120,
+    "rating": 4.9,
+    "origin": "江苏南京 · 夫子庙",
+    "spotId": "fuzimiao",
+    "isFlashSale": false,
+    "tags": [
+      "世界非遗",
+      "南京云锦",
+      "商务伴手礼"
+    ],
+    "specs": [
+      "海水江崖藏青",
+      "丹凤朝阳赤金"
+    ],
+    "desc": "织入真金线提花织造，兼具轻量名片与交通卡收纳功能。",
+    "image": "fuzimiao_2.webp"
+  },
+  {
+    "id": "p_suxiu_coaster",
+    "title": "苏州平江路 · 苏绣江南园林真丝茶垫组",
+    "subtitle": "细针劈丝工艺 · 四枚礼盒装",
+    "category": "非遗手作",
+    "price": 112,
+    "originalPrice": 158,
+    "sales": 2840,
+    "rating": 4.9,
+    "origin": "江苏苏州 · 拙政园",
+    "spotId": "zhuozhengyuan",
+    "isFlashSale": false,
+    "tags": [
+      "苏绣",
+      "茶席雅物",
+      "礼品"
+    ],
+    "specs": [
+      "四季花窗四枚套",
+      "双枚伴手礼版"
+    ],
+    "desc": "以苏州园林海棠、八角、月洞、冰裂纹花窗为题绣制防烫茶杯垫。",
+    "image": "zhuozhengyuan_2.webp"
+  },
+  {
+    "id": "p_xuanzhi_calligraphy",
+    "title": "皖南徽州 · 泾县手工捞制宣纸湖笔文房盒",
+    "subtitle": "檀皮生宣30张 + 狼毫兼毫毛笔",
+    "category": "非遗手作",
+    "price": 165,
+    "originalPrice": 228,
+    "sales": 2190,
+    "rating": 4.9,
+    "origin": "安徽黄山 · 宏村西递",
+    "spotId": "xidi",
+    "isFlashSale": false,
+    "tags": [
+      "文房四宝",
+      "千年寿纸",
+      "临摹"
+    ],
+    "specs": [
+      "新手临帖礼盒",
+      "大师青檀加厚装"
+    ],
+    "desc": "青檀树皮与沙田稻草自然漂白手工捞纸，润墨性极佳，百年不脆。",
+    "image": "xidi.webp"
+  },
+  {
+    "id": "p_jingtailan_bangle",
+    "title": "京味非遗 · 景泰蓝掐丝珐琅平安手钏",
+    "subtitle": "紫铜掐丝点蓝 · 108道古法工序",
+    "category": "非遗手作",
+    "price": 218,
+    "originalPrice": 298,
+    "sales": 2740,
+    "rating": 4.9,
+    "origin": "北京 · 前门非遗街",
+    "spotId": "gugong",
+    "isFlashSale": true,
+    "tags": [
+      "燕京八绝",
+      "景泰蓝",
+      "古法首饰"
+    ],
+    "specs": [
+      "皇家宝石蓝16cm",
+      "宝相朱红17cm"
+    ],
+    "desc": "纯手工紫铜掰丝焊接与800度釉料烧制，色泽宝光温润。",
+    "image": "gugong_2.webp"
+  },
+  {
+    "id": "p_dali_tie_dye",
+    "title": "云南大理周城 · 板蓝根植物古法扎染围巾",
+    "subtitle": "白族阿妈手工扎花 · 天然靛蓝",
+    "category": "非遗手作",
+    "price": 96,
+    "originalPrice": 136,
+    "sales": 4120,
+    "rating": 4.9,
+    "origin": "云南大理 · 洱海喜洲",
+    "spotId": "dali",
+    "isFlashSale": false,
+    "tags": [
+      "白族扎染",
+      "植物染",
+      "防晒披肩"
+    ],
+    "specs": [
+      "苍山云雪渐变",
+      "满天星蝴蝶纹"
+    ],
+    "desc": "采用板蓝根草木发酵浸染，亲肤透气无化学固色剂。",
+    "image": "dali.webp"
+  },
+  {
+    "id": "p_piying_lamp",
+    "title": "陕西长安 · 秦腔东路牛皮镂空皮影框",
+    "subtitle": "手工驴皮雕刻彩绘 · 实木装裱",
+    "category": "非遗手作",
+    "price": 158,
+    "originalPrice": 218,
+    "sales": 1840,
+    "rating": 4.9,
+    "origin": "陕西西安 · 回民街/城墙",
+    "spotId": "xian",
+    "isFlashSale": false,
+    "tags": [
+      "陕派皮影",
+      "匠心手作",
+      "客厅挂饰"
+    ],
+    "specs": [
+      "大唐仕女双框",
+      "齐天大圣威武款"
+    ],
+    "desc": "经选皮、制皮、画稿、雕镂、敷彩十八道古法制成，透光色彩如宝石般剔透。",
+    "image": "xian.webp"
+  },
+  {
+    "id": "p_bamboo_weaving",
+    "title": "四川青城山 · 瓷胎竹编功夫盖碗茶杯",
+    "subtitle": "百里挑一慈竹丝 · 紧贴景德白瓷",
+    "category": "非遗手作",
+    "price": 188,
+    "originalPrice": 258,
+    "sales": 2310,
+    "rating": 5.0,
+    "origin": "四川成都 · 青城山",
+    "spotId": "qingchengshan",
+    "isFlashSale": false,
+    "tags": [
+      "非遗竹编",
+      "隔热不烫手",
+      "雅器"
+    ],
+    "specs": [
+      "素雅单杯+茶漏",
+      "盖碗一壶二杯礼盒"
+    ],
+    "desc": "0.3毫米细如发丝竹蔑紧密编织包裹素白瓷胎，沏沸水手持不烫。",
+    "image": "qingchengshan.webp"
+  },
+  {
+    "id": "p_guangxiu_pouch",
+    "title": "广州西关 · 广绣荔枝金丝线平安香囊",
+    "subtitle": "岭南艾草丁香填芯 · 金银线满绣",
+    "category": "非遗手作",
+    "price": 76,
+    "originalPrice": 106,
+    "sales": 3690,
+    "rating": 4.8,
+    "origin": "广东广州 · 永庆坊",
+    "spotId": "yongqingfang",
+    "isFlashSale": false,
+    "tags": [
+      "广绣",
+      "驱蚊安神",
+      "挂饰"
+    ],
+    "specs": [
+      "岭南荔枝大吉",
+      "醒狮献瑞款"
+    ],
+    "desc": "广绣构图饱满富丽、针步均匀，内置天然艾叶薰衣草安神香料包。",
+    "image": "yongqingfang_2.webp"
+  },
+  {
+    "id": "p_tibet_incense",
+    "title": "拉萨尼木 · 非遗古法手工藏香线香礼盒",
+    "subtitle": "水磨柏木红花沉香 · 无化学助燃",
+    "category": "非遗手作",
+    "price": 108,
+    "originalPrice": 148,
+    "sales": 3480,
+    "rating": 4.9,
+    "origin": "西藏拉萨 · 大昭寺",
+    "spotId": "potala",
+    "isFlashSale": false,
+    "tags": [
+      "尼木藏香",
+      "禅意助眠",
+      "雪域匠心"
+    ],
+    "specs": [
+      "216支柏香铜炉套",
+      "60支便携旅行管"
+    ],
+    "desc": "严格遵循七百年古方以高山水车磨粉阴干制成，香气沉静安神。",
+    "image": "potala_2.webp"
+  },
+  {
+    "id": "p_chaoshan_claypot",
+    "title": "潮州枫溪 · 手拉朱泥工夫茶朱壶四杯组",
+    "subtitle": "老矿朱泥薄胎 · 聚香逼韵快",
+    "category": "非遗手作",
+    "price": 248,
+    "originalPrice": 338,
+    "sales": 1950,
+    "rating": 5.0,
+    "origin": "广东潮州 · 古城非遗窑",
+    "spotId": "chaozhou",
+    "isFlashSale": false,
+    "tags": [
+      "潮州手拉壶",
+      "高香单丛伴侣",
+      "瓷器"
+    ],
+    "specs": [
+      "西施壶一壶三杯",
+      "水平壶便携旅行盒"
+    ],
+    "desc": "单丛茶发烧友标配薄胎手拉朱泥壶，导热聚香极佳，附旅行防震包。",
+    "image": "chaozhou_2.webp"
+  },
+  {
+    "id": "p_trekking_poles",
+    "title": "山河远征 · 五节折叠全碳纤维登山杖(对)",
+    "subtitle": "单支仅165g · 钨钢杖尖+雪托",
+    "category": "户外装备",
+    "price": 258,
+    "originalPrice": 348,
+    "sales": 4120,
+    "rating": 4.9,
+    "origin": "四川阿坝 · 川西户外站",
+    "spotId": "jiuzhaigou",
+    "isFlashSale": true,
+    "tags": [
+      "高反省力",
+      "折叠入包",
+      "碳纤维"
+    ],
+    "specs": [
+      "110-125cm常规对装",
+      "95-110cm轻量版"
+    ],
+    "desc": "折叠后仅34cm轻松塞入登机双肩包，大幅减轻爬坡膝盖冲击力。",
+    "image": "jiuzhaigou_3.webp"
+  },
+  {
+    "id": "p_titanium_thermos",
+    "title": "雪域高原 · 纯钛超轻真空焖烧保温壶",
+    "subtitle": "500ml仅210g · 24h长效锁温",
+    "category": "户外装备",
+    "price": 179,
+    "originalPrice": 249,
+    "sales": 3890,
+    "rating": 4.9,
+    "origin": "西藏林芝 · 318补给站",
+    "spotId": "linzhi_peach",
+    "isFlashSale": false,
+    "tags": [
+      "纯钛材质",
+      "高原热水",
+      "不串味"
+    ],
+    "specs": [
+      "磨砂钛本色500ml",
+      "冰川蓝限定款"
+    ],
+    "desc": "高寒高原旅途随时饮用温热酥油茶、红景天茶与挂耳咖啡不留异味。",
+    "image": "linzhi_peach_2.webp"
+  },
+  {
+    "id": "p_windproof_sunglasses",
+    "title": "北疆雪原 · 偏光防雪盲户外护目墨镜",
+    "subtitle": "UV400全阻隔 + 可配近视卡夹",
+    "category": "户外装备",
+    "price": 129,
+    "originalPrice": 189,
+    "sales": 5210,
+    "rating": 4.9,
+    "origin": "新疆阿勒泰 · 喀纳斯",
+    "spotId": "kanas",
+    "isFlashSale": false,
+    "tags": [
+      "防雪盲",
+      "偏光滤眩光",
+      "自驾"
+    ],
+    "specs": [
+      "冰川灰偏光",
+      "茶色增亮自驾款"
+    ],
+    "desc": "有效削弱茶卡盐湖、玉龙雪山及高海拔积雪漫反射刺眼强光。",
+    "image": "kanas_3.webp"
+  },
+  {
+    "id": "p_quickdry_towel_cap",
+    "title": "海岛溯溪 · 速干防晒涉水帽与冷感巾套装",
+    "subtitle": "UPF50+大帽檐护颈 + 超轻快干",
+    "category": "户外装备",
+    "price": 75,
+    "originalPrice": 108,
+    "sales": 6180,
+    "rating": 4.8,
+    "origin": "海南三亚 · 亚龙湾",
+    "spotId": "sanya",
+    "isFlashSale": false,
+    "tags": [
+      "海岛暴晒",
+      "可折叠渔夫帽",
+      "冷感巾"
+    ],
+    "specs": [
+      "雾霾蓝套装",
+      "卡其沙地套装"
+    ],
+    "desc": "防风抽绳设计无惧海风与竹筏江风，遇水甩干立刻恢复冰凉触感。",
+    "image": "sanya_2.webp"
+  },
+  {
+    "id": "p_camera_raincover",
+    "title": "山海旅拍 · 全天候单反微单防雨保暖套",
+    "subtitle": "防水压胶透视窗 · 零下20度不僵硬",
+    "category": "户外装备",
+    "price": 88,
+    "originalPrice": 125,
+    "sales": 2940,
+    "rating": 4.9,
+    "origin": "黑龙江哈尔滨 · 冰雪大世界",
+    "spotId": "harbinice",
+    "isFlashSale": false,
+    "tags": [
+      "摄影防寒",
+      "防雨溅",
+      "防结雾"
+    ],
+    "specs": [
+      "通用标准微单版",
+      "70-200长焦保暖版"
+    ],
+    "desc": "保护相机在哈尔滨严寒掉电、漓江烟雨及黄山云雾拍摄下安全出片。",
+    "image": "harbinice_2.webp"
+  },
+  {
+    "id": "p_sleeping_bag_liner",
+    "title": "青旅宿营 · 超轻纯棉双人隔脏便携睡袋",
+    "subtitle": "整重420g · 带枕套插口机洗耐用",
+    "category": "户外装备",
+    "price": 92,
+    "originalPrice": 128,
+    "sales": 7430,
+    "rating": 4.9,
+    "origin": "新疆伊犁 · 那拉提营地",
+    "spotId": "nalati",
+    "isFlashSale": false,
+    "tags": [
+      "火车卧铺",
+      "木屋宿营",
+      "亲肤隔脏"
+    ],
+    "specs": [
+      "单人款210×85cm",
+      "加大双人款"
+    ],
+    "desc": "新疆独库木屋民宿、喀纳斯小木屋与长途绿皮卧铺卫生安心必备。",
+    "image": "nalati_2.webp"
+  }
+]
