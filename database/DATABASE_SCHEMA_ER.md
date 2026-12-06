@@ -291,6 +291,7 @@ erDiagram
         FLOAT duration_hours
         INTEGER views
         VARCHAR scene
+        TEXT gallery_json
         TEXT description
         TEXT tags_json
         FLOAT lat
@@ -632,7 +633,7 @@ erDiagram
 | 表名 | 说明 | 主键 | 核心字段与设计要点 |
 | --- | --- | --- | --- |
 | `users` | 云端用户与 JWT 认证表 | `id (PK)` | `username (UK)`, `phone (UK)`, `nickname`, `bio`, `password_salt`, `password_hash`, `role`, `created_at` |
-| `spots` | 全量 226 处景点与乐观锁库存表 | `id (PK)` | `name`, `en_name`, `city`, `category`, `rating`, `price`, `duration_hours`, `views`, `scene`, `lat`, `lng`, `daily_stock`, `version`（并发订票 CAS 防超卖版本号） |
+| `spots` | 全量 226 处景点与乐观锁库存表 | `id (PK)` | `name`, `en_name`, `city`, `category`, `rating`, `price`, `duration_hours`, `views`, `scene`, `gallery_json`（每景 3 张专属实景图 JSON 数组）, `lat`, `lng`, `daily_stock`, `version`（并发订票 CAS 防超卖版本号） |
 | `guide_chunks` | Hybrid RAG 攻略知识块表 | `id (PK)` | `guide_id`, `guide_title`, `category`, `section_title`, `content`, `metadata_json`, `embedding_json`（384 维确定性特征向量） |
 | `booking_orders` | 门票预约订单表 | `id (PK)` | `spot_id`, `spot_name`, `visit_date`, `session_slot`, `ticket_type`, `count`, `visitor_name`, `phone`, `id_card`, `email`, `total_price`, `status`, `created_at` |
 | `chat_turns` | Agent 多轮对话记忆表 | `id (PK)` | `session_id`, `role`, `content`, `intent_json`, `created_at` |

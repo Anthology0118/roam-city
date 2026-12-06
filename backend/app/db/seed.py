@@ -1055,14 +1055,32 @@ _EXTRA_SPOTS_PATH = Path(__file__).with_name("spots_extra.json")
 if _EXTRA_SPOTS_PATH.exists():
     SEED_SPOTS.extend(json.loads(_EXTRA_SPOTS_PATH.read_text(encoding="utf-8")))
 
+_GALLERIES_PATH = Path(__file__).with_name("spot_galleries.json")
+
+
+def _load_gallery_map() -> dict[str, dict]:
+    if _GALLERIES_PATH.exists():
+        try:
+            return json.loads(_GALLERIES_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
 
 async def seed_database(session: AsyncSession) -> None:
+    gallery_map = _load_gallery_map()
     existing_spots = {s.id: s for s in (await session.execute(select(Spot))).scalars().all()}
     for item in SEED_SPOTS:
+        g_entry = gallery_map.get(item["id"])
+        scene_val = (g_entry or {}).get("scene") or item["scene"]
+        gallery_list = (g_entry or {}).get("gallery") or item.get("gallery") or [scene_val]
+        gallery_json_val = json.dumps(gallery_list, ensure_ascii=False)
         if item["id"] in existing_spots:
             row = existing_spots[item["id"]]
-            if row.scene != item["scene"]:
-                row.scene = item["scene"]
+            if row.scene != scene_val:
+                row.scene = scene_val
+            if row.gallery_json != gallery_json_val:
+                row.gallery_json = gallery_json_val
             continue
         session.add(
             Spot(
@@ -1076,7 +1094,8 @@ async def seed_database(session: AsyncSession) -> None:
                 days_label=item["days_label"],
                 duration_hours=item["duration_hours"],
                 views=item["views"],
-                scene=item["scene"],
+                scene=scene_val,
+                gallery_json=gallery_json_val,
                 description=item["description"],
                 tags_json=json.dumps(item["tags"], ensure_ascii=False),
                 lat=item["lat"],

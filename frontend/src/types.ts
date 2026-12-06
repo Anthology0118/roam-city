@@ -10,6 +10,7 @@ export interface Spot {
   duration_hours: number;
   views: number;
   scene: string;
+  gallery?: string[];
   description: string;
   tags: string[];
   lat: number;

@@ -41,6 +41,14 @@ const ITEMS: GalleryItem[] = [
   { src: "daocheng_sunrise.jpg", cat: "自然山水", title: "稻城亚丁雪峰晨光", note: "四川甘孜 · 三神山圣湖", likes: 3610 },
   { src: "guilin_mist.jpg", cat: "自然山水", title: "漓江晨雾竹筏", note: "广西阳朔 · 喀斯特水墨峰林", likes: 3420 },
   { src: "westlake_dusk.jpg", cat: "人文历史", title: "西湖断桥暮色", note: "浙江杭州 · 雷峰夕照湖波", likes: 3380 },
+  { src: "potala_2.jpg", cat: "人文历史", title: "雪域红白圣殿", note: "西藏拉萨 · 布达拉宫侧影", likes: 3490 },
+  { src: "huangshan_2.jpg", cat: "自然山水", title: "黄山松海峰林", note: "安徽黄山 · 花岗岩奇峰", likes: 3180 },
+  { src: "lijiang_2.jpg", cat: "古城古镇", title: "玉龙雪山映古城", note: "云南丽江 · 纳西石桥流水", likes: 3290 },
+  { src: "zhangjiajie_2.jpg", cat: "自然山水", title: "武陵源峰谷翠影", note: "湖南张家界 · 石英砂岩峰林", likes: 3060 },
+  { src: "terracotta_2.jpg", cat: "人文历史", title: "大秦陶俑军阵", note: "陕西西安 · 千年地下军团", likes: 3310 },
+  { src: "sanya_2.jpg", cat: "海岛海滨", title: "南海碧湾晴沙", note: "海南三亚 · 热带海岸线", likes: 2980 },
+  { src: "wuzhen_2.jpg", cat: "古城古镇", title: "江南水巷乌篷船", note: "浙江桐乡 · 水乡晨韵", likes: 2870 },
+  { src: "daocheng_3.jpg", cat: "自然山水", title: "央迈勇雪峰倒影", note: "四川稻城 · 圣洁神山海子", likes: 3220 },
 ];
 
 const CATS = ["全部", "自然山水", "人文历史", "古城古镇", "海岛海滨"];
@@ -69,7 +77,7 @@ export function GalleryView() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div className="hero-banner">
-        <h1>山河实景视觉图集 · 32 帧高光印记</h1>
+        <h1>山河实景视觉图集 · 40 帧高光印记</h1>
         <p>
           精选中国自然奇观、千年人文古迹、水墨古镇与海岸风光实景影像；支持分类过滤与键盘方向键（← / → / Esc）全屏灯箱沉浸浏览。
         </p>

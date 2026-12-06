@@ -18,6 +18,7 @@ class Spot(Base):
     duration_hours: Mapped[float] = mapped_column(Float, default=4.0)
     views: Mapped[int] = mapped_column(Integer, default=0)
     scene: Mapped[str] = mapped_column(String(128), nullable=False)
+    gallery_json: Mapped[str] = mapped_column(Text, default="[]")
     description: Mapped[str] = mapped_column(Text, nullable=False)
     tags_json: Mapped[str] = mapped_column(Text, default="[]")
     lat: Mapped[float] = mapped_column(Float, nullable=False)

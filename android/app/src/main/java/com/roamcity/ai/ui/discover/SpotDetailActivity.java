@@ -4,6 +4,8 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,13 +23,18 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 
+import com.google.android.material.imageview.ShapeableImageView;
+import com.google.android.material.shape.CornerFamily;
+import com.google.android.material.shape.ShapeAppearanceModel;
 import com.roamcity.ai.R;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.Product;
 import com.roamcity.ai.data.model.ReviewItem;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.ActivitySpotDetailBinding;
+import com.roamcity.ai.ui.community.PhotoViewerActivity;
 import com.roamcity.ai.ui.main.MainActivity;
 import com.roamcity.ai.ui.mall.ProductDetailActivity;
 import com.roamcity.ai.ui.map.Map3DActivity;
@@ -71,7 +78,7 @@ public class SpotDetailActivity extends AppCompatActivity {
             return;
         }
 
-        ImageLoader.load(this, spot.getAssetSceneUri(), binding.ivDetailCover);
+        setupDetailGallery();
         binding.tvDetailBadge.setText(spot.category + " · " + spot.en_name);
         binding.tvDetailTitle.setText(spot.name);
         binding.tvDetailSub.setText("📍 " + spot.city + " · ⭐ " + spot.rating + " 分 · " + spot.views + " 人逛过");
@@ -121,6 +128,96 @@ public class SpotDetailActivity extends AppCompatActivity {
         binding.btnWriteSpotReview.setOnClickListener(v -> ReviewDialogHelper.showReviewDialog(
                 this, "SPOT", spot.id, spot.name, "", this::renderSpotReviews));
         renderSpotReviews();
+    }
+
+    private void setupDetailGallery() {
+        List<String> uris = spot.getAssetGalleryUris();
+        binding.vpDetailGallery.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            @NonNull
+            @Override
+            public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+                ImageView iv = new ImageView(parent.getContext());
+                iv.setLayoutParams(new ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                return new RecyclerView.ViewHolder(iv) {};
+            }
+
+            @Override
+            public void onBindViewHolder(@NonNull RecyclerView.ViewHolder h, int position) {
+                ImageView iv = (ImageView) h.itemView;
+                ImageLoader.load(SpotDetailActivity.this, uris.get(position), iv);
+                iv.setOnClickListener(v -> openGalleryFullscreen(position, uris));
+            }
+
+            @Override
+            public int getItemCount() {
+                return uris.size();
+            }
+        });
+
+        binding.galleryThumbsStrip.setVisibility(uris.size() > 1 ? View.VISIBLE : View.GONE);
+        binding.tvGalleryCount.setVisibility(uris.size() > 1 ? View.VISIBLE : View.GONE);
+        binding.tvGalleryFullscreen.setOnClickListener(v ->
+                openGalleryFullscreen(binding.vpDetailGallery.getCurrentItem(), uris));
+
+        if (uris.size() > 1) {
+            renderThumbStrip(uris, 0);
+            binding.tvGalleryCount.setText("📷 1 / " + uris.size());
+            binding.vpDetailGallery.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+                @Override
+                public void onPageSelected(int position) {
+                    binding.tvGalleryCount.setText("📷 " + (position + 1) + " / " + uris.size());
+                    renderThumbStrip(uris, position);
+                }
+            });
+        }
+    }
+
+    private void renderThumbStrip(List<String> uris, int activeIndex) {
+        binding.llGalleryThumbs.removeAllViews();
+        float d = getResources().getDisplayMetrics().density;
+        int w = Math.round(64 * d);
+        int h = Math.round(44 * d);
+        int gap = Math.round(8 * d);
+        int radius = Math.round(8 * d);
+        int pad = Math.round(2 * d);
+
+        for (int i = 0; i < uris.size(); i++) {
+            final int idx = i;
+            boolean active = i == activeIndex;
+            android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h);
+            if (i < uris.size() - 1) lp.setMarginEnd(gap);
+            box.setLayoutParams(lp);
+            box.setPadding(pad, pad, pad, pad);
+            GradientDrawable border = new GradientDrawable();
+            border.setCornerRadius(radius);
+            border.setColor(Color.WHITE);
+            border.setStroke(Math.round((active ? 2.2f : 1f) * d), active ? 0xFF0F766E : 0xFFE2E8F0);
+            box.setBackground(border);
+
+            ShapeableImageView iv = new ShapeableImageView(this);
+            iv.setLayoutParams(new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setShapeAppearanceModel(ShapeAppearanceModel.builder()
+                    .setAllCorners(CornerFamily.ROUNDED, Math.round(6 * d))
+                    .build());
+            iv.setAlpha(active ? 1f : 0.76f);
+            ImageLoader.load(this, uris.get(i), iv);
+            box.addView(iv);
+            box.setOnClickListener(v -> binding.vpDetailGallery.setCurrentItem(idx, true));
+            binding.llGalleryThumbs.addView(box);
+        }
+    }
+
+    private void openGalleryFullscreen(int startIndex, List<String> uris) {
+        Intent i = new Intent(this, PhotoViewerActivity.class);
+        i.putStringArrayListExtra("gallery_uris", new ArrayList<>(uris));
+        i.putExtra("start_index", startIndex);
+        i.putExtra("spot_id", spot.id);
+        startActivity(i);
     }
 
     private void copySpotShareCard() {

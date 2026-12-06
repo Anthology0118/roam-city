@@ -24,6 +24,8 @@ import java.util.List;
 public class PhotoViewerActivity extends AppCompatActivity {
     private ActivityPhotoViewerBinding binding;
     private final List<Spot> spots = new ArrayList<>();
+    private final List<String> singleSpotUris = new ArrayList<>();
+    private Spot singleSpot;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,17 +35,24 @@ public class PhotoViewerActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         RoamRepository repo = RoamRepository.getInstance(this);
-        String cat = getIntent().getStringExtra("category");
+        ArrayList<String> extraUris = getIntent().getStringArrayListExtra("gallery_uris");
         String targetId = getIntent().getStringExtra("spot_id");
-        int startPos = 0;
 
-        for (Spot s : repo.getAllSpots()) {
-            if (cat == null || "全部".equals(cat) || cat.equals(s.category)) {
-                if (s.id.equals(targetId)) startPos = spots.size();
-                spots.add(s);
+        int startPos = 0;
+        if (extraUris != null && !extraUris.isEmpty()) {
+            singleSpotUris.addAll(extraUris);
+            singleSpot = repo.getSpotById(targetId != null ? targetId : "gugong");
+            startPos = Math.max(0, Math.min(getIntent().getIntExtra("start_index", 0), singleSpotUris.size() - 1));
+        } else {
+            String cat = getIntent().getStringExtra("category");
+            for (Spot s : repo.getAllSpots()) {
+                if (cat == null || "全部".equals(cat) || cat.equals(s.category)) {
+                    if (s.id.equals(targetId)) startPos = spots.size();
+                    spots.add(s);
+                }
             }
+            if (spots.isEmpty()) spots.addAll(repo.getAllSpots());
         }
-        if (spots.isEmpty()) spots.addAll(repo.getAllSpots());
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.viewPager.setAdapter(new PhotoPagerAdapter());
@@ -59,9 +68,18 @@ public class PhotoViewerActivity extends AppCompatActivity {
     }
 
     private void updateOverlay(int pos) {
-        if (pos < 0 || pos >= spots.size()) return;
-        Spot s = spots.get(pos);
-        binding.tvIndex.setText((pos + 1) + " / " + spots.size());
+        final Spot s;
+        int total;
+        if (!singleSpotUris.isEmpty()) {
+            total = singleSpotUris.size();
+            if (pos < 0 || pos >= total || singleSpot == null) return;
+            s = singleSpot;
+        } else {
+            total = spots.size();
+            if (pos < 0 || pos >= total) return;
+            s = spots.get(pos);
+        }
+        binding.tvIndex.setText((pos + 1) + " / " + total);
         binding.tvSpotName.setText(s.name + " · " + s.city);
         binding.tvSpotMeta.setText(s.category + " · ⭐ " + s.rating + " · 海拔参考 " + (s.lng < 103 ? "高原" : "平原/山地"));
         binding.tvSpotStory.setText(s.description != null ? s.description : "");
@@ -90,16 +108,18 @@ public class PhotoViewerActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
-            Spot s = spots.get(position);
+            String uri = !singleSpotUris.isEmpty()
+                    ? singleSpotUris.get(position)
+                    : spots.get(position).getAssetSceneUri();
             com.bumptech.glide.Glide.with(h.itemView.getContext())
-                    .load(s.getAssetSceneUri())
+                    .load(uri)
                     .fitCenter()
                     .into(h.iv);
         }
 
         @Override
         public int getItemCount() {
-            return spots.size();
+            return !singleSpotUris.isEmpty() ? singleSpotUris.size() : spots.size();
         }
 
         class VH extends RecyclerView.ViewHolder {

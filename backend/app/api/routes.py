@@ -141,6 +141,9 @@ async def auth_update_me(
 
 
 def _serialize_spot(s: Spot) -> dict:
+    gallery = json.loads(getattr(s, "gallery_json", "[]") or "[]")
+    if not gallery:
+        gallery = [s.scene]
     return {
         "id": s.id,
         "name": s.name,
@@ -153,6 +156,7 @@ def _serialize_spot(s: Spot) -> dict:
         "duration_hours": s.duration_hours,
         "views": s.views,
         "scene": s.scene,
+        "gallery": gallery,
         "description": s.description,
         "tags": json.loads(s.tags_json or "[]"),
         "lat": s.lat,

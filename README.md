@@ -8,7 +8,7 @@
 
 | 维度 | 核心能力与规格 |
 | :--- | :--- |
-| **全国 226 处实景地标** | 全端（Android + Web + FastAPI）严格同步 **226 处** 全国 34 省市精选景点（自然山水 81 · 人文历史 67 · 古城古镇 44 · 海岛海滨 34），配套 **133 张** 高清实景图与 9 大地理分区快筛、详情实用出行贴士、周边 6 景 Haversine 自动推荐 |
+| **全国 226 景 × 678 张一景三图** | 全端（Android + Web + FastAPI）严格同步 **226 处** 全国 34 省市精选景点（自然山水 81 · 人文历史 67 · 古城古镇 44 · 海岛海滨 34），每处景点均配备 **3 张互不重复的专属真实实景图（共 678 张）**，支持详情页多图轮播画廊、缩略图快切与全屏沉浸浏览，外加 9 大地理分区快筛、实用出行贴士与周边 6 景 Haversine 自动推荐 |
 | **6 套视觉皮肤 + 居中行程徽章** | 保留 **千里青绿 / 丹霞熔金 / 晴雪苍穹 / 江南烟雨 / 紫禁秋韵** 5 套实景风景底栏皮肤，新增第 6 套 **原生极简** 主题（极简纯净白底蓝青点缀），搭配居中独立山河鎏金「行程」悬浮徽章与 6 帧首页精选轮播 |
 | **端侧直连 OpenAI 兼容大模型** | 客户端与后端均支持自定义 Base URL / API Key、`GET /models` 在线拉取模型列表、延迟实测、真流式打字输出与随时中止，并由 Android SQLite `ai_chat_messages` 持久化多轮会话 |
 | **文创双履约（快递 + 见面自提核验）** | 结算支持 **快递邮寄** 与 **景区自提 · 见面取货** 双模式：接入 6 大景区文创驿站、预约取货时段、生成 **6 位数字核验码 + 电子二维码凭证**，订单页支持「待自提」核验签收并写入 `pickup_verifications` 审计流水 |
@@ -22,9 +22,9 @@
 | 获取方式 | 下载地址 / 路径 | 说明 |
 | :--- | :--- | :--- |
 | **GitHub Releases** | [v2.0.0 Release 页面](https://github.com/Anthology0118/roam-city/releases/tag/v2.0.0) | 独立发版页面，提供最新编译安装包 |
-| **仓库直下（解压即用）** | [release/RoamCityAI-v2.0.0.apk](release/RoamCityAI-v2.0.0.apk) | 随源码仓与压缩归档一并分发（`18.64 MiB` / `19.55 MB`），无需重新编译 |
+| **仓库直下（解压即用）** | [release/RoamCityAI-v2.0.0.apk](release/RoamCityAI-v2.0.0.apk) | 随源码仓与压缩归档一并分发（`51.88 MiB` / `54.40 MB`），无需重新编译 |
 
-- **默认体验账号**：手机号 / 账号 `13800138000`，密码 `123456`（PBKDF2-HMAC-SHA256 加盐校验，亦支持前端直接注册新账号；全量 **226 处景点数据**、133 张实景图、离线 Three.js 3D 沙盘与 22 张本地 SQLite 表开箱即用，零网络也可完整运行）。
+- **默认体验账号**：手机号 / 账号 `13800138000`，密码 `123456`（PBKDF2-HMAC-SHA256 加盐校验，亦支持前端直接注册新账号；全量 **226 处景点数据**、**678 张专属实景图**、离线 Three.js 3D 沙盘与 22 张本地 SQLite 表开箱即用，零网络也可完整运行）。
 
 ---
 
@@ -91,7 +91,7 @@ flowchart TB
 
 ## 原生 Android 客户端展示（实机截图与核心模块）
 
-Android 端面向线上应用商店标准构建，内置 **226 处景点元数据**、**133 张高清 WebP 实景与 6 张 960×540 精选轮播大图**、离线 `Three.js` 3D 沙盘引擎及 `SQLite v3 (22表) + LiveData` 持久化，兼容 **2021 Android Studio（AGP 7.1.3 / Gradle 7.4 / compileSdk 32）** 至 **2026 Android Studio**。
+Android 端面向线上应用商店标准构建，内置 **226 处景点元数据**、**678 张一景三视角专属 WebP 实景图与 6 张 960×540 精选轮播大图**、离线 `Three.js` 3D 沙盘引擎及 `SQLite v3 (22表) + LiveData` 持久化，兼容 **2021 Android Studio（AGP 7.1.3 / Gradle 7.4 / compileSdk 32）** 至 **2026 Android Studio**。
 
 ### 1. 核心主页与视觉主题体系（实机截图）
 
@@ -147,7 +147,7 @@ Android 端面向线上应用商店标准构建，内置 **226 处景点元数�
 | **端侧 AI 对话** | `ApiClient` / `AiPlannerFragment` | 支持直连 OpenAI 兼容 SSE 流式响应、50ms 刷新节流与主动取消（Stop）、语音提问及 `ai_chat_messages` 多轮持久化 |
 | **主题与交互** | `ScenicThemeManager` / `ScenicThemeStripView` / `MainActivity` | 5 套实景底栏皮肤 + 第 6 套「原生极简」主题实时热切换；居中「行程」鎏金徽章；返回键先回探索再双击退出防误触 |
 | **电商自提闭环** | `CheckoutActivity` / `ShopOrdersActivity` / `ReviewDialogHelper` | 快递邮寄与「景区自提 · 见面取货」双模式，6 大驿站、6 位核验码 + 二维码交接弹窗、`pickup_verifications` 核销审计、卡券满减核销与评价晒单 |
-| **持久化与探索** | `RoamDbHelper (DB_VERSION=3)` / `SpotDetailActivity` | 22 张表与显式外键约束；景区详情新增实用出行贴士、真实评价区与基于 Haversine 的周边 6 景推荐；`SearchActivity` 保留原生 `ListView + BaseAdapter` |
+| **持久化与探索** | `RoamDbHelper (DB_VERSION=3)` / `SpotDetailActivity` | 22 张表与显式外键约束；景区详情页内置 `ViewPager2` 多视角画廊、缩略图快切与全屏沉浸浏览（每景 3 图共 678 张），新增出行贴士、真实评价与 Haversine 周边 6 景推荐；`SearchActivity` 保留原生 `ListView + BaseAdapter` |
 | **传感器与 3D 沙盘** | `RadarCompassActivity` / `Map3DActivity` / `TripPdfExporter` | 旋转矢量 HUD 雷达、摇一摇奇遇盲盒、离线 Three.js 226 景地形与 3D 客机巡演、中文 TTS 语音讲解、`PdfDocument` A4 路书与双桌面微件 |
 
 ---
@@ -167,8 +167,8 @@ Android 端面向线上应用商店标准构建，内置 **226 处景点元数�
 ![3D 中国沙盘 — 三级阶梯海拔模式](images/china-3d-map-elevation.png)
 ![3D 中国沙盘 — 五大气候带与景区实景悬浮预览](images/china-3d-map-climate.png)
 
-### 4. 全国 226 处精选实景地标与心愿单检索
-覆盖全国 34 个省级行政区的 226 处真实高清实景摄影地标，支持分类筛选、免费景区过滤、防抖搜索、多维度排序及心愿单云端同步。
+### 4. 全国 226 处精选实景地标与多图画廊检索
+覆盖全国 34 个省级行政区的 226 处真实高清实景摄影地标，支持分类筛选、免费景区过滤、防抖搜索、多维度排序及心愿单云端同步；景点详情弹窗内置 **3 视角实景轮播、左右按钮/方向键切换与缩略图快切**。
 ![全国 226 处精选实景地标](images/scenic-explorer.png)
 
 ### 5. Hybrid RAG 攻略检索、消融对比与动态入库
@@ -176,7 +176,7 @@ Android 端面向线上应用商店标准构建，内置 **226 处景点元数�
 ![Hybrid RAG 攻略检索与原文对照](images/rag-guides.png)
 
 ### 6. 山河实景视觉图集与乐观锁门票预约
-精选 32 帧高光实景摄影灯箱浏览，配套基于 `version` 乐观锁的高并发门票预约与电子二维码核销凭证。
+精选 40 帧高光实景摄影灯箱浏览，配套基于 `version` 乐观锁的高并发门票预约与电子二维码核销凭证。
 ![山河实景视觉图集](images/gallery-view.png)
 ![数据库事务门票预约与实时订单](images/booking-desk.png)
 
@@ -225,7 +225,7 @@ npm run dev
 
 使用 **Android Studio**（支持 **2021.1+ Arctic Fox / Bumblebee** 至 **2026** 新版）打开 `android/` 目录：
 - 构建基线：`AGP 7.1.3` + `Gradle 7.4` + `compileSdk 32` + `minSdk 24` + `Java 8 + XML + ViewBinding`
-- 离线即用：默认自带 226 处景点数据、133 张 WebP 实景图、6 张精选轮播大图与离线 Three.js 3D 地形包（支持在「设置」开关端侧直连大模型或切换远端后端）。
+- 离线即用：默认自带 226 处景点数据、678 张专属 WebP 实景图、6 张精选轮播大图与离线 Three.js 3D 地形包（支持在「设置」开关端侧直连大模型或切换远端后端）。
 
 ### 4. 测试与评测
 
@@ -263,14 +263,14 @@ roam-city/
 │  ├─ eval/                 # RAG 消融与 AI Agent 多轮约束评测集
 │  └─ tests/                # Pytest 算法、JWT 安全拦截、并发防超卖与多轮 Agent 测试
 ├─ frontend/                # React 18 + TypeScript + Vite 前端
-│  ├─ public/scenes/        # 133 张高清实景地标摄影资源（同步 226 处景点引用）
+│  ├─ public/scenes/        # 678+ 张高清实景地标摄影资源（226 处景点 × 3 视角零复用）
 │  └─ src/
 │     ├─ api/               # REST 客户端与 ReadableStream SSE 流式解析
-│     ├─ components/        # AI 工作台 / 3D 中国沙盘 / 226 精选景点 / RAG 实验台 / 32帧图集 / 门票预约
+│     ├─ components/        # AI 工作台 / 3D 中国沙盘 / 226 精选景点多图弹窗 / RAG 实验台 / 40帧图集 / 门票预约
 │     ├─ androidMapEntry.ts # Android 离线 3D 沙盘 + 真实 3D 客机巡演构建入口
 │     └─ utils/             # 34 省无缝浮雕地形网格与解析梯度法线着色引擎
 ├─ android/                 # 原生 Android 客户端（Java 8 + XML · 山河行）
-│  ├─ app/src/main/assets/  # 133 张 WebP 实景 + 6 张轮播大图 + 226 景 JSON 数据集 + 离线 3D 沙盘包
+│  ├─ app/src/main/assets/  # 678+ 张 WebP 实景 + 6 张轮播大图 + 226 景多图 JSON + 离线 3D 沙盘包
 │  └─ app/src/main/java/com/roamcity/ai/
 │     ├─ algo/              # 2-opt TSP 与解结历史、BM25+Vector RRF、海拔装备推荐、旅行人格画像
 │     ├─ data/              # RoamDbHelper (SQLite v3 22表/外键) + LiveData Repository + 全套业务模型

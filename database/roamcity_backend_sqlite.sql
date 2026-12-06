@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS spots (
     duration_hours FLOAT DEFAULT 4.0,
     views          INTEGER DEFAULT 0,
     scene          VARCHAR(128) NOT NULL,
+    gallery_json   TEXT DEFAULT '[]',
     description    TEXT NOT NULL,
     tags_json      TEXT DEFAULT '[]',
     lat            FLOAT NOT NULL,

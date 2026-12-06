@@ -20,6 +20,7 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
   const [onlyFree, setOnlyFree] = useState(false);
   const [sortBy, setSortBy] = useState<SortBy>("default");
   const [selected, setSelected] = useState<Spot | null>(null);
+  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -55,13 +56,31 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
       return 0;
     });
 
+  const selectedPhotos = selected
+    ? selected.gallery && selected.gallery.length > 0
+      ? selected.gallery
+      : [selected.scene]
+    : [];
+
+  useEffect(() => {
+    setActivePhotoIdx(0);
+  }, [selected?.id]);
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setSelected(null);
+      if (e.key === "Escape") {
+        setSelected(null);
+      } else if (selected && selectedPhotos.length > 1) {
+        if (e.key === "ArrowRight") {
+          setActivePhotoIdx((i) => (i + 1) % selectedPhotos.length);
+        } else if (e.key === "ArrowLeft") {
+          setActivePhotoIdx((i) => (i - 1 + selectedPhotos.length) % selectedPhotos.length);
+        }
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [selected, selectedPhotos.length]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -132,7 +151,10 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
                 </div>
                 <div className="spot-media-bottom">
                   <span>📍 {s.city}</span>
-                  <span>⭐ {s.rating.toFixed(1)} · ⏱️ {s.duration_hours}h</span>
+                  <span>
+                    ⭐ {s.rating.toFixed(1)} · ⏱️ {s.duration_hours}h
+                    {(s.gallery?.length || 1) > 1 ? ` · 📷 ${s.gallery?.length}图` : ""}
+                  </span>
                 </div>
               </div>
               <div className="spot-card-body">
@@ -197,30 +219,90 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
 
       {selected && (
         <div className="modal-backdrop" onClick={() => setSelected(null)}>
-          <div className="modal-card" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ position: "relative" }}>
+          <div className="modal-card" style={{ maxWidth: 660 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ position: "relative", background: "#0f172a" }}>
               <img
-                src={`/scenes/${selected.scene}`}
+                src={`/scenes/${selectedPhotos[activePhotoIdx] || selected.scene}`}
                 alt={selected.name}
-                style={{ width: "100%", height: 280, objectFit: "cover", display: "block" }}
+                style={{ width: "100%", height: 290, objectFit: "cover", display: "block" }}
               />
               <div
                 style={{
                   position: "absolute",
                   inset: 0,
-                  background: "linear-gradient(to top, rgba(8,22,30,0.82) 0%, transparent 55%)",
+                  background: "linear-gradient(to top, rgba(8,22,30,0.84) 0%, transparent 55%)",
+                  pointerEvents: "none",
                 }}
               />
+              {selectedPhotos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="上一张实景"
+                    onClick={() =>
+                      setActivePhotoIdx((i) => (i - 1 + selectedPhotos.length) % selectedPhotos.length)
+                    }
+                    style={{
+                      position: "absolute",
+                      left: 12,
+                      top: "44%",
+                      transform: "translateY(-50%)",
+                      width: 36,
+                      height: 36,
+                      borderRadius: "50%",
+                      border: "1px solid rgba(255,255,255,0.35)",
+                      background: "rgba(15,23,42,0.58)",
+                      color: "#fff",
+                      fontSize: "1.2rem",
+                      cursor: "pointer",
+                      display: "grid",
+                      placeItems: "center",
+                    }}
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="下一张实景"
+                    onClick={() => setActivePhotoIdx((i) => (i + 1) % selectedPhotos.length)}
+                    style={{
+                      position: "absolute",
+                      right: 12,
+                      top: "44%",
+                      transform: "translateY(-50%)",
+                      width: 36,
+                      height: 36,
+                      borderRadius: "50%",
+                      border: "1px solid rgba(255,255,255,0.35)",
+                      background: "rgba(15,23,42,0.58)",
+                      color: "#fff",
+                      fontSize: "1.2rem",
+                      cursor: "pointer",
+                      display: "grid",
+                      placeItems: "center",
+                    }}
+                  >
+                    ›
+                  </button>
+                  <span
+                    className="spot-glass-badge"
+                    style={{ position: "absolute", top: 14, right: 16, fontSize: "0.78rem" }}
+                  >
+                    📷 {activePhotoIdx + 1} / {selectedPhotos.length}
+                  </span>
+                </>
+              )}
               <div
                 style={{
                   position: "absolute",
-                  bottom: 16,
+                  bottom: 14,
                   left: 20,
                   right: 20,
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "flex-end",
                   color: "#fff",
+                  pointerEvents: "none",
                 }}
               >
                 <div>
@@ -234,6 +316,42 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
                 </span>
               </div>
             </div>
+            {selectedPhotos.length > 1 && (
+              <div
+                style={{
+                  display: "flex",
+                  gap: 8,
+                  padding: "10px 22px 0",
+                  overflowX: "auto",
+                }}
+              >
+                {selectedPhotos.map((file, idx) => (
+                  <button
+                    key={file}
+                    type="button"
+                    onClick={() => setActivePhotoIdx(idx)}
+                    style={{
+                      padding: 0,
+                      border: idx === activePhotoIdx ? "2px solid #0d9488" : "2px solid transparent",
+                      borderRadius: 8,
+                      overflow: "hidden",
+                      width: 92,
+                      height: 58,
+                      flexShrink: 0,
+                      cursor: "pointer",
+                      opacity: idx === activePhotoIdx ? 1 : 0.72,
+                      background: "transparent",
+                    }}
+                  >
+                    <img
+                      src={`/scenes/${file}`}
+                      alt={`${selected.name} 实景 ${idx + 1}`}
+                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
             <div style={{ padding: 22 }}>
               <p style={{ margin: "0 0 14px", color: "var(--ink)", fontSize: "0.95rem", lineHeight: 1.7 }}>
                 {selected.description}
