@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           TAG="${GITHUB_REF_NAME}"
-          CANDIDATE="release/RoamCityAI-${TAG}.apk"
+          CANDIDATE="release/ShanHeXing-${TAG}.apk"
           if [ -f "$CANDIDATE" ]; then
             APK_PATH="$CANDIDATE"
           else
@@ -42,6 +42,6 @@ jobs:
             gh release upload "$TAG" "$APK_PATH" --clobber
           else
             gh release create "$TAG" "$APK_PATH" \
-              --title "RoamCity AI ${TAG}" \
-              --notes "RoamCity AI ${TAG} 原生 Android 客户端安装包（Java 8 + XML，内置 126 处实景、离线 3D 地形沙盘、HS256 JWT + KeyStore 加密、OkHttp 缓存与 16 张 SQLite 数据表）。默认体验账号：13800138000 / 123456。"
+              --title "山河行 ShanHeXing ${TAG}" \
+              --notes "山河行 ShanHeXing ${TAG} 原生 Android 客户端安装包（Java 8 + XML，内置全国 766 处精选地标 × 2,298 张专属实景图、64 款文旅商城好物、18 城景区自提驿站、59 份 Hybrid RAG 攻略、离线 Three.js InstancedMesh 3D 地形沙盘、HS256 JWT + KeyStore 加密、OkHttp 缓存与 22 张 SQLite v4 数据表）。默认体验账号：13800138000 / 123456。"
           fi

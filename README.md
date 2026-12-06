@@ -21,8 +21,8 @@
 
 | 获取方式 | 下载地址 / 路径 | 说明 |
 | :--- | :--- | :--- |
-| **GitHub Releases** | [v2.0.0 Release 页面](https://github.com/Anthology0118/roam-city/releases/tag/v2.0.0) | 独立发版页面，提供最新编译安装包 |
-| **仓库直下（解压即用）** | [release/RoamCityAI-v2.0.0.apk](release/RoamCityAI-v2.0.0.apk) | 随源码仓与压缩归档一并分发（`64.88 MiB` / `68.03 MB`），无需重新编译 |
+| **GitHub Releases** | [v3.0.0 Release 页面](https://github.com/Anthology0118/roam-city/releases/tag/v3.0.0) | 独立发版页面，提供最新编译安装包 |
+| **仓库直下（解压即用）** | [release/ShanHeXing-v3.0.0.apk](release/ShanHeXing-v3.0.0.apk) | 随源码仓与压缩归档一并分发（`64.88 MiB` / `68.03 MB`），无需重新编译 |
 
 - **默认体验账号**：手机号 / 账号 `13800138000`，密码 `123456`（PBKDF2-HMAC-SHA256 加盐校验，亦支持前端直接注册新账号；全量 **766 处景点数据**、**2,298 张专属实景图**、离线 Three.js 3D 沙盘与 22 张本地 SQLite 表开箱即用，零网络也可完整运行）。
 
@@ -251,7 +251,7 @@ cd frontend && npm run build
 roam-city/
 ├─ .github/workflows/       # GitHub Actions CI（pytest/评测/Vite构建）与 Tag 自动发版 Release
 ├─ database/                # 数据库文档与 DDL（DATABASE_SCHEMA_ER.md · Android 22表 · Backend 7表）
-├─ release/                 # 预编译签名安装包 RoamCityAI-v2.0.0.apk（解压即装）
+├─ release/                 # 预编译签名安装包 ShanHeXing-v3.0.0.apk（解压即装）
 ├─ backend/                 # FastAPI + SQLAlchemy Async 后端
 │  ├─ app/
 │  │  ├─ agent/             # 多轮记忆 + Query 改写 + 6 工具流式 ReAct Agent
