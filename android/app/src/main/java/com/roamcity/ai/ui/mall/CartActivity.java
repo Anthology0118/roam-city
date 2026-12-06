@@ -11,6 +11,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -144,6 +145,7 @@ public class CartActivity extends AppCompatActivity {
                 repo.updateCartItem(item.rowId, item.count, checked);
                 updateTotals();
             });
+            h.btnDeleteItem.setOnClickListener(v -> confirmRemoveItem(item));
             h.btnMinus.setOnClickListener(v -> {
                 if (item.count > 1) {
                     item.count--;
@@ -151,7 +153,7 @@ public class CartActivity extends AppCompatActivity {
                     notifyItemChanged(h.getBindingAdapterPosition());
                     updateTotals();
                 } else {
-                    Toast.makeText(CartActivity.this, "已是最小数量，可点击右上角删除", Toast.LENGTH_SHORT).show();
+                    confirmRemoveItem(item);
                 }
             });
             h.btnPlus.setOnClickListener(v -> {
@@ -169,6 +171,18 @@ public class CartActivity extends AppCompatActivity {
             });
         }
 
+        private void confirmRemoveItem(CartItem item) {
+            new AlertDialog.Builder(CartActivity.this)
+                    .setTitle("移出购物车")
+                    .setMessage("确定将「" + item.title + "」移出购物车吗？")
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("确定移出", (d, w) -> {
+                        repo.updateCartItem(item.rowId, 0, false);
+                        reload();
+                        Toast.makeText(CartActivity.this, "已移出购物车", Toast.LENGTH_SHORT).show();
+                    }).show();
+        }
+
         @Override
         public int getItemCount() {
             return items.size();
@@ -177,7 +191,7 @@ public class CartActivity extends AppCompatActivity {
         class VH extends RecyclerView.ViewHolder {
             CheckBox cbItem;
             ImageView ivThumb;
-            TextView tvTitle, tvSpec, tvPrice, tvCount, btnMinus, btnPlus;
+            TextView tvTitle, tvSpec, tvPrice, tvCount, btnMinus, btnPlus, btnDeleteItem;
 
             VH(@NonNull View v) {
                 super(v);
@@ -189,6 +203,7 @@ public class CartActivity extends AppCompatActivity {
                 tvCount = v.findViewById(R.id.tvCount);
                 btnMinus = v.findViewById(R.id.btnMinus);
                 btnPlus = v.findViewById(R.id.btnPlus);
+                btnDeleteItem = v.findViewById(R.id.btnDeleteItem);
             }
         }
     }

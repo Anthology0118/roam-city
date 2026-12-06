@@ -5,6 +5,7 @@ import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,12 +18,15 @@ import com.roamcity.ai.R;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.CartItem;
 import com.roamcity.ai.data.model.Product;
+import com.roamcity.ai.data.model.ReviewItem;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.ActivityProductDetailBinding;
 import com.roamcity.ai.ui.discover.SpotDetailActivity;
 import com.roamcity.ai.utils.ImageLoader;
+import com.roamcity.ai.utils.ReviewDialogHelper;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class ProductDetailActivity extends AppCompatActivity {
     private ActivityProductDetailBinding binding;
@@ -73,6 +77,45 @@ public class ProductDetailActivity extends AppCompatActivity {
         binding.cardSelectSpec.setOnClickListener(v -> showSkuSheet(false));
         binding.btnAddCart.setOnClickListener(v -> showSkuSheet(false));
         binding.btnBuyNow.setOnClickListener(v -> showSkuSheet(true));
+        binding.btnWriteProdReview.setOnClickListener(v -> ReviewDialogHelper.showReviewDialog(
+                this, "PRODUCT", product.id, product.title, "", this::renderProductReviews));
+        renderProductReviews();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (product != null) renderProductReviews();
+    }
+
+    private void renderProductReviews() {
+        List<ReviewItem> reviews = repo.getReviews("PRODUCT", product.id);
+        binding.tvReviewHeader.setText("旅行者真实口碑 (" + reviews.size() + " 条)");
+        binding.llProductReviews.removeAllViews();
+        if (reviews.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText("暂无评价，购买或体验后点击右上角分享真实反馈");
+            empty.setTextColor(getResources().getColor(R.color.text_tertiary));
+            empty.setTextSize(12.5f);
+            binding.llProductReviews.addView(empty);
+            return;
+        }
+        for (int i = 0; i < reviews.size(); i++) {
+            ReviewItem r = reviews.get(i);
+            StringBuilder stars = new StringBuilder();
+            for (int s = 0; s < r.rating; s++) stars.append("★");
+            TextView tv = new TextView(this);
+            String tagPart = (r.tags != null && !r.tags.isEmpty()) ? "  [" + r.tags + "]" : "";
+            tv.setText(stars + " " + r.author + " · " + r.createdAt + tagPart + "\n" + r.content);
+            tv.setTextColor(getResources().getColor(R.color.text_secondary));
+            tv.setTextSize(13f);
+            tv.setLineSpacing(4f, 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i < reviews.size() - 1) lp.bottomMargin = 18;
+            tv.setLayoutParams(lp);
+            binding.llProductReviews.addView(tv);
+        }
     }
 
     private void showSkuSheet(boolean buyNow) {

@@ -24,6 +24,7 @@ import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.TicketOrder;
 import com.roamcity.ai.databinding.ActivityTicketOrdersBinding;
 import com.roamcity.ai.utils.QrCodeUtil;
+import com.roamcity.ai.utils.ReviewDialogHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,6 +93,9 @@ public class TicketOrdersActivity extends AppCompatActivity {
             }
         }
         adapter.notifyDataSetChanged();
+        boolean empty = visible.isEmpty();
+        binding.tvEmptyTickets.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.rvTickets.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 
     private void showVoucherDialog(TicketOrder o) {
@@ -165,10 +169,23 @@ public class TicketOrdersActivity extends AppCompatActivity {
             row.addView(btnQr);
 
             if (confirmed) {
+                boolean reviewed = repo.hasReviewedOrder(o.id);
+                TextView btnReview = new TextView(TicketOrdersActivity.this);
+                btnReview.setText(reviewed ? "已点评" : "写游后评");
+                btnReview.setTextColor(getResources().getColor(reviewed ? R.color.text_tertiary : R.color.brand_primary));
+                btnReview.setPadding(24, 12, 8, 12);
+                btnReview.setTextSize(12f);
+                btnReview.getPaint().setFakeBoldText(!reviewed);
+                if (!reviewed) {
+                    btnReview.setOnClickListener(v -> ReviewDialogHelper.showReviewDialog(
+                            TicketOrdersActivity.this, "SPOT", o.spotId, o.spotName, o.id, TicketOrdersActivity.this::reload));
+                }
+                row.addView(btnReview);
+
                 TextView btnCancel = new TextView(TicketOrdersActivity.this);
                 btnCancel.setText("申请退票");
                 btnCancel.setTextColor(getResources().getColor(R.color.accent_rose));
-                btnCancel.setPadding(32, 12, 16, 12);
+                btnCancel.setPadding(20, 12, 16, 12);
                 btnCancel.setTextSize(12f);
                 btnCancel.setOnClickListener(v -> new AlertDialog.Builder(TicketOrdersActivity.this)
                         .setTitle("确认退票？")

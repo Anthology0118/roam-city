@@ -43,8 +43,8 @@ export function App() {
           <div className="brand" style={{ cursor: "pointer" }} onClick={() => setTab("agent")}>
             <span className="brand-logo">✦</span>
             <div>
-              漫游城市 AI
-              <small>ROAM CITY · AI TRAVEL STUDIO</small>
+              山河行
+              <small>SHANHE · AI TRAVEL & 3D SANDBOX</small>
             </div>
           </div>
           <nav className="nav-tabs" aria-label="主导航">

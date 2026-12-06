@@ -26,6 +26,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
@@ -42,7 +43,7 @@ public class RoamRepository {
     private final List<Product> products = new ArrayList<>();
     private final List<TravelNote> seedNotes = new ArrayList<>();
     private final List<DestinationRegion> destinations = new ArrayList<>();
-    private final List<CouponItem> coupons = new ArrayList<>();
+    private final Random random = new Random();
 
     private final MutableLiveData<Set<String>> favoriteIdsLive = new MutableLiveData<>(new HashSet<>());
     private final MutableLiveData<Integer> cartCountLive = new MutableLiveData<>(0);
@@ -53,7 +54,6 @@ public class RoamRepository {
         this.dbHelper = new RoamDbHelper(this.context);
         this.prefs = this.context.getSharedPreferences("roam_city_prefs", Context.MODE_PRIVATE);
         loadAssets();
-        initCoupons();
         refreshFavorites();
         refreshCartCount();
     }
@@ -98,19 +98,6 @@ public class RoamRepository {
         destinations.addAll(readJsonList("destinations_data.json", new TypeToken<List<DestinationRegion>>() {}.getType()));
     }
 
-    private void initCoupons() {
-        CouponItem c1 = new CouponItem();
-        c1.id = "cpn_new"; c1.title = "新人文旅专享券"; c1.threshold = 99; c1.discount = 15;
-        c1.expireDate = "2026-12-31"; c1.desc = "商城全品类满 ¥99 立减 ¥15";
-        CouponItem c2 = new CouponItem();
-        c2.id = "cpn_gear"; c2.title = "户外装备满减券"; c2.threshold = 199; c2.discount = 35;
-        c2.expireDate = "2026-12-31"; c2.desc = "满 ¥199 减 ¥35，可叠加闪购价";
-        CouponItem c3 = new CouponItem();
-        c3.id = "cpn_vip"; c3.title = "漫游会员无门槛券"; c3.threshold = 30; c3.discount = 10;
-        c3.expireDate = "2026-12-31"; c3.desc = "满 ¥30 立减 ¥10";
-        coupons.add(c1); coupons.add(c2); coupons.add(c3);
-    }
-
     public List<Spot> getAllSpots() { return spots; }
     public Spot getSpotById(String id) { return spotMap.get(id); }
     public List<Product> getAllProducts() { return products; }
@@ -119,12 +106,99 @@ public class RoamRepository {
         return null;
     }
     public List<DestinationRegion> getDestinations() { return destinations; }
-    public List<CouponItem> getCoupons() { return coupons; }
     public SharedPreferences getPrefs() { return prefs; }
     public LiveData<Set<String>> getFavoriteIdsLive() { return favoriteIdsLive; }
     public LiveData<Integer> getCartCountLive() { return cartCountLive; }
     public LiveData<ItineraryPlan> getActiveMapPlanLive() { return activeMapPlanLive; }
     public void setActiveMapPlan(ItineraryPlan plan) { activeMapPlanLive.postValue(plan); }
+
+    public long getCurrentUserId() {
+        String phone = prefs.getString("user_phone", "");
+        if (phone != null && !phone.trim().isEmpty()) {
+            try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                    "SELECT id FROM users WHERE phone=?", new String[]{phone.trim()})) {
+                if (c.moveToFirst()) return c.getLong(0);
+            }
+        }
+        return 1L;
+    }
+
+    // ---- Coupons (SQLite Wallet & Claiming) ----
+    public List<CouponItem> getCoupons() {
+        return getAvailableCoupons();
+    }
+
+    public List<CouponItem> getAvailableCoupons() {
+        List<CouponItem> list = new ArrayList<>();
+        try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT id, title, threshold, discount, expire_date, desc, status, claimed_at, used_order_no, used_at FROM user_coupons WHERE status='AVAILABLE' ORDER BY discount DESC", null)) {
+            while (c.moveToNext()) list.add(readCouponRow(c));
+        }
+        return list;
+    }
+
+    public List<CouponItem> getAllUserCoupons() {
+        List<CouponItem> list = new ArrayList<>();
+        try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT id, title, threshold, discount, expire_date, desc, status, claimed_at, used_order_no, used_at FROM user_coupons ORDER BY CASE WHEN status='AVAILABLE' THEN 0 ELSE 1 END, discount DESC", null)) {
+            while (c.moveToNext()) list.add(readCouponRow(c));
+        }
+        return list;
+    }
+
+    private CouponItem readCouponRow(Cursor c) {
+        CouponItem item = new CouponItem();
+        item.id = c.getString(0);
+        item.title = c.getString(1);
+        item.threshold = c.getInt(2);
+        item.discount = c.getInt(3);
+        item.expireDate = c.getString(4);
+        item.desc = c.getString(5);
+        item.status = c.getString(6);
+        item.claimedAt = c.getString(7);
+        item.usedOrderNo = c.getString(8);
+        item.usedAt = c.getString(9);
+        return item;
+    }
+
+    public List<CouponItem> getClaimableCouponTemplates() {
+        List<CouponItem> list = new ArrayList<>();
+        list.add(makeCoupon("cp_new_15", "新人文旅专享券", 99, 15, "2026-12-31", "商城全品类满 ¥99 立减 ¥15"));
+        list.add(makeCoupon("cp_pickup_10", "景区自提立减券", 59, 10, "2026-12-31", "满 ¥59 立减 ¥10，见面自提通用"));
+        list.add(makeCoupon("cp_culture_35", "山河文创满减券", 199, 35, "2026-12-31", "满 ¥199 减 ¥35，支持自提与快递订单"));
+        list.add(makeCoupon("cp_vip_60", "精选礼盒大额券", 299, 60, "2026-12-31", "满 ¥299 减 ¥60，适用高客单礼盒装"));
+        return list;
+    }
+
+    private CouponItem makeCoupon(String id, String title, int threshold, int discount, String exp, String desc) {
+        CouponItem c = new CouponItem();
+        c.id = id;
+        c.title = title;
+        c.threshold = threshold;
+        c.discount = discount;
+        c.expireDate = exp;
+        c.desc = desc;
+        return c;
+    }
+
+    public boolean claimCoupon(CouponItem template) {
+        if (template == null || template.id == null) return false;
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        try (Cursor c = db.rawQuery("SELECT 1 FROM user_coupons WHERE id=?", new String[]{template.id})) {
+            if (c.moveToFirst()) return false;
+        }
+        ContentValues cv = new ContentValues();
+        cv.put("id", template.id);
+        cv.put("user_id", getCurrentUserId());
+        cv.put("title", template.title);
+        cv.put("threshold", template.threshold);
+        cv.put("discount", template.discount);
+        cv.put("expire_date", template.expireDate);
+        cv.put("desc", template.desc);
+        cv.put("status", "AVAILABLE");
+        cv.put("claimed_at", nowStr());
+        return db.insert("user_coupons", null, cv) > 0;
+    }
 
     public List<GuideChunk> getAllGuides() {
         List<GuideChunk> all = new ArrayList<>(seedGuides);
@@ -281,7 +355,60 @@ public class RoamRepository {
         refreshCartCount();
     }
 
+    // ---- Pickup Points, Shop Orders & Verification ----
+    public List<PickupPoint> getPickupPoints() {
+        List<PickupPoint> list = new ArrayList<>();
+        try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT id, name, city, spot_id, address, business_hours, contact_phone FROM pickup_points ORDER BY id ASC", null)) {
+            while (c.moveToNext()) {
+                PickupPoint pt = new PickupPoint();
+                pt.id = c.getString(0);
+                pt.name = c.getString(1);
+                pt.city = c.getString(2);
+                pt.spotId = c.getString(3);
+                pt.address = c.getString(4);
+                pt.businessHours = c.getString(5);
+                pt.contactPhone = c.getString(6);
+                list.add(pt);
+            }
+        }
+        return list;
+    }
+
+    public PickupPoint getPickupPointById(String id) {
+        if (id == null) return null;
+        try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT id, name, city, spot_id, address, business_hours, contact_phone FROM pickup_points WHERE id=?", new String[]{id})) {
+            if (c.moveToFirst()) {
+                PickupPoint pt = new PickupPoint();
+                pt.id = c.getString(0);
+                pt.name = c.getString(1);
+                pt.city = c.getString(2);
+                pt.spotId = c.getString(3);
+                pt.address = c.getString(4);
+                pt.businessHours = c.getString(5);
+                pt.contactPhone = c.getString(6);
+                return pt;
+            }
+        }
+        return null;
+    }
+
     public ShopOrder createShopOrder(AddressItem addr, List<CartItem> items, int discount, String payMethod, boolean clearSelectedCart) {
+        return createShopOrder(addr, items, discount, payMethod, clearSelectedCart, "EXPRESS", null, "", null);
+    }
+
+    public ShopOrder createShopOrder(
+            AddressItem addr,
+            List<CartItem> items,
+            int discount,
+            String payMethod,
+            boolean clearSelectedCart,
+            String deliveryMode,
+            PickupPoint pickupPoint,
+            String pickupSlot,
+            String couponId
+    ) {
         int rawTotal = 0;
         StringBuilder summary = new StringBuilder();
         for (int i = 0; i < items.size(); i++) {
@@ -290,27 +417,41 @@ public class RoamRepository {
             if (i > 0) summary.append("、");
             summary.append(it.title).append("×").append(it.count);
         }
+        boolean pickup = "PICKUP".equals(deliveryMode) && pickupPoint != null;
         int finalAmount = Math.max(1, rawTotal - discount);
+        long uid = getCurrentUserId();
+        String now = nowStr();
+
         ShopOrder order = new ShopOrder();
-        order.orderNo = "RC" + System.currentTimeMillis() % 100000000L;
-        order.receiver = addr.receiver;
-        order.phone = addr.phone;
-        order.address = addr.getFullAddress();
+        order.orderNo = "SH" + (10000000L + (System.currentTimeMillis() % 89999999L));
+        order.userId = uid;
+        order.receiver = addr != null ? addr.receiver : prefs.getString("user_name", "山河旅人");
+        order.phone = addr != null ? addr.phone : prefs.getString("user_phone", "13800138000");
+        order.deliveryMode = pickup ? "PICKUP" : "EXPRESS";
+        order.address = pickup ? pickupPoint.address : (addr != null ? addr.getFullAddress() : "");
         order.itemsSummary = summary.toString();
         order.coverImage = items.isEmpty() ? "gugong.webp" : items.get(0).image;
         order.totalAmount = finalAmount;
         order.discountAmount = discount;
-        order.status = "待发货";
+        order.status = pickup ? "待自提" : "待发货";
         order.payMethod = payMethod;
-        order.trackingNo = "SF" + (1000000000L + (System.currentTimeMillis() % 899999999L));
-        order.createdAt = nowStr();
+        order.trackingNo = pickup ? "" : ("SF" + (1000000000L + (System.currentTimeMillis() % 899999999L)));
+        order.createdAt = now;
         order.items = items;
+        if (pickup) {
+            order.pickupPointId = pickupPoint.id;
+            order.pickupPointName = pickupPoint.name;
+            order.pickupAddress = pickupPoint.address;
+            order.pickupCode = String.format(Locale.US, "%06d", 100000 + random.nextInt(900000));
+            order.pickupSlot = pickupSlot != null ? pickupSlot : "今日 10:00-18:00";
+        }
 
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         db.beginTransaction();
         try {
             ContentValues cv = new ContentValues();
             cv.put("order_no", order.orderNo);
+            cv.put("user_id", uid);
             cv.put("receiver", order.receiver);
             cv.put("phone", order.phone);
             cv.put("address", order.address);
@@ -323,13 +464,42 @@ public class RoamRepository {
             cv.put("tracking_no", order.trackingNo);
             cv.put("created_at", order.createdAt);
             cv.put("items_json", gson.toJson(items));
+            cv.put("delivery_mode", order.deliveryMode);
+            if (pickup) {
+                cv.put("pickup_point_id", order.pickupPointId);
+                cv.put("pickup_point_name", order.pickupPointName);
+                cv.put("pickup_address", order.pickupAddress);
+                cv.put("pickup_code", order.pickupCode);
+                cv.put("pickup_slot", order.pickupSlot);
+            }
             db.insert("shop_orders", null, cv);
+
+            for (CartItem ci : items) {
+                ContentValues itemCv = new ContentValues();
+                itemCv.put("order_no", order.orderNo);
+                itemCv.put("product_id", ci.productId);
+                itemCv.put("title", ci.title);
+                itemCv.put("spec", ci.spec);
+                itemCv.put("image", ci.image);
+                itemCv.put("unit_price", ci.price);
+                itemCv.put("quantity", ci.count);
+                db.insert("shop_order_items", null, itemCv);
+            }
+
+            if (couponId != null && !couponId.isEmpty()) {
+                ContentValues ccv = new ContentValues();
+                ccv.put("status", "USED");
+                ccv.put("used_order_no", order.orderNo);
+                ccv.put("used_at", now);
+                db.update("user_coupons", ccv, "id=? AND status='AVAILABLE'", new String[]{couponId});
+            }
 
             if (clearSelectedCart) {
                 db.delete("cart", "selected=1", null);
             }
 
             ContentValues exp = new ContentValues();
+            exp.put("user_id", uid);
             exp.put("category", "购物");
             exp.put("title", "文旅商城：" + (items.isEmpty() ? "严选商品" : items.get(0).title));
             exp.put("amount", (double) finalAmount);
@@ -347,26 +517,81 @@ public class RoamRepository {
     public List<ShopOrder> getShopOrders() {
         List<ShopOrder> list = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-        try (Cursor c = db.rawQuery("SELECT order_no, receiver, phone, address, items_summary, cover_image, total_amount, discount_amount, status, pay_method, tracking_no, created_at, items_json FROM shop_orders ORDER BY rowid DESC", null)) {
+        try (Cursor c = db.rawQuery(
+                "SELECT order_no, user_id, receiver, phone, address, items_summary, cover_image, total_amount, discount_amount, " +
+                        "status, pay_method, tracking_no, created_at, items_json, delivery_mode, pickup_point_id, " +
+                        "pickup_point_name, pickup_address, pickup_code, pickup_slot, verified_at " +
+                        "FROM shop_orders ORDER BY rowid DESC", null)) {
             while (c.moveToNext()) {
                 ShopOrder o = new ShopOrder();
                 o.orderNo = c.getString(0);
-                o.receiver = c.getString(1);
-                o.phone = c.getString(2);
-                o.address = c.getString(3);
-                o.itemsSummary = c.getString(4);
-                o.coverImage = c.getString(5);
-                o.totalAmount = c.getInt(6);
-                o.discountAmount = c.getInt(7);
-                o.status = c.getString(8);
-                o.payMethod = c.getString(9);
-                o.trackingNo = c.getString(10);
-                o.createdAt = c.getString(11);
-                o.items = gson.fromJson(c.getString(12), new TypeToken<List<CartItem>>() {}.getType());
+                o.userId = c.getLong(1);
+                o.receiver = c.getString(2);
+                o.phone = c.getString(3);
+                o.address = c.getString(4);
+                o.itemsSummary = c.getString(5);
+                o.coverImage = c.getString(6);
+                o.totalAmount = c.getInt(7);
+                o.discountAmount = c.getInt(8);
+                o.status = c.getString(9);
+                o.payMethod = c.getString(10);
+                o.trackingNo = c.getString(11);
+                o.createdAt = c.getString(12);
+                o.items = gson.fromJson(c.getString(13), new TypeToken<List<CartItem>>() {}.getType());
+                String mode = c.getString(14);
+                o.deliveryMode = mode != null && !mode.isEmpty() ? mode : "EXPRESS";
+                o.pickupPointId = c.getString(15);
+                o.pickupPointName = c.getString(16);
+                o.pickupAddress = c.getString(17);
+                o.pickupCode = c.getString(18);
+                o.pickupSlot = c.getString(19);
+                o.verifiedAt = c.getString(20);
                 list.add(o);
             }
         }
         return list;
+    }
+
+    public String verifyPickupOrder(String orderNo, String inputCode, String verifierNote) {
+        if (orderNo == null || inputCode == null) return "请输入 6 位核验码";
+        String cleanCode = inputCode.replaceAll("\\s+", "");
+        if (cleanCode.isEmpty()) return "请输入 6 位核验码";
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        String expectedCode;
+        String status;
+        String pointId;
+        try (Cursor c = db.rawQuery(
+                "SELECT status, pickup_code, pickup_point_id FROM shop_orders WHERE order_no=?",
+                new String[]{orderNo})) {
+            if (!c.moveToFirst()) return "订单不存在";
+            status = c.getString(0);
+            expectedCode = c.getString(1);
+            pointId = c.getString(2);
+        }
+        if (!"待自提".equals(status)) return "该订单当前状态不可核销（" + status + "）";
+        if (expectedCode == null || !expectedCode.equals(cleanCode)) {
+            return "核验码不匹配，请核对 6 位取货码后重试";
+        }
+        String verifiedAt = nowStr();
+        db.beginTransaction();
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put("status", "已完成");
+            cv.put("verified_at", verifiedAt);
+            db.update("shop_orders", cv, "order_no=?", new String[]{orderNo});
+
+            ContentValues log = new ContentValues();
+            log.put("order_no", orderNo);
+            log.put("pickup_point_id", pointId);
+            log.put("pickup_code", cleanCode);
+            log.put("verifier_note", verifierNote != null ? verifierNote : "门店现场核验");
+            log.put("verified_at", verifiedAt);
+            db.insert("pickup_verifications", null, log);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return null;
     }
 
     public void updateShopOrderStatus(String orderNo, String status) {
@@ -891,6 +1116,56 @@ public class RoamRepository {
         dbHelper.getWritableDatabase().update("users", cv, "phone=?", new String[]{phone.trim()});
     }
 
+    public String changeLocalPassword(String phone, String oldPwd, String newPwd) {
+        if (phone == null || phone.trim().isEmpty()) return "未检测到当前登录账号";
+        if (newPwd == null || newPwd.length() < 6) return "新密码长度不能少于 6 位";
+        String cleanPhone = phone.trim();
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        try (Cursor c = db.rawQuery(
+                "SELECT password_salt, password_hash FROM users WHERE phone=?",
+                new String[]{cleanPhone})) {
+            if (!c.moveToFirst()) return "未找到本地账号记录";
+            String salt = c.getString(0);
+            String expected = c.getString(1);
+            if (!CryptoVault.verifyPassword(oldPwd, salt, expected)) {
+                return "原密码输入不正确";
+            }
+        }
+        String newSalt = CryptoVault.generateSalt();
+        String newHash = CryptoVault.hashPassword(newPwd, newSalt);
+        ContentValues cv = new ContentValues();
+        cv.put("password_salt", newSalt);
+        cv.put("password_hash", newHash);
+        db.update("users", cv, "phone=?", new String[]{cleanPhone});
+        return null;
+    }
+
+    public void updateUserNote(String noteId, String title, String content) {
+        if (noteId == null || !noteId.startsWith("un_")) return;
+        ContentValues cv = new ContentValues();
+        cv.put("title", title);
+        cv.put("content", content);
+        dbHelper.getWritableDatabase().update("user_notes", cv, "id=?", new String[]{noteId});
+    }
+
+    public void deleteUserNote(String noteId) {
+        if (noteId == null || !noteId.startsWith("un_")) return;
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete("user_notes", "id=?", new String[]{noteId});
+            db.delete("note_comments", "note_id=?", new String[]{noteId});
+            db.delete("liked_notes", "note_id=?", new String[]{noteId});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void deleteComment(long commentId) {
+        dbHelper.getWritableDatabase().delete("note_comments", "id=?", new String[]{String.valueOf(commentId)});
+    }
+
     // ---- Network Cache (SQLite offline backing store) ----
     public void putNetworkCache(String key, String payloadJson, String sourceUrl) {
         if (key == null || payloadJson == null) return;
@@ -975,5 +1250,107 @@ public class RoamRepository {
 
     public void clearSearchHistory() {
         dbHelper.getWritableDatabase().delete("search_history", null, null);
+    }
+
+    // ---- Product & Spot Reviews (SQLite) ----
+    public List<ReviewItem> getReviews(String targetType, String targetId) {
+        List<ReviewItem> list = new ArrayList<>();
+        if (targetType == null || targetId == null) return list;
+        try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT id, user_id, target_type, target_id, order_ref, author, rating, content, tags, created_at " +
+                        "FROM reviews WHERE target_type=? AND target_id=? ORDER BY id DESC",
+                new String[]{targetType, targetId})) {
+            while (c.moveToNext()) {
+                ReviewItem r = new ReviewItem();
+                r.id = c.getLong(0);
+                r.userId = c.getLong(1);
+                r.targetType = c.getString(2);
+                r.targetId = c.getString(3);
+                r.orderRef = c.getString(4);
+                r.author = c.getString(5);
+                r.rating = c.getInt(6);
+                r.content = c.getString(7);
+                r.tags = c.getString(8);
+                r.createdAt = c.getString(9);
+                list.add(r);
+            }
+        }
+        return list;
+    }
+
+    public void addReview(String targetType, String targetId, String orderRef, int rating, String content, String tags) {
+        String author = prefs.getString("user_name", "山河旅人");
+        ContentValues cv = new ContentValues();
+        cv.put("user_id", getCurrentUserId());
+        cv.put("target_type", targetType);
+        cv.put("target_id", targetId);
+        cv.put("order_ref", orderRef != null ? orderRef : "");
+        cv.put("author", author != null && !author.isEmpty() ? author : "山河旅人");
+        cv.put("rating", Math.max(1, Math.min(5, rating)));
+        cv.put("content", content);
+        cv.put("tags", tags != null ? tags : "");
+        cv.put("created_at", new SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(new Date()));
+        dbHelper.getWritableDatabase().insert("reviews", null, cv);
+    }
+
+    public boolean hasReviewedOrder(String orderRef) {
+        if (orderRef == null || orderRef.isEmpty()) return false;
+        try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT 1 FROM reviews WHERE order_ref=? LIMIT 1", new String[]{orderRef})) {
+            return c.moveToFirst();
+        }
+    }
+
+    // ---- AI Chat Messages (SQLite) ----
+    public void saveAiChatMessages(String sessionId, List<ChatMessage> list) {
+        if (list == null) return;
+        long uid = getCurrentUserId();
+        int size = list.size();
+        List<ChatMessage> tail = size > 30 ? new ArrayList<>(list.subList(size - 30, size)) : list;
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete("ai_chat_messages", "user_id=?", new String[]{String.valueOf(uid)});
+            for (ChatMessage m : tail) {
+                ContentValues cv = new ContentValues();
+                cv.put("user_id", uid);
+                cv.put("session_id", sessionId != null ? sessionId : "default");
+                cv.put("is_user", m.isUser ? 1 : 0);
+                cv.put("mode_tag", m.modeTag != null ? m.modeTag : "");
+                cv.put("content", m.text != null ? m.text : "");
+                cv.put("traces_json", gson.toJson(m.traces != null ? m.traces : new ArrayList<>()));
+                cv.put("plan_json", m.plan != null ? gson.toJson(m.plan) : "");
+                cv.put("created_at", nowStr());
+                db.insert("ai_chat_messages", null, cv);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public List<ChatMessage> loadLatestAiChatMessages() {
+        List<ChatMessage> list = new ArrayList<>();
+        long uid = getCurrentUserId();
+        try (Cursor c = dbHelper.getReadableDatabase().rawQuery(
+                "SELECT is_user, mode_tag, content, traces_json, plan_json FROM ai_chat_messages WHERE user_id=? ORDER BY id ASC",
+                new String[]{String.valueOf(uid)})) {
+            while (c.moveToNext()) {
+                ChatMessage m = new ChatMessage();
+                m.isUser = c.getInt(0) == 1;
+                m.modeTag = c.getString(1);
+                m.text = c.getString(2);
+                String tJson = c.getString(3);
+                if (tJson != null && !tJson.isEmpty()) {
+                    m.traces = gson.fromJson(tJson, new TypeToken<List<String>>() {}.getType());
+                }
+                String pJson = c.getString(4);
+                if (pJson != null && !pJson.isEmpty()) {
+                    m.plan = gson.fromJson(pJson, ItineraryPlan.class);
+                }
+                list.add(m);
+            }
+        } catch (Exception ignored) {}
+        return list;
     }
 }

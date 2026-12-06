@@ -49,7 +49,7 @@ public class TripPdfExporter {
         titlePaint.setColor(Color.WHITE);
         titlePaint.setTextSize(20f);
         titlePaint.setFakeBoldText(true);
-        c.drawText("漫游城市 AI · 定制出行路书", 28, 46, titlePaint);
+        c.drawText("山河行 · 定制出行路书", 28, 46, titlePaint);
 
         mutedPaint.setColor(0xFFC7D2FE);
         mutedPaint.setTextSize(11f);
@@ -168,12 +168,12 @@ public class TripPdfExporter {
         // Footer
         mutedPaint.setColor(0xFF94A3B8);
         mutedPaint.setTextSize(10f);
-        c.drawText("由 漫游城市 AI (RoamCity Android) 本地离线排版引擎生成 · 祝旅途平安顺遂", 28, pageH - 26, mutedPaint);
+        c.drawText("由 山河行 App 生成 · 祝旅途平安顺遂", 28, pageH - 26, mutedPaint);
 
         doc.finishPage(page);
 
         String safeId = trip != null && trip.id != null ? trip.id.replaceAll("[^a-zA-Z0-9_-]", "") : "roadbook";
-        File out = new File(ctx.getCacheDir(), "RoamCity_Roadbook_" + safeId + ".pdf");
+        File out = new File(ctx.getCacheDir(), "ShanHeXing_Roadbook_" + safeId + ".pdf");
         try (FileOutputStream fos = new FileOutputStream(out)) {
             doc.writeTo(fos);
         } finally {

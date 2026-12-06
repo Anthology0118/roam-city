@@ -78,7 +78,7 @@
         <receiver
             android:name=".widget.DailySpotWidgetProvider"
             android:exported="true"
-            android:label="漫游城市 · 每日一景">
+            android:label="山河行 · 每日一景">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -90,7 +90,7 @@
         <receiver
             android:name=".widget.TripCountdownWidgetProvider"
             android:exported="true"
-            android:label="漫游城市 · 行程入园凭证">
+            android:label="山河行 · 行程入园凭证">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

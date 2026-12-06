@@ -341,7 +341,7 @@
                         app:scenicBadge="实名秒出"
                         app:scenicCompact="true"
                         app:scenicImage="chaka.webp"
-                        app:scenicSubtitle="126景区直约"
+                        app:scenicSubtitle="226景区直约"
                         app:scenicTitle="✨ 快速订票" />
                 </LinearLayout>
             </LinearLayout>
@@ -455,7 +455,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="更多探索工具"
+                    android:text="足迹与路线"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -510,59 +510,9 @@
                     </LinearLayout>
 
                     <LinearLayout
-                        android:id="@+id/rowRadarHud"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:background="@color/bg_page"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:background="@color/accent_cyan_soft"
-                            android:gravity="center"
-                            android:text="🧭"
-                            android:textSize="15sp" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="山河雷达"
-                                android:textColor="@color/text_primary"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="实景罗盘寻峰"
-                                android:textColor="@color/text_tertiary"
-                                android:textSize="10.5sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
                         android:id="@+id/rowTwoOptStudio"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@color/bg_page"
                         android:gravity="center_vertical"
@@ -574,7 +524,7 @@
                             android:layout_height="32dp"
                             android:background="@color/brand_primary_soft"
                             android:gravity="center"
-                            android:text="⚡"
+                            android:text="🗺️"
                             android:textSize="15sp" />
 
                         <LinearLayout
@@ -596,48 +546,6 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="多城顺路演示"
-                                android:textColor="@color/text_tertiary"
-                                android:textSize="10.5sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/rowToolkit"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:background="@color/bg_page"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:background="@color/accent_emerald_soft"
-                            android:gravity="center"
-                            android:text="🧰"
-                            android:textSize="15sp" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="实用百宝箱"
-                                android:textColor="@color/text_primary"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="高反/交通对比"
                                 android:textColor="@color/text_tertiary"
                                 android:textSize="10.5sp" />
                         </LinearLayout>
@@ -664,6 +572,44 @@
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="6dp">
+
+                <LinearLayout
+                    android:id="@+id/rowCoupons"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:background="@color/accent_coral_soft"
+                        android:gravity="center"
+                        android:text="券"
+                        android:textColor="@color/accent_coral"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:text="我的卡券包"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvCouponCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0 张可用 ›"
+                        android:textColor="@color/accent_coral"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider" />
 
                 <LinearLayout
                     android:id="@+id/rowAddresses"

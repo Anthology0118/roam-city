@@ -1,93 +1,117 @@
-# 漫游城市 AI · RoamCity AI
+# 山河行 · ShanHeXing
 
-> **跨端 AI 驱动的全栈旅行规划与 3D 地理沙盘系统**：集 **Web 端（React 18 + TypeScript + Three.js）**、**原生 Android 客户端（Java 8 + XML · 27+ 商业级页面 · 5 套 QQ 风格山河主题皮肤）** 与 **FastAPI + SQLAlchemy Async 后端** 于一体，深度融合 **ReAct 多工具流式 Agent**、**Hybrid RAG（BM25 + 384d 向量 RRF）**、**2-opt TSP 确定性路径规划**、**自然地貌 3D 地形沙盘与 3D 客机航线巡演** 以及 **文旅文创电商与电子门票闭环**，覆盖全国 34 省市 **126 处实景地标**。
+> **跨端 AI 驱动的全栈智能旅行规划与 3D 地理沙盘系统**：集 **原生 Android 客户端（Java 8 + XML · 30+ 商业级页面 · 6 套视觉主题皮肤）**、**Web 全栈工作台（React 18 + TypeScript + Three.js）** 与 **FastAPI + SQLAlchemy Async 后端** 于一体，深度融合 **ReAct 多工具流式 Agent 与端侧直连 OpenAI 兼容大模型**、**Hybrid RAG（BM25 + 384d 向量 RRF）**、**2-opt TSP 确定性路径规划**、**自然地貌 3D 地形沙盘与 3D 客机航线巡演**、**景区见面自提 6 位核验码商城闭环** 及 **22 张 Android SQLite v3 + 7 张云端表架构**，全端覆盖全国 34 省市 **226 处精选实景地标**。
+
+---
+
+## 核心升级亮点一览
+
+| 维度 | 核心能力与规格 |
+| :--- | :--- |
+| **全国 226 处实景地标** | 全端（Android + Web + FastAPI）严格同步 **226 处** 全国 34 省市精选景点（自然山水 81 · 人文历史 67 · 古城古镇 44 · 海岛海滨 34），配套 **133 张** 高清实景图与 9 大地理分区快筛、详情实用出行贴士、周边 6 景 Haversine 自动推荐 |
+| **6 套视觉皮肤 + 居中行程徽章** | 保留 **千里青绿 / 丹霞熔金 / 晴雪苍穹 / 江南烟雨 / 紫禁秋韵** 5 套实景风景底栏皮肤，新增第 6 套 **原生极简** 主题（极简纯净白底蓝青点缀），搭配居中独立山河鎏金「行程」悬浮徽章与 6 帧首页精选轮播 |
+| **端侧直连 OpenAI 兼容大模型** | 客户端与后端均支持自定义 Base URL / API Key、`GET /models` 在线拉取模型列表、延迟实测、真流式打字输出与随时中止，并由 Android SQLite `ai_chat_messages` 持久化多轮会话 |
+| **文创双履约（快递 + 见面自提核验）** | 结算支持 **快递邮寄** 与 **景区自提 · 见面取货** 双模式：接入 6 大景区文创驿站、预约取货时段、生成 **6 位数字核验码 + 电子二维码凭证**，订单页支持「待自提」核验签收并写入 `pickup_verifications` 审计流水 |
+| **真实评价晒单 + SQLite 卡券包** | 商品详情、景点详情及订单完成后支持星级晒单评价与印象标签；商城内置「领券中心」与「我的卡券包」（`user_coupons`），结算自动推荐可用满减券并在下单时原子核销 |
+| **29 张规范化数据表与 ER 模型** | Android 本地 **22 张 SQLite v3 数据表**（含显式 `FOREIGN KEY` 外键约束与 11 条查询索引） + FastAPI 后端 **7 张 SQLite 数据表**（含乐观锁库存与 9 条索引） |
+
+---
 
 ## 安装包下载与体验账号
 
 | 获取方式 | 下载地址 / 路径 | 说明 |
 | :--- | :--- | :--- |
-| **GitHub Releases（推荐）** | [v2.0.0 Release 页面](https://github.com/Anthology0118/roam-city/releases/tag/v2.0.0) | 独立发版页面，直接下载 `RoamCityAI-v2.0.0.apk` |
-| **仓库直下（解压即用）** | [release/RoamCityAI-v2.0.0.apk](release/RoamCityAI-v2.0.0.apk) | 随源码仓与 ZIP 归档一并分发（`16.30 MB`），无需重新编译 |
+| **GitHub Releases** | [v2.0.0 Release 页面](https://github.com/Anthology0118/roam-city/releases/tag/v2.0.0) | 独立发版页面，提供最新编译安装包 |
+| **仓库直下（解压即用）** | [release/RoamCityAI-v2.0.0.apk](release/RoamCityAI-v2.0.0.apk) | 随源码仓与压缩归档一并分发（`18.64 MiB` / `19.55 MB`），无需重新编译 |
 
-- **默认登录账号**：手机号 / 账号 `13800138000`，密码 `123456`（PBKDF2-HMAC-SHA256 加盐校验，亦支持前端直接注册新账号；内置全部 126 处实景与 3D 沙盘，零网络可离线运行）。
+- **默认体验账号**：手机号 / 账号 `13800138000`，密码 `123456`（PBKDF2-HMAC-SHA256 加盐校验，亦支持前端直接注册新账号；全量 **226 处景点数据**、133 张实景图、离线 Three.js 3D 沙盘与 22 张本地 SQLite 表开箱即用，零网络也可完整运行）。
+
+---
 
 ## 系统架构
 
 ```mermaid
 flowchart TB
-    subgraph WEB["Web 全栈展示与交互层 (React 18 + TypeScript + Vite)"]
-        UI_Agent["AI 行程规划工作台<br/>SSE 真流式 + 模型实时探测"]
-        UI_Map["Three.js 3D 中国沙盘<br/>34省矢量无缝浮雕 + 3套主题 + 飞线"]
-        UI_Explore["126 处实景景点 / 视觉图集<br/>防抖检索 + 心愿单 + 灯箱"]
-        UI_RAG["RAG 攻略消融实验台<br/>BM25 / Vector / RRF 对比 + 在线入库"]
-        UI_Book["门票预约与电子凭证<br/>实名核验 + 退票回滚"]
+    subgraph ANDROID["原生 Android 客户端 · 山河行 (Java 8 + XML · SQLite v3 22表)"]
+        AN_Theme["6 套主题皮肤与底栏体系<br/>5套风景实景底栏 + 原生极简 + 山河鎏金「行程」徽章"]
+        AN_Discover["首页探索与详情闭环<br/>6帧高清精选轮播 · 9大分区 · 226景瀑布流 · 周边6景推荐"]
+        AN_LLM["端侧直连 OpenAI 兼容大模型<br/>/models 在线拉取 · 延迟探测 · 流式输出/中止 · ai_chat_messages"]
+        AN_Mall["文旅商城与见面自提闭环<br/>6大驿站 · 6位核验码/二维码凭证 · 卡券包核销 · 真实评价晒单"]
+        AN_Map["离线 WebGL 3D 中国沙盘 + 2-opt 实验室<br/>226处真实经纬度 · 3D 客机航线巡演 · 雷达HUD · 集章护照 · A4 PDF"]
     end
 
-    subgraph ANDROID["原生 Android 客户端 (Java 8 + XML · 2021 & 2026 AS 双兼容)"]
-        AN_Theme["5套 QQ 风格山河视觉皮肤<br/>ScenicButtonView + 动态风景底栏与大树徽章"]
-        AN_Sec["安全认证与本地加密层<br/>KeyStore AES-256-GCM · PBKDF2 口令 · HS256 JWT · GPS 权限"]
-        AN_Algo["全离线本地智能内核<br/>Java 2-opt TSP + 解结动画 + BM25/RRF RAG"]
-        AN_Map["离线 WebGL 3D 中国沙盘<br/>自然卫星地貌 + 真实 3D 客机航线巡演"]
-        AN_Native["SQLite 16 表 + 硬件闭环<br/>山河雷达HUD · 摇一摇盲盒 · 语音导游 · 集章护照<br/>ListView 搜索历史 · 事务记账 · A4 PDF 路书"]
+    subgraph WEB["Web 全栈工作台 (React 18 + TypeScript + Vite + Three.js)"]
+        UI_Agent["AI 行程规划工作台<br/>ReAct 6工具 SSE 真流式 + 模型配置与延迟探测"]
+        UI_Map["Three.js 3D 中国沙盘<br/>34省矢量无缝浮雕 + 3套地形主题 + 226处地标检索与飞线"]
+        UI_Explore["226 处精选景点 / 32 帧视觉图集<br/>防抖检索 · 心愿单同步 · 全屏灯箱浏览"]
+        UI_RAG["RAG 攻略消融实验台<br/>BM25 / 384d Vector / Hybrid RRF 对比 + 在线切片入库"]
+        UI_Book["门票预约与电子凭证<br/>乐观锁并发防超卖 · 实名核验脱敏 · 退票回滚"]
     end
 
-    subgraph API["后端服务层 (FastAPI + Uvicorn Async)"]
-        Router["REST &amp; SSE 路由网关<br/>/api/auth · /api/agent · /api/spots · /api/guides · /api/bookings"]
-        Sec["安全与认证层<br/>HS256 JWT 鉴权 · PBKDF2 哈希 · RateLimit · SSRF 防护"]
-        Agent["ReAct Planner Agent<br/>多轮记忆 · Query 改写 · 否定词排除 · Guardrail 自检"]
-        Tools["6 大确定性工具集<br/>search_spots · hybrid_search_guides · optimize_route_2opt<br/>prepare_booking_draft · manage_favorites · query_bookings"]
-        Algo["2-opt TSP 路径规划引擎<br/>WGS-84 Haversine 球面距离 + 起点锚定 + 预算/时长约束"]
+    subgraph API["后端服务层 (FastAPI + SQLAlchemy Async)"]
+        Router["REST & SSE 路由网关<br/>/api/auth · /api/agent · /api/spots · /api/guides · /api/bookings"]
+        Sec["安全与认证层<br/>HS256 JWT · PBKDF2 加盐哈希 · RateLimit · SSRF 防护"]
+        Agent["ReAct Planner Agent<br/>多轮记忆 · Query 改写 · Guardrail 自检 · 6 大确定性工具"]
+        Algo["2-opt TSP 路径规划引擎<br/>WGS-84 Haversine 球面距离 + 起点锚定 + 预算约束"]
         RAG["Hybrid RAG 检索引擎<br/>BM25 词法 + 384d 向量余弦 + RRF 倒数排名融合"]
     end
 
     subgraph DATA["持久化与外部模型层"]
-        DB[("SQLite / SQLAlchemy Async<br/>后端 7 表 + 安卓 16 表（含 users / network_cache 离线缓存回退）")]
-        LLM["OpenAI 兼容大模型 API<br/>DeepSeek / Qwen / OpenRouter / 本地 Ollama<br/>（异常自动降级本地引擎）"]
+        DB[("双端持久化数据库（共 29 张表）<br/>Android SQLite v3 (22表) + Backend SQLite (7表)")]
+        LLM["OpenAI 兼容大模型 API<br/>DeepSeek / Qwen / SiliconFlow / OpenRouter / Ollama"]
     end
 
     WEB <-->|"REST JSON / ReadableStream SSE"| Router
-    ANDROID <-->|"OkHttp + AuthInterceptor (Bearer JWT) + SQLite network_cache"| Router
+    ANDROID <-->|"OkHttp AuthInterceptor + SQLite network_cache 回退"| Router
+    ANDROID <-.->|"端侧直连 stream: true / GET /models"| LLM
     Router --> Sec
     Router --> Agent
     Router --> Algo
     Router --> RAG
     Router --> DB
-    Agent <-->|"stream: true Function Calling"| LLM
-    Agent --> Tools
-    Tools --> Algo
-    Tools --> RAG
-    Tools --> DB
-    Algo --> DB
-    RAG --> DB
+    Agent <-->|"Function Calling"| LLM
 ```
 
 ---
 
-## 原生 Android 客户端展示（Java 8 + XML · 实机截图）
+## 数据库架构与 ER 图（22 张 Android 表 + 7 张后端表）
 
-Android 端面向线上应用商店标准构建，内置 `126` 张高清 WebP 实景、`5` 份完整离线数据集、`SQLite + LiveData` 持久化及离线 `Three.js` 3D 沙盘引擎，兼容 **2021 Android Studio（AGP 7.1.3 / Gradle 7.4 / compileSdk 32）** 至 **2026 Android Studio**。
+> 完整 Mermaid 源码、字段约束与索引设计见详细文档：[database/DATABASE_SCHEMA_ER.md](database/DATABASE_SCHEMA_ER.md)
+> 可执行建表脚本：[Android SQLite v3 脚本（22 表）](database/roamcity_android_sqlite.sql) ｜ [Backend SQLite 脚本（7 表）](database/roamcity_backend_sqlite.sql)
 
-### 1. 五大核心主页与 QQ 风格山河皮肤联动（实机截图）
+### 1. 全平台实体关系图（ER Diagram）
 
-支持 **千里青绿 / 丹霞熔金 / 晴雪苍穹 / 江南烟雨 / 紫禁秋韵** 5 套山河主题皮肤实时热切换：不仅页面头图、主题色与人格雷达跟随变色，**底部导航栏也化身为整幅风景画卷与独立形状的实景小卡片**，搭配居中「大树」实景悬浮徽章。
+![山河行全平台数据库实体关系图](images/database-er-diagram.png)
+
+### 2. 全量 29 张数据表结构总览
+
+![山河行全量数据表结构总览](images/database-tables-overview.png)
+
+---
+
+## 原生 Android 客户端展示（实机截图与核心模块）
+
+Android 端面向线上应用商店标准构建，内置 **226 处景点元数据**、**133 张高清 WebP 实景与 6 张 960×540 精选轮播大图**、离线 `Three.js` 3D 沙盘引擎及 `SQLite v3 (22表) + LiveData` 持久化，兼容 **2021 Android Studio（AGP 7.1.3 / Gradle 7.4 / compileSdk 32）** 至 **2026 Android Studio**。
+
+### 1. 核心主页与视觉主题体系（实机截图）
 
 <table>
   <tr>
     <td align="center" width="25%">
       <img src="images/android-discover.png" width="205" alt="Android 探索首页 — 千里青绿主题" />
-      <br /><sub><b>探索首页（千里青绿）</b><br />实景头图 + 皮肤切换 + 风景卡片网</sub>
+      <br /><sub><b>探索首页</b><br />6帧精选轮播 + 9大地理分区 + 226景卡片</sub>
     </td>
     <td align="center" width="25%">
       <img src="images/android-mall.png" width="205" alt="Android 文旅严选商城 — 丹霞熔金主题" />
-      <br /><sub><b>文旅严选商城（丹霞熔金）</b><br />3 大风景馆 + 购物车/优惠券/物流</sub>
+      <br /><sub><b>文旅严选商城</b><br />领券中心 + 快递/见面自提 + 6位核验码</sub>
     </td>
     <td align="center" width="25%">
       <img src="images/android-ai-planner.png" width="205" alt="Android AI 行程规划师" />
-      <br /><sub><b>AI 行程规划（语音+RAG+商城联动）</b><br />语音提问 + RAG 溯源 + 一键配齐装备</sub>
+      <br /><sub><b>AI 行程规划</b><br />端侧大模型流式生成 + RAG 溯源 + 装备联动</sub>
     </td>
     <td align="center" width="25%">
       <img src="images/android-profile.png" width="205" alt="Android 个人中心 — 晴雪苍穹主题" />
-      <br /><sub><b>个人中心（晴雪苍穹）</b><br />皮肤工坊 + 2×2 实景服务 + 六维人格雷达</sub>
+      <br /><sub><b>个人中心（6套皮肤工坊）</b><br />5套实景风景底栏 + 原生极简 + 卡券包 + 雷达</sub>
     </td>
   </tr>
 </table>
@@ -98,11 +122,11 @@ Android 端面向线上应用商店标准构建，内置 `126` 张高清 WebP �
   <tr>
     <td align="center" width="25%">
       <img src="images/android-map3d.png" width="205" alt="Android 3D 中国地形与客机航线巡演" />
-      <br /><sub><b>3D 自然地貌沙盘 &amp; 客机巡演</b><br />真实海拔地貌 + 3D 客机尾迹云 + 高反预警</sub>
+      <br /><sub><b>3D 自然地貌沙盘 &amp; 客机巡演</b><br />226处真经纬度 + 3D 客机尾迹 + 高反预警</sub>
     </td>
     <td align="center" width="25%">
-      <img src="images/android-two-opt-studio.png" width="205" alt="Android 2-opt 算法解结动画演播室" />
-      <br /><sub><b>2-opt TSP 解结动画演播室</b><br />逐帧反转交叉边，直观呈现里程削减</sub>
+      <img src="images/android-two-opt-studio.png" width="205" alt="Android 智能排线解结动画演播室" />
+      <br /><sub><b>智能排线解结演播室</b><br />逐帧反转交叉边，直观呈现里程削减</sub>
     </td>
     <td align="center" width="25%">
       <img src="images/android-radar.png" width="205" alt="Android 山河方位雷达 HUD" />
@@ -110,25 +134,21 @@ Android 端面向线上应用商店标准构建，内置 `126` 张高清 WebP �
     </td>
     <td align="center" width="25%">
       <img src="images/android-footprint.png" width="205" alt="Android 华夏电子集章护照" />
-      <br /><sub><b>华夏电子集章护照</b><br />打卡/门票核销自动加盖朱红篆印 + 海报生成</sub>
+      <br /><sub><b>华夏电子集章护照</b><br />打卡/门票核销自动加盖朱红篆印 + 海报导出</sub>
     </td>
   </tr>
 </table>
 
-### 3. Android 端核心创新特性一览
+### 3. Android 端核心模块一览
 
-| 类别 | 模块 / 类名 | 核心能力说明 |
+| 类别 | 核心类 / 布局 | 核心能力说明 |
 | --- | --- | --- |
-| **安全与认证** | `CryptoVault` / `AuthManager` | Android KeyStore AES-256-GCM 加密保管 JWT 与大模型 API Key；登录/注册双模式（PBKDF2-HMAC-SHA256 加盐验证）及 401 失效拦截回跳 |
-| **网络与缓存** | `AuthInterceptor` / `ApiClient` | OkHttp 异步 RESTful JSON + SSE 流式客户端，请求自动注入 Bearer Token；景区拉取写入 SQLite `network_cache` 并在断网时自动回退 |
-| **持久化与控件** | `RoamDbHelper` / `TripHubActivity` / `SearchActivity` | 16 张 SQLite 数据表与数据库事务保护（覆盖增删改查全闭环）；`SearchActivity` 采用原生 `ListView` + 自定义 `BaseAdapter (ViewHolder)` 联动 `RecyclerView` |
-| **视觉与控件** | `ScenicThemeManager` / `ScenicButtonView` | 5 套 QQ 风格山河皮肤热切换（独立底栏背景、卡片圆角与选项卡缩略图）、真图景深按键与按压弹簧反馈 |
-| **硬件传感器与定位** | `RadarCompassActivity` / `DiscoverFragment` | 运行时 `ACCESS_FINE_LOCATION` 权限申请与 `LocationManager` 实时 GPS 坐标测向；旋转矢量雷达 HUD 与加速度计「摇一摇奇遇盲盒」 |
-| **语音与导览** | `AudioGuideHelper` / `AiPlannerFragment` | 基于原生中文 `TextToSpeech` 的景点倍速离线语音讲解；AI 对话内置系统语音识别输入 |
-| **3D 与算法可视化** | `androidMapEntry.ts` / `TwoOptStudioActivity` | 自然卫星地貌材质、3D 组装客机与高空尾迹航线巡演；`Canvas` 逐帧演示 2-opt 解结过程与高铁省时测算 |
-| **商业与出行闭环** | `GearRecommender` / `GearBundleSheet` | 自动识别 AI 路线沿途最高海拔（高反区间）与途经城市，从商城精准匹配户外装备/文创一键加购 |
-| **护照、PDF 与微件** | `StampSealView` / `TripPdfExporter` / `widget/*` | ZXing 相册二维码解码核销加盖朱红印章；原生 `PdfDocument` 导出 A4 彩色路书；双桌面小组件（每日一景 / 入园凭证） |
-| **AI 个性化画像** | `TravelPersonaEngine` / `RadarChartView` | 综合收藏、足迹、记账与社区偏好绘制 6 维人格雷达图，并在探索页提供「猜你喜欢」智能排序 |
+| **安全与配置** | `CryptoVault` / `AuthManager` / `SettingsActivity` | Android KeyStore AES-256-GCM 加密保管 JWT 与大模型 Key；PBKDF2-HMAC-SHA256 口令哈希；设置页支持 Base URL / Key 配置、`/models` 列表拉取与延迟测试 |
+| **端侧 AI 对话** | `ApiClient` / `AiPlannerFragment` | 支持直连 OpenAI 兼容 SSE 流式响应、50ms 刷新节流与主动取消（Stop）、语音提问及 `ai_chat_messages` 多轮持久化 |
+| **主题与交互** | `ScenicThemeManager` / `ScenicThemeStripView` / `MainActivity` | 5 套实景底栏皮肤 + 第 6 套「原生极简」主题实时热切换；居中「行程」鎏金徽章；返回键先回探索再双击退出防误触 |
+| **电商自提闭环** | `CheckoutActivity` / `ShopOrdersActivity` / `ReviewDialogHelper` | 快递邮寄与「景区自提 · 见面取货」双模式，6 大驿站、6 位核验码 + 二维码交接弹窗、`pickup_verifications` 核销审计、卡券满减核销与评价晒单 |
+| **持久化与探索** | `RoamDbHelper (DB_VERSION=3)` / `SpotDetailActivity` | 22 张表与显式外键约束；景区详情新增实用出行贴士、真实评价区与基于 Haversine 的周边 6 景推荐；`SearchActivity` 保留原生 `ListView + BaseAdapter` |
+| **传感器与 3D 沙盘** | `RadarCompassActivity` / `Map3DActivity` / `TripPdfExporter` | 旋转矢量 HUD 雷达、摇一摇奇遇盲盒、离线 Three.js 226 景地形与 3D 客机巡演、中文 TTS 语音讲解、`PdfDocument` A4 路书与双桌面微件 |
 
 ---
 
@@ -143,25 +163,24 @@ Android 端面向线上应用商店标准构建，内置 `126` 张高清 WebP �
 ![AI 行程规划与 3D 沙盘联动](images/agent-planner.png)
 
 ### 3. Three.js 34 省无缝浮雕 3D 中国沙盘 + 2-opt TSP 实验室
-基于 `d3-geo` Mercator 投影与 `Three.js` 构建 34 省自适应三角网细分浮雕地形与解析法线，支持 **海拔阶梯 / 五大气候带 / 星夜全息** 三大主题零延迟切换、省份悬浮高亮抬升、碰撞避让地名标注、126 处真实经纬度水晶光柱与 3D 贝塞尔飞线。
+基于 `d3-geo` Mercator 投影与 `Three.js` 构建 34 省自适应三角网细分浮雕地形与解析法线，支持 **海拔阶梯 / 五大气候带 / 星夜全息** 三大主题零延迟切换、关键字快速筛选 **226 处** 地标、省份悬浮高亮抬升、碰撞避让地名标注与 3D 贝塞尔飞线。
 ![3D 中国沙盘 — 三级阶梯海拔模式](images/china-3d-map-elevation.png)
 ![3D 中国沙盘 — 五大气候带与景区实景悬浮预览](images/china-3d-map-climate.png)
 
-### 4. 全国 126 处精选实景地标与心愿单检索
-覆盖全国 34 个省级行政区的 126 处真实高清实景摄影地标，支持分类筛选、免费景区过滤、防抖搜索、多维度排序及心愿单云端同步。
-![全国 126 处精选实景地标](images/scenic-explorer.png)
+### 4. 全国 226 处精选实景地标与心愿单检索
+覆盖全国 34 个省级行政区的 226 处真实高清实景摄影地标，支持分类筛选、免费景区过滤、防抖搜索、多维度排序及心愿单云端同步。
+![全国 226 处精选实景地标](images/scenic-explorer.png)
 
 ### 5. Hybrid RAG 攻略检索、消融对比与动态入库
 支持实时切换 `Hybrid RRF` / `仅 BM25` / `仅 384d 向量` 三种检索模式并高亮命中词，支持在线导入自定义攻略自动切片向量化入库。
 ![Hybrid RAG 攻略检索与原文对照](images/rag-guides.png)
 
-### 6. 山河实景视觉图集
-精选高清实景大片卡片流，支持按风光主题筛选、点赞互动与键盘方向键（`←` / `→` / `Esc`）全屏灯箱浏览。
+### 6. 山河实景视觉图集与乐观锁门票预约
+精选 32 帧高光实景摄影灯箱浏览，配套基于 `version` 乐观锁的高并发门票预约与电子二维码核销凭证。
 ![山河实景视觉图集](images/gallery-view.png)
-
-### 7. 数据库事务门票预约（乐观锁防超卖 + 电子核销凭证）
-基于版本号 `version` 实现高并发乐观锁库存扣减（单测验证 8 并发不超卖），支持 18 位实名核验脱敏、两步确认退票回滚库存及电子入园二维码凭证。
 ![数据库事务门票预约与实时订单](images/booking-desk.png)
+
+---
 
 ## 关键技术指标与离线评测
 
@@ -176,6 +195,8 @@ Android 端面向线上应用商店标准构建，内置 `126` 张高清 WebP �
 
 - **并发与认证安全测试**（`backend/tests/test_api.py`）：8 项核心单测与集成测试全部通过，覆盖 HS256 JWT 注册/登录/鉴权与 401 拦截校验、以及 8 并发抢票乐观锁防超卖验证。
 
+---
+
 ## 快速开始
 
 ### 1. 启动后端（FastAPI）
@@ -188,7 +209,7 @@ python -m venv .venv
 ./.venv/bin/python -m uvicorn app.main:app --reload --port 8000
 ```
 
-如需默认接入外部大模型，可复制 `backend/.env.example` 为 `backend/.env` 并填写 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`，或在前端「模型配置与可用性检测」面板中直接配置并保存。
+如需在后端默认接入外部大模型，可复制 `backend/.env.example` 为 `backend/.env` 并填写 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`，或在 Web/Android 设置面板中直接配置并保存。
 
 ### 2. 启动 Web 前端（React + TypeScript + Vite）
 
@@ -204,7 +225,7 @@ npm run dev
 
 使用 **Android Studio**（支持 **2021.1+ Arctic Fox / Bumblebee** 至 **2026** 新版）打开 `android/` 目录：
 - 构建基线：`AGP 7.1.3` + `Gradle 7.4` + `compileSdk 32` + `minSdk 24` + `Java 8 + XML + ViewBinding`
-- 离线即用：默认自带 126 张 WebP、5 份 JSON 种子数据、离线 Three.js 3D 地形包（支持在「设置」开关远端 FastAPI SSE）。
+- 离线即用：默认自带 226 处景点数据、133 张 WebP 实景图、6 张精选轮播大图与离线 Three.js 3D 地形包（支持在「设置」开关端侧直连大模型或切换远端后端）。
 
 ### 4. 测试与评测
 
@@ -222,12 +243,14 @@ cd backend && PYTHONPATH=. ./.venv/bin/python -m eval.eval_agent
 cd frontend && npm run build
 ```
 
+---
+
 ## 目录结构
 
 ```text
 roam-city/
 ├─ .github/workflows/       # GitHub Actions CI（pytest/评测/Vite构建）与 Tag 自动发版 Release
-├─ database/                # 独立 SQLite DDL 建表与初始化脚本（Android 16 表 + Backend 7 表）
+├─ database/                # 数据库文档与 DDL（DATABASE_SCHEMA_ER.md · Android 22表 · Backend 7表）
 ├─ release/                 # 预编译签名安装包 RoamCityAI-v2.0.0.apk（解压即装）
 ├─ backend/                 # FastAPI + SQLAlchemy Async 后端
 │  ├─ app/
@@ -235,30 +258,32 @@ roam-city/
 │  │  ├─ algo/              # Haversine + 2-opt TSP 确定性路径规划
 │  │  ├─ api/               # REST & SSE 路由（JWT 认证 / 模型探测 / RAG 入库 / 乐观锁预约 / 心愿单）
 │  │  ├─ core/              # Settings 配置 + auth.py (HS256 JWT/PBKDF2) + security.py (SSRF/限流)
-│  │  ├─ db/                # SQLAlchemy Async 7 张数据表与 126 景点 / 17 攻略切片种子数据
+│  │  ├─ db/                # SQLAlchemy Async 7 张数据表与 226 景点 / 17 攻略切片种子数据
 │  │  └─ rag/               # BM25 + 384d 向量 RRF 混合检索引擎
 │  ├─ eval/                 # RAG 消融与 AI Agent 多轮约束评测集
 │  └─ tests/                # Pytest 算法、JWT 安全拦截、并发防超卖与多轮 Agent 测试
 ├─ frontend/                # React 18 + TypeScript + Vite 前端
-│  ├─ public/scenes/        # 126 处全国实景地标高清摄影资源
+│  ├─ public/scenes/        # 133 张高清实景地标摄影资源（同步 226 处景点引用）
 │  └─ src/
 │     ├─ api/               # REST 客户端与 ReadableStream SSE 流式解析
-│     ├─ components/        # AI 工作台 / 3D 中国沙盘 / 精选景点 / RAG 实验台 / 图集 / 门票预约
+│     ├─ components/        # AI 工作台 / 3D 中国沙盘 / 226 精选景点 / RAG 实验台 / 32帧图集 / 门票预约
 │     ├─ androidMapEntry.ts # Android 离线 3D 沙盘 + 真实 3D 客机巡演构建入口
 │     └─ utils/             # 34 省无缝浮雕地形网格与解析梯度法线着色引擎
-├─ android/                 # 原生 Android 客户端（Java 8 + XML · 27+ 商业级页面）
-│  ├─ app/src/main/assets/  # 126 张 WebP 实景 + 5 份 JSON 数据集 + 离线 Three.js 3D 沙盘包
+├─ android/                 # 原生 Android 客户端（Java 8 + XML · 山河行）
+│  ├─ app/src/main/assets/  # 133 张 WebP 实景 + 6 张轮播大图 + 226 景 JSON 数据集 + 离线 3D 沙盘包
 │  └─ app/src/main/java/com/roamcity/ai/
 │     ├─ algo/              # 2-opt TSP 与解结历史、BM25+Vector RRF、海拔装备推荐、旅行人格画像
-│     ├─ data/              # SQLiteOpenHelper (16表/事务) + LiveData Repository + 全套业务模型
-│     ├─ net/               # OkHttp 异步 REST/SSE 客户端 + AuthInterceptor (Bearer JWT + 401拦截)
+│     ├─ data/              # RoamDbHelper (SQLite v3 22表/外键) + LiveData Repository + 全套业务模型
+│     ├─ net/               # OkHttp 直连 OpenAI 兼容 SSE 流式/模型探测 + 后端 API 客户端 + 401 拦截
 │     ├─ security/          # CryptoVault (KeyStore AES-256-GCM / PBKDF2) + AuthManager 会话管理
-│     ├─ ui/                # 登录注册 / 探索(ListView+RecyclerView) / 商城 / AI规划 / 雷达定位 / 3D沙盘 / 我的
-│     ├─ utils/             # 原生 PdfDocument 路书导出 / TTS 语音导览 / ZXing 二维码 / 海报生成
+│     ├─ ui/                # 探索/商城(自提核销/卡券/评价)/AI规划(中断/持久化)/雷达/3D沙盘/我的(6皮肤)
+│     ├─ utils/             # 原生 PdfDocument 路书导出 / TTS 语音导览 / 二维码凭证与核销 / 海报生成
 │     ├─ view/              # ScenicButtonView / ScenicThemeStripView / 山河雷达 / 2-opt 画布 / 篆刻印章 / 六维雷达
 │     └─ widget/            # 双 Android 桌面小组件（每日华夏一景 / 入园凭证倒计时）
-└─ images/                  # Web 端与 Android 端实机展示截图（共 16 张）
+└─ images/                  # 实机展示截图（16 张）+ 数据库 ER 图与表结构总览图（2 张），共 18 张
 ```
+
+---
 
 ## 安全与开源协议
 

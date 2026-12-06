@@ -2,19 +2,38 @@ package com.roamcity.ai.ui.profile;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.PasswordTransformationMethod;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.roamcity.ai.R;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.databinding.ActivitySettingsBinding;
 import com.roamcity.ai.net.ApiClient;
 import com.roamcity.ai.security.AuthManager;
+import com.roamcity.ai.utils.UiDialogs;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 public class SettingsActivity extends AppCompatActivity {
     private ActivitySettingsBinding binding;
     private RoamRepository repo;
+    private boolean keyVisible = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,11 +54,76 @@ public class SettingsActivity extends AppCompatActivity {
                     : AppCompatDelegate.MODE_NIGHT_NO);
         });
 
-        binding.swRemoteBackend.setChecked(prefs.getBoolean("use_remote_backend", false));
-        binding.etBackendUrl.setText(prefs.getString("backend_url", "http://10.0.2.2:8000"));
-        binding.etLlmUrl.setText(prefs.getString("llm_base_url", ""));
-        binding.etLlmKey.setText(AuthManager.getDecryptedApiKey(this));
-        binding.etLlmModel.setText(prefs.getString("llm_model", ""));
+        boolean shakeEnabled = prefs.getBoolean("shake_blind_box", true);
+        binding.swShakeBlindBox.setChecked(shakeEnabled);
+        binding.swShakeBlindBox.setOnCheckedChangeListener((btn, isChecked) -> {
+            prefs.edit().putBoolean("shake_blind_box", isChecked).apply();
+            Toast.makeText(this, isChecked ? "已开启首页摇一摇推荐" : "已关闭首页摇一摇", Toast.LENGTH_SHORT).show();
+        });
+
+        String savedUrl = prefs.getString("llm_base_url", "");
+        String savedKey = AuthManager.getDecryptedApiKey(this);
+        String savedModel = prefs.getString("llm_model", "");
+        binding.etLlmUrl.setText(savedUrl);
+        binding.etLlmKey.setText(savedKey);
+        binding.etLlmModel.setText(savedModel);
+
+        // Preset provider chips
+        binding.chipPresetDeepSeek.setOnClickListener(v -> applyPreset("https://api.deepseek.com/v1", "deepseek-chat"));
+        binding.chipPresetQwen.setOnClickListener(v -> applyPreset("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"));
+        binding.chipPresetGlm.setOnClickListener(v -> applyPreset("https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"));
+        binding.chipPresetKimi.setOnClickListener(v -> applyPreset("https://api.moonshot.cn/v1", "moonshot-v1-8k"));
+        binding.chipPresetSilicon.setOnClickListener(v -> applyPreset("https://api.siliconflow.cn/v1", "Qwen/Qwen2.5-7B-Instruct"));
+        binding.chipPresetOpenAi.setOnClickListener(v -> applyPreset("https://api.openai.com/v1", "gpt-4o-mini"));
+        binding.chipPresetCustom.setOnClickListener(v -> {
+            binding.etLlmUrl.requestFocus();
+            Toast.makeText(this, "请输入自定义 OpenAI 兼容 API 地址", Toast.LENGTH_SHORT).show();
+        });
+        preselectPresetChip(savedUrl);
+
+        binding.btnToggleKey.setOnClickListener(v -> {
+            keyVisible = !keyVisible;
+            binding.etLlmKey.setTransformationMethod(keyVisible
+                    ? HideReturnsTransformationMethod.getInstance()
+                    : PasswordTransformationMethod.getInstance());
+            binding.etLlmKey.setSelection(binding.etLlmKey.getText().length());
+            binding.btnToggleKey.setText(keyVisible ? "隐藏" : "显示");
+        });
+
+        binding.btnFetchModels.setOnClickListener(v -> {
+            String url = binding.etLlmUrl.getText().toString().trim();
+            String key = binding.etLlmKey.getText().toString().trim();
+            binding.btnFetchModels.setEnabled(false);
+            binding.btnFetchModels.setText("查询中...");
+            ApiClient.fetchLlmModels(url, key, new ApiClient.LlmModelsCallback() {
+                @Override
+                public void onSuccess(List<String> models) {
+                    binding.btnFetchModels.setEnabled(true);
+                    binding.btnFetchModels.setText("获取模型");
+                    showModelPickerDialog(models);
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    binding.btnFetchModels.setEnabled(true);
+                    binding.btnFetchModels.setText("获取模型");
+                    showStatus(false, "❌ " + errorMessage);
+                    Toast.makeText(SettingsActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                }
+            });
+        });
+
+        binding.btnTestLlm.setOnClickListener(v -> {
+            String url = binding.etLlmUrl.getText().toString().trim();
+            String key = binding.etLlmKey.getText().toString().trim();
+            String model = binding.etLlmModel.getText().toString().trim();
+            binding.btnTestLlm.setEnabled(false);
+            showStatus(true, "正在连接并探测接口延迟...");
+            ApiClient.testDirectLlm(url, key, model, (ok, msg) -> {
+                binding.btnTestLlm.setEnabled(true);
+                showStatus(ok, msg);
+            });
+        });
 
         binding.btnSaveSettings.setOnClickListener(v -> {
             prefs.edit()
@@ -50,12 +134,135 @@ public class SettingsActivity extends AppCompatActivity {
                     .apply();
             AuthManager.saveEncryptedApiKey(this, binding.etLlmKey.getText().toString().trim());
             Toast.makeText(this, "设置已安全保存", Toast.LENGTH_SHORT).show();
+            showStatus(true, "✅ 配置已保存，可直接前往「行程」页面提问");
         });
 
+        // Account security
+        String phone = prefs.getString("user_phone", "");
+        binding.tvAccountPhone.setText("当前绑定手机号：" + (TextUtils.isEmpty(phone) ? "未绑定" : phone));
+        binding.btnChangePassword.setOnClickListener(v -> showChangePasswordDialog(phone));
+
+        // Collapsible developer options
+        binding.swRemoteBackend.setChecked(prefs.getBoolean("use_remote_backend", false));
+        binding.etBackendUrl.setText(prefs.getString("backend_url", "http://127.0.0.1:8000"));
+        binding.btnToggleDevSection.setOnClickListener(v -> {
+            boolean shown = binding.layoutDevSection.getVisibility() == View.VISIBLE;
+            binding.layoutDevSection.setVisibility(shown ? View.GONE : View.VISIBLE);
+            binding.btnToggleDevSection.setText(shown
+                    ? "开发者高级选项（自建后端服务） ▾"
+                    : "开发者高级选项（自建后端服务） ▴");
+        });
         binding.btnTestBackend.setOnClickListener(v -> {
-            binding.tvTestStatus.setText("正在检测服务连接...");
+            showStatus(true, "正在检测自建后端服务...");
             String url = binding.etBackendUrl.getText().toString().trim();
-            ApiClient.testBackendHealth(this, url, (ok, msg) -> binding.tvTestStatus.setText(msg));
+            ApiClient.testBackendHealth(this, url, (ok, msg) -> showStatus(ok, msg));
+        });
+    }
+
+    private void applyPreset(String url, String defaultModel) {
+        binding.etLlmUrl.setText(url);
+        binding.etLlmModel.setText(defaultModel);
+        showStatus(true, "已填入服务地址，粘贴 API Key 后可点「获取模型」或「测试连接」");
+    }
+
+    private void preselectPresetChip(String url) {
+        if (url == null) return;
+        String lower = url.toLowerCase(Locale.ROOT);
+        if (lower.contains("deepseek")) binding.chipPresetDeepSeek.setChecked(true);
+        else if (lower.contains("dashscope")) binding.chipPresetQwen.setChecked(true);
+        else if (lower.contains("bigmodel")) binding.chipPresetGlm.setChecked(true);
+        else if (lower.contains("moonshot")) binding.chipPresetKimi.setChecked(true);
+        else if (lower.contains("siliconflow")) binding.chipPresetSilicon.setChecked(true);
+        else if (lower.contains("openai.com")) binding.chipPresetOpenAi.setChecked(true);
+        else if (!lower.isEmpty()) binding.chipPresetCustom.setChecked(true);
+    }
+
+    private void showStatus(boolean ok, String msg) {
+        binding.tvTestStatus.setVisibility(View.VISIBLE);
+        binding.tvTestStatus.setText(msg);
+        binding.tvTestStatus.setTextColor(getResources().getColor(ok ? R.color.accent_emerald : R.color.accent_rose));
+    }
+
+    private void showModelPickerDialog(List<String> allModels) {
+        LinearLayout box = UiDialogs.createFormContainer(this);
+        EditText etFilter = UiDialogs.addField(this, box, "共查询到 " + allModels.size() + " 个可用模型",
+                "输入关键词筛选（如 chat / qwen / flash）", "", InputType.TYPE_CLASS_TEXT);
+
+        ListView lv = new ListView(this);
+        LinearLayout.LayoutParams lvLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                Math.round(320 * getResources().getDisplayMetrics().density));
+        lvLp.topMargin = Math.round(10 * getResources().getDisplayMetrics().density);
+        lv.setLayoutParams(lvLp);
+
+        List<String> filtered = new ArrayList<>(allModels);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, filtered);
+        lv.setAdapter(adapter);
+        box.addView(lv);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("选择要使用的模型")
+                .setView(box)
+                .setNegativeButton("关闭", null)
+                .create();
+
+        etFilter.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String q = s.toString().trim().toLowerCase(Locale.ROOT);
+                filtered.clear();
+                for (String m : allModels) {
+                    if (q.isEmpty() || m.toLowerCase(Locale.ROOT).contains(q)) {
+                        filtered.add(m);
+                    }
+                }
+                adapter.notifyDataSetChanged();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        lv.setOnItemClickListener((parent, view, position, id) -> {
+            String picked = filtered.get(position);
+            binding.etLlmModel.setText(picked);
+            dialog.dismiss();
+            showStatus(true, "已选择模型：" + picked + "，请记得点击「保存配置」");
+        });
+
+        dialog.show();
+    }
+
+    private void showChangePasswordDialog(String phone) {
+        LinearLayout box = UiDialogs.createFormContainer(this);
+        EditText etOld = UiDialogs.addField(this, box, "当前密码", "请输入当前登录密码", "",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        EditText etNew = UiDialogs.addField(this, box, "新密码", "至少 6 位字符", "",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        EditText etConfirm = UiDialogs.addField(this, box, "确认新密码", "请再次输入新密码", "",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+        UiDialogs.showValidatedDialog(this, "修改登录密码", box, "确认修改", () -> {
+            String oldPwd = etOld.getText().toString();
+            String newPwd = etNew.getText().toString();
+            String confirm = etConfirm.getText().toString();
+            if (oldPwd.isEmpty()) {
+                Toast.makeText(this, "请输入当前密码", Toast.LENGTH_SHORT).show();
+                return false;
+            }
+            if (newPwd.length() < 6) {
+                Toast.makeText(this, "新密码长度至少需要 6 位", Toast.LENGTH_SHORT).show();
+                return false;
+            }
+            if (!newPwd.equals(confirm)) {
+                Toast.makeText(this, "两次输入的新密码不一致", Toast.LENGTH_SHORT).show();
+                return false;
+            }
+            String err = repo.changeLocalPassword(phone, oldPwd, newPwd);
+            if (err != null) {
+                Toast.makeText(this, err, Toast.LENGTH_SHORT).show();
+                return false;
+            }
+            Toast.makeText(this, "密码已修改成功", Toast.LENGTH_SHORT).show();
+            return true;
         });
     }
 }

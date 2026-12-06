@@ -37,7 +37,7 @@
             android:layout_height="48dp"
             android:buttonTint="@color/accent_emerald"
             android:checked="true"
-            android:text="  💚 微信支付（推荐）"
+            android:text="  微信支付（推荐）"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -46,7 +46,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:buttonTint="@color/brand_primary"
-            android:text="  💙 支付宝快捷支付"
+            android:text="  支付宝快捷支付"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -55,7 +55,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:buttonTint="@color/accent_coral"
-            android:text="  🪙 RoamCity 漫游积分钱包"
+            android:text="  山河行余额钱包"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
     </RadioGroup>

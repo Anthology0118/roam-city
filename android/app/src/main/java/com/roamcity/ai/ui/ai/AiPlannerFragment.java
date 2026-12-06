@@ -1,18 +1,20 @@
 package com.roamcity.ai.ui.ai;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.RecognizerIntent;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -24,9 +26,11 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.roamcity.ai.R;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.ChatMessage;
@@ -37,6 +41,7 @@ import com.roamcity.ai.security.AuthManager;
 import com.roamcity.ai.ui.mall.GearBundleSheet;
 import com.roamcity.ai.ui.map.Map3DActivity;
 import com.roamcity.ai.ui.profile.BookingActivity;
+import com.roamcity.ai.ui.profile.SettingsActivity;
 import com.roamcity.ai.ui.profile.TripHubActivity;
 import com.roamcity.ai.ui.theme.ScenicThemeManager;
 import com.roamcity.ai.utils.ImageLoader;
@@ -49,12 +54,29 @@ import io.noties.markwon.Markwon;
 import io.noties.markwon.ext.tables.TablePlugin;
 
 public class AiPlannerFragment extends Fragment {
+    private static final String PREF_CHAT_HISTORY = "ai_chat_history_v1";
     private FragmentAiPlannerBinding binding;
     private RoamRepository repo;
     private Markwon markwon;
+    private final Gson gson = new Gson();
+    private final Handler streamHandler = new Handler(Looper.getMainLooper());
     private final List<ChatMessage> messages = new ArrayList<>();
     private ChatAdapter adapter;
-    private final String sessionId = "android_" + System.currentTimeMillis();
+    private String sessionId = "android_" + System.currentTimeMillis();
+    private ApiClient.Cancelable activeRequest;
+    private boolean isGenerating = false;
+    private int activeBotPos = -1;
+    private boolean streamFlushScheduled = false;
+    private ScenicThemeManager.ScenicTheme currentTheme;
+
+    private final Runnable streamFlushRunnable = () -> {
+        streamFlushScheduled = false;
+        if (!isAdded() || binding == null) return;
+        if (activeBotPos >= 0 && activeBotPos < messages.size()) {
+            adapter.notifyItemChanged(activeBotPos);
+            binding.rvChat.scrollToPosition(activeBotPos);
+        }
+    };
 
     private final ActivityResultLauncher<Intent> voiceLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -98,27 +120,32 @@ public class AiPlannerFragment extends Fragment {
         lm.setStackFromEnd(true);
         binding.rvChat.setLayoutManager(lm);
         binding.rvChat.setAdapter(adapter);
+        if (binding.rvChat.getItemAnimator() instanceof SimpleItemAnimator) {
+            ((SimpleItemAnimator) binding.rvChat.getItemAnimator()).setSupportsChangeAnimations(false);
+        }
 
-        ChatMessage welcome = new ChatMessage();
-        welcome.isUser = false;
-        welcome.modeTag = "系统就绪";
-        welcome.text = "你好！我是 **漫游 AI 行程规划师**。\n\n"
-                + "我可以结合 **全国 126 处精选地标** 与 **实用避坑攻略**，为你一键规划顺路不绕弯的逐日行程与预算参考。\n\n"
-                + "点击上方快捷指令或直接告诉我你的目的地与天数吧！";
-        messages.add(welcome);
-        adapter.notifyDataSetChanged();
+        if (!restoreConversation()) {
+            resetConversation(false);
+        }
 
-        binding.btnSend.setOnClickListener(v -> sendQuery(binding.etInput.getText().toString().trim()));
+        binding.btnSend.setOnClickListener(v -> {
+            if (isGenerating) {
+                stopGeneration();
+            } else {
+                sendQuery(binding.etInput.getText().toString().trim());
+            }
+        });
         binding.etInput.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEND) {
+            if (actionId == EditorInfo.IME_ACTION_SEND && !isGenerating) {
                 sendQuery(binding.etInput.getText().toString().trim());
                 return true;
             }
             return false;
         });
 
+        binding.btnNewChat.setOnClickListener(v -> resetConversation(true));
         binding.btnOpenMap3d.setOnClickListener(v -> startActivity(new Intent(requireContext(), Map3DActivity.class)));
-        binding.btnAiConfig.setOnClickListener(v -> showConfigSheet());
+        binding.btnAiConfig.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
         binding.btnVoiceInput.setOnClickListener(v -> {
             try {
                 Intent vi = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -133,11 +160,105 @@ public class AiPlannerFragment extends Fragment {
 
         ScenicThemeManager.getThemeLive(requireContext()).observe(getViewLifecycleOwner(), theme -> {
             if (theme == null) return;
-            ImageLoader.load(requireContext(), "file:///android_asset/scenes/" + theme.sceneFile, binding.ivAiHeaderBg);
-            binding.vAiHeaderScrim.setBackgroundColor(theme.headerScrim);
+            currentTheme = theme;
+            if (theme.isNativeStyle) {
+                binding.ivAiHeaderBg.setVisibility(View.GONE);
+                binding.vAiHeaderScrim.setBackgroundColor(theme.primary);
+            } else {
+                binding.ivAiHeaderBg.setVisibility(View.VISIBLE);
+                ImageLoader.load(requireContext(), "file:///android_asset/scenes/" + theme.sceneFile, binding.ivAiHeaderBg);
+                binding.vAiHeaderScrim.setBackgroundColor(theme.headerScrim);
+            }
             binding.getRoot().setBackgroundColor(ScenicThemeManager.resolvePageBg(requireContext(), theme));
-            binding.btnSend.setBackground(ScenicThemeManager.makePillGradient(theme.primary, theme.accent, 28f));
+            updateSendButtonUi();
         });
+    }
+
+    private void updateSendButtonUi() {
+        if (binding == null) return;
+        if (isGenerating) {
+            binding.btnSend.setText("停止");
+            binding.btnSend.setBackground(ScenicThemeManager.makePillGradient(0xFFE11D48, 0xFFEA580C, 28f));
+        } else {
+            binding.btnSend.setText("发送");
+            int p = currentTheme != null ? currentTheme.primary : 0xFF0F766E;
+            int a = currentTheme != null ? currentTheme.accent : 0xFFD97706;
+            binding.btnSend.setBackground(ScenicThemeManager.makePillGradient(p, a, 28f));
+        }
+    }
+
+    private void saveChatHistory() {
+        if (repo == null) return;
+        repo.saveAiChatMessages(sessionId, messages);
+    }
+
+    private boolean restoreConversation() {
+        if (repo == null) return false;
+        List<ChatMessage> saved = repo.loadLatestAiChatMessages();
+        if (saved != null && !saved.isEmpty()) {
+            messages.clear();
+            messages.addAll(saved);
+            adapter.notifyDataSetChanged();
+            binding.rvChat.scrollToPosition(messages.size() - 1);
+            return true;
+        }
+        return false;
+    }
+
+    private void cancelActiveRequest() {
+        if (activeRequest != null) {
+            activeRequest.cancel();
+            activeRequest = null;
+        }
+        streamHandler.removeCallbacks(streamFlushRunnable);
+        streamFlushScheduled = false;
+    }
+
+    private void stopGeneration() {
+        cancelActiveRequest();
+        if (activeBotPos >= 0 && activeBotPos < messages.size()) {
+            ChatMessage m = messages.get(activeBotPos);
+            m.modeTag = "已停止生成";
+            if ("正在为你挑选景点并规划路线...".equals(m.text)) {
+                m.text = "（已手动停止生成）";
+            }
+            if (binding != null && isAdded()) {
+                adapter.notifyItemChanged(activeBotPos);
+            }
+        }
+        isGenerating = false;
+        activeBotPos = -1;
+        updateSendButtonUi();
+        saveChatHistory();
+    }
+
+    @Override
+    public void onDestroyView() {
+        cancelActiveRequest();
+        streamHandler.removeCallbacksAndMessages(null);
+        isGenerating = false;
+        super.onDestroyView();
+    }
+
+    private void resetConversation(boolean showToast) {
+        cancelActiveRequest();
+        isGenerating = false;
+        activeBotPos = -1;
+        updateSendButtonUi();
+        sessionId = "android_" + System.currentTimeMillis();
+        messages.clear();
+        ChatMessage welcome = new ChatMessage();
+        welcome.isUser = false;
+        welcome.modeTag = "随时待命";
+        welcome.text = "你好！我是 **山河行程助手**。\n\n"
+                + "我可以结合 **全国 226 处精选地标** 与 **实用避坑攻略**，为你一键规划顺路不绕弯的逐日行程与预算参考。\n\n"
+                + "点击上方快捷指令或直接告诉我你的目的地与天数吧（右上角「模型」可一键接入自定义大模型）！";
+        messages.add(welcome);
+        adapter.notifyDataSetChanged();
+        saveChatHistory();
+        if (showToast && isAdded()) {
+            Toast.makeText(requireContext(), "已开启新对话", Toast.LENGTH_SHORT).show();
+        }
     }
 
     public void sendExternalQuery(String q) {
@@ -153,14 +274,27 @@ public class AiPlannerFragment extends Fragment {
     }
 
     private void updateEngineBadge() {
-        boolean remote = repo.getPrefs().getBoolean("use_remote_backend", false);
-        binding.tvEngineBadge.setText(remote
-                ? "云端智能规划 · 离线自动切换"
-                : "智能路线规划 · 景点推荐 · 行程一键生成");
+        SharedPreferences prefs = repo.getPrefs();
+        boolean remote = prefs.getBoolean("use_remote_backend", false);
+        String llmUrl = prefs.getString("llm_base_url", "").trim();
+        String llmKey = AuthManager.getDecryptedApiKey(requireContext());
+        String llmModel = prefs.getString("llm_model", "").trim();
+
+        if (!remote && !llmUrl.isEmpty() && !llmKey.isEmpty()) {
+            binding.tvEngineBadge.setText("已接入 " + (llmModel.isEmpty() ? "大模型" : llmModel) + " · 手机直连");
+        } else if (remote) {
+            binding.tvEngineBadge.setText("自建后端规划 · 离线自动兜底");
+        } else {
+            binding.tvEngineBadge.setText("内置离线规划 · 点右上角可接入大模型");
+        }
     }
 
     private void sendQuery(String query) {
         if (TextUtils.isEmpty(query)) return;
+        if (isGenerating) {
+            Toast.makeText(requireContext(), "正在生成中，可先点击「停止」", Toast.LENGTH_SHORT).show();
+            return;
+        }
         binding.etInput.setText("");
 
         ChatMessage userMsg = new ChatMessage();
@@ -174,25 +308,31 @@ public class AiPlannerFragment extends Fragment {
         botMsg.text = "正在为你挑选景点并规划路线...";
         messages.add(botMsg);
         int botPos = messages.size() - 1;
+        activeBotPos = botPos;
+        isGenerating = true;
+        updateSendButtonUi();
         adapter.notifyDataSetChanged();
         binding.rvChat.scrollToPosition(botPos);
 
         StringBuilder streamBuf = new StringBuilder();
-        ApiClient.sendAgentChat(requireContext(), query, sessionId, new ApiClient.AgentStreamCallback() {
+        activeRequest = ApiClient.sendAgentChat(requireContext(), query, sessionId, new ApiClient.AgentStreamCallback() {
             @Override
             public void onStatus(String msg) {
+                if (!isAdded() || binding == null) return;
                 botMsg.modeTag = msg;
                 adapter.notifyItemChanged(botPos);
             }
 
             @Override
             public void onTrace(String trace) {
+                if (!isAdded() || binding == null) return;
                 botMsg.traces.add(trace);
                 adapter.notifyItemChanged(botPos);
             }
 
             @Override
             public void onPlan(ItineraryPlan plan) {
+                if (!isAdded() || binding == null) return;
                 botMsg.plan = plan;
                 repo.setActiveMapPlan(plan);
                 adapter.notifyItemChanged(botPos);
@@ -200,90 +340,50 @@ public class AiPlannerFragment extends Fragment {
 
             @Override
             public void onToken(String delta) {
+                if (!isAdded() || binding == null) return;
                 streamBuf.append(delta);
                 botMsg.text = streamBuf.toString();
-                adapter.notifyItemChanged(botPos);
+                if (!streamFlushScheduled) {
+                    streamFlushScheduled = true;
+                    streamHandler.postDelayed(streamFlushRunnable, 50L);
+                }
             }
 
             @Override
             public void onDone(String modeLabel) {
+                streamHandler.removeCallbacks(streamFlushRunnable);
+                streamFlushScheduled = false;
+                activeRequest = null;
+                isGenerating = false;
+                activeBotPos = -1;
+                if (!isAdded() || binding == null) return;
                 botMsg.modeTag = modeLabel;
                 if (streamBuf.length() > 0) botMsg.text = streamBuf.toString();
+                updateSendButtonUi();
                 adapter.notifyItemChanged(botPos);
                 binding.rvChat.scrollToPosition(botPos);
+                saveChatHistory();
             }
 
             @Override
             public void onFallback(ChatMessage offlineResult) {
+                streamHandler.removeCallbacks(streamFlushRunnable);
+                streamFlushScheduled = false;
+                activeRequest = null;
+                isGenerating = false;
+                activeBotPos = -1;
+                if (!isAdded() || binding == null) return;
                 botMsg.text = offlineResult.text;
                 botMsg.traces = offlineResult.traces;
                 botMsg.plan = offlineResult.plan;
                 botMsg.modeTag = offlineResult.modeTag;
                 if (botMsg.plan != null) repo.setActiveMapPlan(botMsg.plan);
+                updateSendButtonUi();
                 adapter.notifyItemChanged(botPos);
                 binding.rvChat.scrollToPosition(botPos);
+                saveChatHistory();
             }
         });
-    }
-
-    private void showConfigSheet() {
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        SharedPreferences prefs = repo.getPrefs();
-        LinearLayout box = new LinearLayout(requireContext());
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(48, 36, 48, 36);
-
-        TextView head = new TextView(requireContext());
-        head.setText("智能规划服务设置");
-        head.setTextSize(17f);
-        head.setTextColor(getResources().getColor(R.color.text_primary));
-        box.addView(head);
-
-        CheckBox cbRemote = new CheckBox(requireContext());
-        cbRemote.setText("开启云端智能规划服务");
-        cbRemote.setChecked(prefs.getBoolean("use_remote_backend", false));
-
-        EditText etUrl = new EditText(requireContext());
-        etUrl.setHint("云端服务地址（选填）");
-        etUrl.setText(prefs.getString("backend_url", "http://10.0.2.2:8000"));
-
-        EditText etKey = new EditText(requireContext());
-        etKey.setHint("自定义访问密钥（选填）");
-        etKey.setText(AuthManager.getDecryptedApiKey(requireContext()));
-
-        EditText etModel = new EditText(requireContext());
-        etModel.setHint("自定义模型名称（选填）");
-        etModel.setText(prefs.getString("llm_model", ""));
-
-        box.addView(cbRemote);
-        box.addView(etUrl);
-        box.addView(etKey);
-        box.addView(etModel);
-
-        TextView btnSave = new TextView(requireContext());
-        btnSave.setText("保存配置");
-        btnSave.setBackgroundResource(R.drawable.bg_btn_primary);
-        btnSave.setTextColor(Color.WHITE);
-        btnSave.setGravity(android.view.Gravity.CENTER);
-        btnSave.setPadding(24, 28, 24, 28);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = 28;
-        btnSave.setLayoutParams(lp);
-        btnSave.setOnClickListener(v -> {
-            prefs.edit()
-                    .putBoolean("use_remote_backend", cbRemote.isChecked())
-                    .putString("backend_url", etUrl.getText().toString().trim())
-                    .putString("llm_model", etModel.getText().toString().trim())
-                    .apply();
-            AuthManager.saveEncryptedApiKey(requireContext(), etKey.getText().toString().trim());
-            updateEngineBadge();
-            dialog.dismiss();
-            Toast.makeText(requireContext(), "规划服务设置已保存", Toast.LENGTH_SHORT).show();
-        });
-        box.addView(btnSave);
-        dialog.setContentView(box);
-        dialog.show();
     }
 
     class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
@@ -306,6 +406,14 @@ public class AiPlannerFragment extends Fragment {
             h.cardBot.setVisibility(View.VISIBLE);
             h.tvModeTag.setText(m.modeTag != null ? m.modeTag : "");
             markwon.setMarkdown(h.tvBotMarkdown, m.text != null ? m.text : "");
+
+            h.btnCopyMsg.setOnClickListener(v -> {
+                ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null && m.text != null) {
+                    cm.setPrimaryClip(ClipData.newPlainText("山河行行程", m.text));
+                    Toast.makeText(requireContext(), "已复制回复内容", Toast.LENGTH_SHORT).show();
+                }
+            });
 
             if (m.traces != null && !m.traces.isEmpty()) {
                 h.btnToggleTrace.setVisibility(View.VISIBLE);
@@ -360,7 +468,7 @@ public class AiPlannerFragment extends Fragment {
         class VH extends RecyclerView.ViewHolder {
             LinearLayout layoutUser, cardPlanActions;
             com.google.android.material.card.MaterialCardView cardBot;
-            TextView tvUserText, tvModeTag, btnToggleTrace, tvTraceBox, tvBotMarkdown, tvPlanSummary, btnSaveTrip, btnSendTo3D, btnBookFirst, btnPackGearBundle;
+            TextView tvUserText, tvModeTag, btnToggleTrace, btnCopyMsg, tvTraceBox, tvBotMarkdown, tvPlanSummary, btnSaveTrip, btnSendTo3D, btnBookFirst, btnPackGearBundle;
 
             VH(@NonNull View v) {
                 super(v);
@@ -369,6 +477,7 @@ public class AiPlannerFragment extends Fragment {
                 tvUserText = v.findViewById(R.id.tvUserText);
                 tvModeTag = v.findViewById(R.id.tvModeTag);
                 btnToggleTrace = v.findViewById(R.id.btnToggleTrace);
+                btnCopyMsg = v.findViewById(R.id.btnCopyMsg);
                 tvTraceBox = v.findViewById(R.id.tvTraceBox);
                 tvBotMarkdown = v.findViewById(R.id.tvBotMarkdown);
                 cardPlanActions = v.findViewById(R.id.cardPlanActions);

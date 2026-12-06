@@ -1,4 +1,4 @@
--- RoamCity AI FastAPI 后端 SQLite 数据库建表与示例初始化脚本
+-- 山河行（ShanHeXing）FastAPI 后端 SQLite 数据库建表与示例初始化脚本
 -- 对应 ORM 模型：backend/app/db/models.py（默认连接 sqlite+aiosqlite:///./roamcity.db）
 
 -- 1. 用户与 JWT 认证表
@@ -99,7 +99,7 @@ CREATE INDEX IF NOT EXISTS ix_booking_orders_spot_id ON booking_orders (spot_id)
 CREATE INDEX IF NOT EXISTS ix_booking_orders_status ON booking_orders (status);
 CREATE INDEX IF NOT EXISTS ix_chat_turns_session_id ON chat_turns (session_id);
 
--- 示例景点种子数据（完整 126 处景点在应用首次启动时由 backend/app/db/seed.py 自动入库）
+-- 示例景点种子数据（完整 226 处景点在应用首次启动时由 backend/app/db/seed.py 自动入库）
 INSERT OR IGNORE INTO spots (
     id, name, en_name, city, category, rating, price, days_label,
     duration_hours, views, scene, description, tags_json, lat, lng, daily_stock, version

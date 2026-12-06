@@ -23,7 +23,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="漫游社区 · 知识图集"
+                android:text="山河社区 · 攻略图集"
                 android:textColor="@color/text_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -32,7 +32,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="真实旅记 · 精选避坑攻略 · 126座地标超清画廊"
+                android:text="真实旅记 · 精选避坑攻略 · 226座地标超清画廊"
                 android:textColor="@color/text_tertiary"
                 android:textSize="12sp" />
 
@@ -64,7 +64,7 @@
                     app:scenicBadge="超清图集"
                     app:scenicCompact="true"
                     app:scenicImage="jiuzhaigou.webp"
-                    app:scenicSubtitle="126 地标高清摄影"
+                    app:scenicSubtitle="226 地标高清摄影"
                     app:scenicTitle="🖼️ 山河摄影画廊" />
             </LinearLayout>
         </LinearLayout>
@@ -86,15 +86,33 @@
                 app:singleSelection="true" />
         </HorizontalScrollView>
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvNotes"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingHorizontal="8dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="90dp" />
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvNotes"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingHorizontal="8dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="90dp" />
+
+            <TextView
+                android:id="@+id/tvEmptyNotes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:lineSpacingExtra="6dp"
+                android:padding="24dp"
+                android:text="📝 该分类下暂无游记\n点右下角按钮发布第一篇分享吧"
+                android:textColor="@color/text_tertiary"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton

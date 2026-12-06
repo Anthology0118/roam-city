@@ -1,11 +1,19 @@
 package com.roamcity.ai.ui.main;
 
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
@@ -26,6 +34,7 @@ public class MainActivity extends AppCompatActivity {
     private Fragment[] fragments;
     private int currentTab = 0;
     private ScenicThemeManager.ScenicTheme activeTheme;
+    private long lastBackPressAt = 0L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,13 +83,63 @@ public class MainActivity extends AppCompatActivity {
             applyDockTheme(theme);
             refreshTabTint();
         });
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (currentTab != 0) {
+                    switchTab(0);
+                    return;
+                }
+                long now = System.currentTimeMillis();
+                if (now - lastBackPressAt < 2000L) {
+                    finish();
+                } else {
+                    lastBackPressAt = now;
+                    Toast.makeText(MainActivity.this, "再按一次返回键退出山河行", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        handleIntentPrompt(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntentPrompt(intent);
+    }
+
+    private void handleIntentPrompt(Intent intent) {
+        if (intent == null) return;
+        String prompt = intent.getStringExtra("open_ai_prompt");
+        if (!TextUtils.isEmpty(prompt)) {
+            intent.removeExtra("open_ai_prompt");
+            binding.getRoot().post(() -> openAiWithPrompt(prompt));
+        }
     }
 
     private void applyDockTheme(ScenicThemeManager.ScenicTheme t) {
+        if (t.isNativeStyle) {
+            binding.ivDockBg.setVisibility(View.GONE);
+            binding.vDockOverlay.setBackgroundColor(ScenicThemeManager.resolveNativeDockBg(this));
+            binding.vDockTopAccent.setBackgroundColor(ScenicThemeManager.resolveNativeDivider(this));
+
+            setTabSceneVisibility(View.GONE);
+            clearCardStyle(binding.cardNavDiscover);
+            clearCardStyle(binding.cardNavMall);
+            clearCardStyle(binding.cardNavCommunity);
+            clearCardStyle(binding.cardNavProfile);
+            return;
+        }
+
+        binding.ivDockBg.setVisibility(View.VISIBLE);
         ImageLoader.load(this, "file:///android_asset/scenes/" + t.sceneFile, binding.ivDockBg);
         binding.vDockOverlay.setBackgroundColor(t.dockOverlayColor);
         binding.vDockTopAccent.setBackgroundColor(t.primaryLight);
 
+        setTabSceneVisibility(View.VISIBLE);
         ImageLoader.load(this, "file:///android_asset/scenes/" + t.tabScenes[0], binding.ivTabBgDiscover);
         ImageLoader.load(this, "file:///android_asset/scenes/" + t.tabScenes[1], binding.ivTabBgMall);
         ImageLoader.load(this, "file:///android_asset/scenes/" + t.tabScenes[2], binding.ivTabBgCommunity);
@@ -92,9 +151,30 @@ public class MainActivity extends AppCompatActivity {
         binding.cardNavCommunity.setRadius(radPx);
         binding.cardNavProfile.setRadius(radPx);
 
-        ImageLoader.load(this, "file:///android_asset/scenes/" + t.centerTreeScene, binding.ivAiOrbBg);
-        binding.vAiOrbTint.setBackgroundColor((t.primary & 0x00FFFFFF) | 0x66000000);
+        binding.cardNavDiscover.setCardElevation(dpF(1.5f));
+        binding.cardNavMall.setCardElevation(dpF(1.5f));
+        binding.cardNavCommunity.setCardElevation(dpF(1.5f));
+        binding.cardNavProfile.setCardElevation(dpF(1.5f));
+
         binding.fabAiCenter.setStrokeColor(t.accent);
+    }
+
+    private void setTabSceneVisibility(int visibility) {
+        binding.ivTabBgDiscover.setVisibility(visibility);
+        binding.ivTabBgMall.setVisibility(visibility);
+        binding.ivTabBgCommunity.setVisibility(visibility);
+        binding.ivTabBgProfile.setVisibility(visibility);
+        binding.vTabScrimDiscover.setVisibility(visibility);
+        binding.vTabScrimMall.setVisibility(visibility);
+        binding.vTabScrimCommunity.setVisibility(visibility);
+        binding.vTabScrimProfile.setVisibility(visibility);
+    }
+
+    private void clearCardStyle(MaterialCardView card) {
+        card.setCardBackgroundColor(Color.TRANSPARENT);
+        card.setCardElevation(0f);
+        card.setStrokeWidth(0);
+        card.setRadius(0f);
     }
 
     public void switchTab(int index) {
@@ -107,16 +187,26 @@ public class MainActivity extends AppCompatActivity {
 
     private void refreshTabTint() {
         ScenicThemeManager.ScenicTheme t = activeTheme != null ? activeTheme : ScenicThemeManager.getCurrent(this);
+        boolean nativeStyle = t.isNativeStyle;
         int onColor = t.tabLabelColor;
-        int offColor = t.tabLabelIdleColor;
+        int offColor = nativeStyle ? ScenicThemeManager.resolveNativeTabIdle(this) : t.tabLabelIdleColor;
         int strokeOn = t.accent;
 
-        setCardTabState(binding.cardNavDiscover, binding.tvNavDiscover, currentTab == 0, onColor, offColor, strokeOn);
-        setCardTabState(binding.cardNavMall, binding.tvNavMall, currentTab == 1, onColor, offColor, strokeOn);
-        binding.tvNavAi.setTextColor(currentTab == 2 ? onColor : offColor);
-        binding.fabAiCenter.setStrokeColor(currentTab == 2 ? onColor : 0xFFFFFFFF);
-        setCardTabState(binding.cardNavCommunity, binding.tvNavCommunity, currentTab == 3, onColor, offColor, strokeOn);
-        setCardTabState(binding.cardNavProfile, binding.tvNavProfile, currentTab == 4, onColor, offColor, strokeOn);
+        setCardTabState(binding.cardNavDiscover, binding.ivNavDiscover, binding.tvNavDiscover, currentTab == 0, nativeStyle, onColor, offColor, strokeOn);
+        setCardTabState(binding.cardNavMall, binding.ivNavMall, binding.tvNavMall, currentTab == 1, nativeStyle, onColor, offColor, strokeOn);
+        boolean aiSelected = currentTab == 2;
+        binding.tvNavAi.setTextColor(aiSelected ? onColor : offColor);
+        binding.tvNavAi.getPaint().setFakeBoldText(aiSelected);
+        int idleAiStroke = nativeStyle ? ScenicThemeManager.resolveNativeDivider(this) : 0xE6FFFFFF;
+        binding.fabAiCenter.setStrokeColor(aiSelected ? onColor : idleAiStroke);
+        binding.fabAiCenter.setStrokeWidth(aiSelected ? dpInt(2.5f) : dpInt(1.8f));
+        binding.fabAiCenter.animate()
+                .scaleX(aiSelected ? 1.06f : 1.0f)
+                .scaleY(aiSelected ? 1.06f : 1.0f)
+                .setDuration(150)
+                .start();
+        setCardTabState(binding.cardNavCommunity, binding.ivNavCommunity, binding.tvNavCommunity, currentTab == 3, nativeStyle, onColor, offColor, strokeOn);
+        setCardTabState(binding.cardNavProfile, binding.ivNavProfile, binding.tvNavProfile, currentTab == 4, nativeStyle, onColor, offColor, strokeOn);
     }
 
     public void openAiWithPrompt(String prompt) {
@@ -126,18 +216,33 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void setCardTabState(MaterialCardView card, TextView tv, boolean on, int onColor, int offColor, int strokeOn) {
+    private void setCardTabState(MaterialCardView card, ImageView icon, TextView tv,
+                                 boolean on, boolean nativeStyle, int onColor, int offColor, int strokeOn) {
         tv.setTextColor(on ? onColor : offColor);
         tv.getPaint().setFakeBoldText(on);
-        card.setStrokeWidth(on ? dpInt(2.2f) : dpInt(1f));
-        card.setStrokeColor(on ? strokeOn : 0x66FFFFFF);
-        card.animate()
-                .scaleX(on ? 1.08f : 1f)
-                .scaleY(on ? 1.08f : 1f)
-                .translationY(on ? -dpF(2f) : 0f)
-                .alpha(on ? 1f : 0.80f)
-                .setDuration(150)
-                .start();
+        if (nativeStyle) {
+            card.setStrokeWidth(0);
+            card.setCardBackgroundColor(Color.TRANSPARENT);
+            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(on ? onColor : offColor));
+            card.animate()
+                    .scaleX(on ? 1.1f : 1f)
+                    .scaleY(on ? 1.1f : 1f)
+                    .translationY(0f)
+                    .alpha(1f)
+                    .setDuration(150)
+                    .start();
+        } else {
+            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(Color.WHITE));
+            card.setStrokeWidth(on ? dpInt(2.2f) : dpInt(1f));
+            card.setStrokeColor(on ? strokeOn : 0x66FFFFFF);
+            card.animate()
+                    .scaleX(on ? 1.08f : 1f)
+                    .scaleY(on ? 1.08f : 1f)
+                    .translationY(on ? -dpF(2f) : 0f)
+                    .alpha(on ? 1f : 0.80f)
+                    .setDuration(150)
+                    .start();
+        }
     }
 
     private float dpF(float dp) {

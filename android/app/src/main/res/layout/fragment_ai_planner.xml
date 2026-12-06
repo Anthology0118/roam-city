@@ -54,7 +54,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="漫游 AI 行程规划师"
+                    android:text="山河行程助手"
                     android:textColor="@android:color/white"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -64,20 +64,32 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="智能路线规划 · 景点推荐 · 行程一键生成"
+                    android:text="随时提问 · 顺路排线 · 行程一键生成"
                     android:textColor="#E2E8F0"
                     android:textSize="11sp" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/btnOpenMap3d"
+                android:id="@+id/btnNewChat"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_glass_pill"
                 android:gravity="center"
                 android:paddingHorizontal="10dp"
-                android:text="🌏 3D沙盘"
+                android:text="新对话"
+                android:textColor="@android:color/white"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btnOpenMap3d"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_glass_pill"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="3D 沙盘"
                 android:textColor="@android:color/white"
                 android:textSize="12sp" />
 
@@ -88,7 +100,7 @@
                 android:background="@drawable/bg_glass_pill"
                 android:gravity="center"
                 android:paddingHorizontal="10dp"
-                android:text="⚙️ 设置"
+                android:text="模型"
                 android:textColor="@android:color/white"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -131,15 +143,17 @@
         android:orientation="horizontal"
         android:paddingHorizontal="12dp">
 
-        <TextView
+        <ImageButton
             android:id="@+id/btnVoiceInput"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginEnd="6dp"
-            android:background="@color/brand_primary_soft"
-            android:gravity="center"
-            android:text="🎤"
-            android:textSize="16sp" />
+            android:background="@drawable/bg_circle_soft"
+            android:contentDescription="语音输入"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_mic"
+            app:tint="@color/brand_primary" />
 
         <EditText
             android:id="@+id/etInput"

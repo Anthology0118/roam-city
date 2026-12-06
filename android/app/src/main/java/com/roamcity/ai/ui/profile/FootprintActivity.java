@@ -126,7 +126,7 @@ public class FootprintActivity extends AppCompatActivity {
     }
 
     private void showQrVerifyMenu() {
-        String[] options = {"从相册识别门票二维码图片 (ZXing 解码)", "手动输入门票凭证号核销集章"};
+        String[] options = {"从相册识别门票二维码图片", "手动输入门票凭证号核销集章"};
         new AlertDialog.Builder(this)
                 .setTitle("核销凭证并盖章")
                 .setItems(options, (d, which) -> {
@@ -134,7 +134,7 @@ public class FootprintActivity extends AppCompatActivity {
                         qrImagePicker.launch("image/*");
                     } else {
                         EditText et = new EditText(this);
-                        et.setHint("输入或粘贴 ROAMCITY|... 或 TK 凭证号");
+                        et.setHint("输入或粘贴电子门票凭证号（如 TK...）");
                         new AlertDialog.Builder(this)
                                 .setTitle("输入门票凭证号")
                                 .setView(et)
@@ -160,7 +160,7 @@ public class FootprintActivity extends AppCompatActivity {
             Result res = new MultiFormatReader().decode(bb);
             verifyVoucherPayload(res.getText());
         } catch (Exception e) {
-            Toast.makeText(this, "未检测到有效 RoamCity 二维码，可改用凭证号核销", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "未检测到有效门票二维码，可改用凭证号核销", Toast.LENGTH_LONG).show();
         }
     }
 

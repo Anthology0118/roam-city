@@ -13,6 +13,7 @@ interface Props {
 export function MapStudio({ onBookSpot, initialSpotIds, initialDays, initialBudget }: Props) {
   const defaultIds = initialSpotIds && initialSpotIds.length > 0 ? initialSpotIds : ["gugong", "xian", "jiuzhaigou", "lijiang"];
   const [spots, setSpots] = useState<Spot[]>([]);
+  const [spotFilter, setSpotFilter] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>(defaultIds);
   const [startSpotId, setStartSpotId] = useState<string>("");
   const [favCount, setFavCount] = useState(0);
@@ -102,7 +103,7 @@ export function MapStudio({ onBookSpot, initialSpotIds, initialDays, initialBudg
       <div className="hero-banner">
         <h1>3D 中国海拔气候沙盘与 2-opt 最短路径实验室</h1>
         <p>
-          基于 d3-geo Mercator 投影与 Three.js WebGL 构建 34 省无缝浮雕山脉与三大主题沙盘，覆盖全国 {spots.length || 126} 处真实经纬度地标；支持指定出发起点实时求解 2-opt 最短路径并估算跨城交通耗时。
+          基于 d3-geo Mercator 投影与 Three.js WebGL 构建 34 省无缝浮雕山脉与三大主题沙盘，覆盖全国 {spots.length || 226} 处真实经纬度地标；支持指定出发起点实时求解 2-opt 最短路径并估算跨城交通耗时。
         </p>
       </div>
 
@@ -136,20 +137,33 @@ export function MapStudio({ onBookSpot, initialSpotIds, initialDays, initialBudg
               </button>
             </div>
           </div>
+          <input
+            type="search"
+            value={spotFilter}
+            onChange={(e) => setSpotFilter(e.target.value)}
+            placeholder={`筛选 ${spots.length || 226} 处地标（如：梅里、禾木、拉萨、古镇）...`}
+            style={{ width: "100%", padding: "8px 12px", fontSize: "0.86rem" }}
+          />
           <div className="chips" style={{ maxHeight: 155, overflowY: "auto", paddingRight: 4 }}>
-            {spots.map((s) => {
-              const active = selectedIds.includes(s.id);
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={`chip ${active ? "active" : ""}`}
-                  onClick={() => toggleSpot(s.id)}
-                >
-                  {s.name.split(" · ")[0]} (¥{s.price})
-                </button>
-              );
-            })}
+            {spots
+              .filter((s) => {
+                const q = spotFilter.trim().toLowerCase();
+                if (!q || selectedIds.includes(s.id)) return true;
+                return `${s.name} ${s.city} ${s.category}`.toLowerCase().includes(q);
+              })
+              .map((s) => {
+                const active = selectedIds.includes(s.id);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`chip ${active ? "active" : ""}`}
+                    onClick={() => toggleSpot(s.id)}
+                  >
+                    {s.name.split(" · ")[0]} (¥{s.price})
+                  </button>
+                );
+              })}
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>

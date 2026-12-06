@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
@@ -21,10 +22,17 @@ import com.roamcity.ai.data.model.TicketOrder;
 import com.roamcity.ai.security.AuthManager;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -37,6 +45,7 @@ import okhttp3.ResponseBody;
 import okhttp3.sse.EventSource;
 import okhttp3.sse.EventSourceListener;
 import okhttp3.sse.EventSources;
+import okio.BufferedSource;
 
 public class ApiClient {
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
@@ -44,6 +53,10 @@ public class ApiClient {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Gson GSON = new Gson();
     private static volatile OkHttpClient sharedClient;
+    private static final OkHttpClient DIRECT_LLM_CLIENT = new OkHttpClient.Builder()
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .readTimeout(90, TimeUnit.SECONDS)
+            .build();
 
     public static OkHttpClient getClient(Context ctx) {
         if (sharedClient == null) {
@@ -62,13 +75,26 @@ public class ApiClient {
 
     private static String getBaseUrl(Context ctx) {
         SharedPreferences prefs = RoamRepository.getInstance(ctx).getPrefs();
-        return prefs.getString("backend_url", "http://10.0.2.2:8000").trim().replaceAll("/+$", "");
+        return prefs.getString("backend_url", "http://127.0.0.1:8000").trim().replaceAll("/+$", "");
+    }
+
+    private static String normalizeLlmBaseUrl(String raw) {
+        if (raw == null) return "";
+        String clean = raw.trim().replaceAll("/+$", "");
+        if (clean.endsWith("/chat/completions")) {
+            clean = clean.substring(0, clean.length() - "/chat/completions".length());
+        }
+        return clean;
     }
 
     private static String parseDetailError(String body, String fallback) {
         if (body == null || body.trim().isEmpty()) return fallback;
         try {
             JsonObject obj = JsonParser.parseString(body).getAsJsonObject();
+            if (obj.has("error") && obj.get("error").isJsonObject()) {
+                JsonObject err = obj.getAsJsonObject("error");
+                if (err.has("message")) return err.get("message").getAsString();
+            }
             if (obj.has("detail")) {
                 if (obj.get("detail").isJsonPrimitive()) {
                     return obj.get("detail").getAsString();
@@ -91,6 +117,10 @@ public class ApiClient {
         return "tool_result".equals(type) ? "✔ 已完成一步规划" : "⏳ 正在规划中";
     }
 
+    public interface Cancelable {
+        void cancel();
+    }
+
     public interface AgentStreamCallback {
         void onStatus(String msg);
         void onTrace(String trace);
@@ -102,6 +132,11 @@ public class ApiClient {
 
     public interface SimpleCallback {
         void onResult(boolean ok, String msg);
+    }
+
+    public interface LlmModelsCallback {
+        void onSuccess(List<String> models);
+        void onFailure(String errorMessage);
     }
 
     public interface AuthCallback {
@@ -116,6 +151,120 @@ public class ApiClient {
     public interface BookingCallback {
         void onBooked(TicketOrder order, String notice);
         void onError(String message);
+    }
+
+    public static void fetchLlmModels(String rawBaseUrl, String apiKey, LlmModelsCallback cb) {
+        String baseUrl = normalizeLlmBaseUrl(rawBaseUrl);
+        if (baseUrl.isEmpty()) {
+            MAIN.post(() -> cb.onFailure("请先填写或选择一个 API 地址"));
+            return;
+        }
+        if (apiKey == null || apiKey.trim().isEmpty()) {
+            MAIN.post(() -> cb.onFailure("请先填写 API Key 再查询模型列表"));
+            return;
+        }
+        Request req = new Request.Builder()
+                .url(baseUrl + "/models")
+                .header("Authorization", "Bearer " + apiKey.trim())
+                .get()
+                .build();
+        DIRECT_LLM_CLIENT.newCall(req).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                MAIN.post(() -> cb.onFailure("无法连接到该地址：" + (e.getMessage() != null ? e.getMessage() : "网络异常")));
+            }
+
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                try (Response resp = response) {
+                    ResponseBody rb = resp.body();
+                    String raw = rb != null ? rb.string() : "";
+                    if (!resp.isSuccessful()) {
+                        String hint = resp.code() == 401 ? "API Key 无效或无权限 (401)"
+                                : resp.code() == 404 ? "该服务商暂不支持查询模型列表 (404)，请直接手动输入模型名"
+                                : parseDetailError(raw, "查询失败 (HTTP " + resp.code() + ")");
+                        MAIN.post(() -> cb.onFailure(hint));
+                        return;
+                    }
+                    JsonElement root = JsonParser.parseString(raw);
+                    JsonArray arr = null;
+                    if (root.isJsonObject() && root.getAsJsonObject().has("data") && root.getAsJsonObject().get("data").isJsonArray()) {
+                        arr = root.getAsJsonObject().getAsJsonArray("data");
+                    } else if (root.isJsonArray()) {
+                        arr = root.getAsJsonArray();
+                    }
+                    Set<String> set = new LinkedHashSet<>();
+                    if (arr != null) {
+                        for (JsonElement el : arr) {
+                            if (el.isJsonObject() && el.getAsJsonObject().has("id")) {
+                                set.add(el.getAsJsonObject().get("id").getAsString());
+                            } else if (el.isJsonPrimitive()) {
+                                set.add(el.getAsString());
+                            }
+                        }
+                    }
+                    List<String> list = new ArrayList<>(set);
+                    Collections.sort(list);
+                    if (list.isEmpty()) {
+                        MAIN.post(() -> cb.onFailure("服务商未返回任何可用模型，请手动填写模型名"));
+                    } else {
+                        MAIN.post(() -> cb.onSuccess(list));
+                    }
+                } catch (Exception ex) {
+                    MAIN.post(() -> cb.onFailure("模型列表解析失败：" + ex.getMessage()));
+                }
+            }
+        });
+    }
+
+    public static void testDirectLlm(String rawBaseUrl, String apiKey, String model, SimpleCallback cb) {
+        String baseUrl = normalizeLlmBaseUrl(rawBaseUrl);
+        if (baseUrl.isEmpty() || apiKey == null || apiKey.trim().isEmpty()) {
+            MAIN.post(() -> cb.onResult(false, "❌ 请先填写 API 地址和 API Key"));
+            return;
+        }
+        String resolvedModel = (model != null && !model.trim().isEmpty()) ? model.trim() : "deepseek-chat";
+        JsonObject msg = new JsonObject();
+        msg.addProperty("role", "user");
+        msg.addProperty("content", "hi");
+        JsonArray messages = new JsonArray();
+        messages.add(msg);
+
+        JsonObject body = new JsonObject();
+        body.addProperty("model", resolvedModel);
+        body.add("messages", messages);
+        body.addProperty("max_tokens", 8);
+        body.addProperty("temperature", 0);
+
+        long t0 = System.currentTimeMillis();
+        Request req = new Request.Builder()
+                .url(baseUrl + "/chat/completions")
+                .header("Authorization", "Bearer " + apiKey.trim())
+                .post(RequestBody.create(body.toString(), JSON))
+                .build();
+        DIRECT_LLM_CLIENT.newCall(req).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                MAIN.post(() -> cb.onResult(false, "❌ 连接失败：" + (e.getMessage() != null ? e.getMessage() : "网络异常")));
+            }
+
+            @Override
+            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
+                try (Response resp = response) {
+                    long ms = System.currentTimeMillis() - t0;
+                    ResponseBody rb = resp.body();
+                    String raw = rb != null ? rb.string() : "";
+                    if (!resp.isSuccessful()) {
+                        String err = parseDetailError(raw, "HTTP " + resp.code());
+                        MAIN.post(() -> cb.onResult(false, "❌ 测试未通过：" + err));
+                        return;
+                    }
+                    MAIN.post(() -> cb.onResult(true, String.format(Locale.CHINA, "✅ 连接成功 · %s · 延迟 %d ms", resolvedModel, ms)));
+                } catch (Exception ex) {
+                    MAIN.post(() -> cb.onResult(false, "❌ 响应异常：" + ex.getMessage()));
+                }
+            }
+        });
     }
 
     public static void register(Context ctx, String phone, String password, String nickname, String bio, AuthCallback cb) {
@@ -344,7 +493,7 @@ public class ApiClient {
                     order.email = obj.has("email") ? obj.get("email").getAsString() : "";
                     order.totalPrice = obj.get("total_price").getAsInt();
                     order.status = obj.get("status").getAsString();
-                    order.createdAt = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.CHINA)
+                    order.createdAt = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA)
                             .format(new java.util.Date());
                     if (obj.has("remaining_stock")) {
                         spot.daily_stock = obj.get("remaining_stock").getAsInt();
@@ -391,28 +540,208 @@ public class ApiClient {
         });
     }
 
-    public static void sendAgentChat(Context ctx, String query, String sessionId, AgentStreamCallback cb) {
+    public static Cancelable sendAgentChat(Context ctx, String query, String sessionId, AgentStreamCallback cb) {
         RoamRepository repo = RoamRepository.getInstance(ctx);
         SharedPreferences prefs = repo.getPrefs();
-        boolean onlineEnabled = prefs.getBoolean("use_remote_backend", false);
-        String baseUrl = getBaseUrl(ctx);
+        boolean remoteBackend = prefs.getBoolean("use_remote_backend", false);
+        String apiKey = AuthManager.getDecryptedApiKey(ctx);
+        String llmUrl = normalizeLlmBaseUrl(prefs.getString("llm_base_url", ""));
+        String llmModel = prefs.getString("llm_model", "").trim();
 
-        if (!onlineEnabled) {
-            EXEC.execute(() -> {
-                MAIN.post(() -> cb.onStatus("正在为你规划顺路行程..."));
-                try { Thread.sleep(220); } catch (InterruptedException ignored) {}
-                ChatMessage res = LocalAiPlanner.planOffline(query, repo.getAllSpots(), repo.getAllGuides());
-                MAIN.post(() -> cb.onFallback(res));
-            });
-            return;
+        // Mode 1: Direct OpenAI-compatible streaming from Android when API URL + API Key are configured
+        if (!remoteBackend && !llmUrl.isEmpty() && !apiKey.isEmpty()) {
+            return streamDirectLlmChat(repo, query, llmUrl, apiKey, llmModel.isEmpty() ? "deepseek-chat" : llmModel, cb);
         }
 
+        // Mode 2: Optional developer-configured FastAPI backend SSE
+        if (remoteBackend) {
+            return streamRemoteBackendChat(ctx, repo, query, sessionId, apiKey, llmUrl, llmModel, cb);
+        }
+
+        // Mode 3: Zero-config offline itinerary planner
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        EXEC.execute(() -> {
+            if (cancelled.get()) return;
+            MAIN.post(() -> {
+                if (!cancelled.get()) cb.onStatus("正在为你规划顺路行程...");
+            });
+            try { Thread.sleep(220); } catch (InterruptedException ignored) {}
+            if (cancelled.get()) return;
+            ChatMessage res = LocalAiPlanner.planOffline(query, repo.getAllSpots(), repo.getAllGuides());
+            MAIN.post(() -> {
+                if (!cancelled.get()) cb.onFallback(res);
+            });
+        });
+        return () -> cancelled.set(true);
+    }
+
+    private static boolean isRoutePlanningQuery(String q) {
+        if (q == null) return false;
+        return q.contains("天") || q.contains("日") || q.contains("规划") || q.contains("路线")
+                || q.contains("行程") || q.contains("预算") || q.contains("推荐") || q.contains("去哪")
+                || q.contains("怎么玩") || q.contains("游玩");
+    }
+
+    private static Cancelable streamDirectLlmChat(
+            RoamRepository repo,
+            String query,
+            String llmUrl,
+            String apiKey,
+            String model,
+            AgentStreamCallback cb
+    ) {
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        AtomicReference<Call> callRef = new AtomicReference<>();
+
+        EXEC.execute(() -> {
+            if (cancelled.get()) return;
+            MAIN.post(() -> {
+                if (!cancelled.get()) cb.onStatus("正在匹配全国地标并连接大模型...");
+            });
+            ChatMessage offlineDraft = LocalAiPlanner.planOffline(query, repo.getAllSpots(), repo.getAllGuides());
+            boolean emitPlan = isRoutePlanningQuery(query) && offlineDraft.plan != null && offlineDraft.plan.days != null && !offlineDraft.plan.days.isEmpty();
+
+            StringBuilder ctxInfo = new StringBuilder();
+            ctxInfo.append("你是「山河行」旅行 App 的专业旅行助手，语气亲切实用，使用清晰的 Markdown 排版（避免使用程序员术语）。\n");
+            if (emitPlan) {
+                ctxInfo.append("系统已为该用户筛选并排好了一条顺路候选方案（可引导用户点击下方按钮进入 3D 沙盘或预订门票），供你参考完善建议：\n");
+                for (ItineraryPlan.DayPlan dp : offlineDraft.plan.days) {
+                    ctxInfo.append("- ").append(dp.day).append("：");
+                    for (int i = 0; i < dp.stops.size(); i++) {
+                        ItineraryPlan.PlanStop st = dp.stops.get(i);
+                        if (i > 0) ctxInfo.append(" -> ");
+                        ctxInfo.append(st.name).append("(").append(st.city).append(", 门票¥").append(st.price).append(")");
+                    }
+                    ctxInfo.append("\n");
+                }
+            }
+
+            JsonObject sysMsg = new JsonObject();
+            sysMsg.addProperty("role", "system");
+            sysMsg.addProperty("content", ctxInfo.toString());
+
+            JsonObject usrMsg = new JsonObject();
+            usrMsg.addProperty("role", "user");
+            usrMsg.addProperty("content", query);
+
+            JsonArray messages = new JsonArray();
+            messages.add(sysMsg);
+            messages.add(usrMsg);
+
+            JsonObject body = new JsonObject();
+            body.addProperty("model", model);
+            body.add("messages", messages);
+            body.addProperty("stream", true);
+            body.addProperty("temperature", 0.7);
+
+            Request req = new Request.Builder()
+                    .url(llmUrl + "/chat/completions")
+                    .header("Authorization", "Bearer " + apiKey)
+                    .header("Accept", "text/event-stream")
+                    .post(RequestBody.create(body.toString(), JSON))
+                    .build();
+
+            Call call = DIRECT_LLM_CLIENT.newCall(req);
+            callRef.set(call);
+            if (cancelled.get()) {
+                call.cancel();
+                return;
+            }
+
+            try (Response resp = call.execute()) {
+                if (cancelled.get()) return;
+                if (!resp.isSuccessful()) {
+                    ResponseBody eb = resp.body();
+                    String errRaw = eb != null ? eb.string() : "";
+                    String reason = parseDetailError(errRaw, "HTTP " + resp.code());
+                    offlineDraft.modeTag = "模型直连失败 (" + reason + ") · 已切换离线规划";
+                    MAIN.post(() -> {
+                        if (!cancelled.get()) cb.onFallback(offlineDraft);
+                    });
+                    return;
+                }
+                if (emitPlan && !cancelled.get()) {
+                    MAIN.post(() -> {
+                        if (!cancelled.get()) cb.onPlan(offlineDraft.plan);
+                    });
+                }
+                ResponseBody rb = resp.body();
+                if (rb != null) {
+                    BufferedSource src = rb.source();
+                    boolean emittedAny = false;
+                    while (!cancelled.get() && !src.exhausted()) {
+                        String line = src.readUtf8Line();
+                        if (line == null) break;
+                        line = line.trim();
+                        if (!line.startsWith("data:")) continue;
+                        String data = line.substring(5).trim();
+                        if (data.isEmpty() || "[DONE]".equals(data)) break;
+                        try {
+                            JsonObject chunk = JsonParser.parseString(data).getAsJsonObject();
+                            JsonArray choices = chunk.getAsJsonArray("choices");
+                            if (choices != null && choices.size() > 0) {
+                                JsonObject c0 = choices.get(0).getAsJsonObject();
+                                JsonObject delta = c0.has("delta") && c0.get("delta").isJsonObject()
+                                        ? c0.getAsJsonObject("delta")
+                                        : null;
+                                if (delta != null && delta.has("content") && !delta.get("content").isJsonNull()) {
+                                    String piece = delta.get("content").getAsString();
+                                    if (!piece.isEmpty() && !cancelled.get()) {
+                                        emittedAny = true;
+                                        MAIN.post(() -> {
+                                            if (!cancelled.get()) cb.onToken(piece);
+                                        });
+                                    }
+                                }
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                    if (cancelled.get()) return;
+                    if (!emittedAny) {
+                        offlineDraft.modeTag = model + " 未返回内容 · 已展示离线参考";
+                        MAIN.post(() -> {
+                            if (!cancelled.get()) cb.onFallback(offlineDraft);
+                        });
+                        return;
+                    }
+                }
+                if (!cancelled.get()) {
+                    MAIN.post(() -> {
+                        if (!cancelled.get()) cb.onDone("直连大模型 · " + model);
+                    });
+                }
+            } catch (Exception e) {
+                if (cancelled.get()) return;
+                offlineDraft.modeTag = "网络暂不可达 · 已切换离线规划";
+                MAIN.post(() -> {
+                    if (!cancelled.get()) cb.onFallback(offlineDraft);
+                });
+            }
+        });
+
+        return () -> {
+            cancelled.set(true);
+            Call c = callRef.get();
+            if (c != null) c.cancel();
+        };
+    }
+
+    private static Cancelable streamRemoteBackendChat(
+            Context ctx,
+            RoamRepository repo,
+            String query,
+            String sessionId,
+            String apiKey,
+            String llmUrl,
+            String llmModel,
+            AgentStreamCallback cb
+    ) {
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        AtomicReference<EventSource> esRef = new AtomicReference<>();
+        String baseUrl = getBaseUrl(ctx);
         JsonObject body = new JsonObject();
         body.addProperty("query", query);
         if (sessionId != null) body.addProperty("session_id", sessionId);
-        String apiKey = AuthManager.getDecryptedApiKey(ctx);
-        String llmUrl = prefs.getString("llm_base_url", "");
-        String llmModel = prefs.getString("llm_model", "");
         if (!apiKey.isEmpty()) body.addProperty("llm_api_key", apiKey);
         if (!llmUrl.isEmpty()) body.addProperty("llm_base_url", llmUrl);
         if (!llmModel.isEmpty()) body.addProperty("llm_model", llmModel);
@@ -423,39 +752,46 @@ public class ApiClient {
                 .header("Accept", "text/event-stream")
                 .build();
 
-        EventSources.createFactory(getClient(ctx)).newEventSource(req, new EventSourceListener() {
+        EventSource es = EventSources.createFactory(getClient(ctx)).newEventSource(req, new EventSourceListener() {
             @Override
             public void onEvent(@NonNull EventSource es, String id, String type, @NonNull String data) {
-                if (data.isEmpty()) return;
+                if (cancelled.get() || data.isEmpty()) return;
                 try {
                     JsonObject obj = JsonParser.parseString(data).getAsJsonObject();
                     if ("status".equals(type)) {
                         String msg = obj.has("message") ? obj.get("message").getAsString() : "处理中...";
-                        MAIN.post(() -> cb.onStatus(msg));
+                        MAIN.post(() -> { if (!cancelled.get()) cb.onStatus(msg); });
                     } else if ("tool_call".equals(type) || "tool_result".equals(type) || "rewrite".equals(type) || "reflection".equals(type)) {
                         String tool = obj.has("tool") ? obj.get("tool").getAsString() : type;
                         String label = obj.has("label") ? obj.get("label").getAsString() : tool;
-                        MAIN.post(() -> cb.onTrace(friendlyTrace(type, label)));
+                        MAIN.post(() -> { if (!cancelled.get()) cb.onTrace(friendlyTrace(type, label)); });
                     } else if ("plan".equals(type)) {
                         ItineraryPlan plan = GSON.fromJson(obj, ItineraryPlan.class);
-                        MAIN.post(() -> cb.onPlan(plan));
+                        MAIN.post(() -> { if (!cancelled.get()) cb.onPlan(plan); });
                     } else if ("token".equals(type)) {
                         String delta = obj.has("delta") ? obj.get("delta").getAsString() : "";
-                        MAIN.post(() -> cb.onToken(delta));
+                        MAIN.post(() -> { if (!cancelled.get()) cb.onToken(delta); });
                     } else if ("done".equals(type)) {
                         String mode = obj.has("mode") ? obj.get("mode").getAsString() : "云端智能规划";
-                        MAIN.post(() -> cb.onDone(mode));
+                        MAIN.post(() -> { if (!cancelled.get()) cb.onDone(mode); });
                     }
                 } catch (Exception ignored) {}
             }
 
             @Override
             public void onFailure(@NonNull EventSource es, Throwable t, Response response) {
+                if (cancelled.get()) return;
                 ChatMessage fallback = LocalAiPlanner.planOffline(query, repo.getAllSpots(), repo.getAllGuides());
                 fallback.modeTag = "离线智能规划";
-                MAIN.post(() -> cb.onFallback(fallback));
+                MAIN.post(() -> { if (!cancelled.get()) cb.onFallback(fallback); });
             }
         });
+        esRef.set(es);
+        return () -> {
+            cancelled.set(true);
+            EventSource source = esRef.get();
+            if (source != null) source.cancel();
+        };
     }
 
     public static void testBackendHealth(Context ctx, String baseUrl, SimpleCallback cb) {
@@ -464,9 +800,9 @@ public class ApiClient {
             Request req = new Request.Builder().url(clean + "/api/health").get().build();
             try (Response resp = getClient(ctx).newCall(req).execute()) {
                 boolean ok = resp.isSuccessful();
-                MAIN.post(() -> cb.onResult(ok, ok ? "✅ 云端服务连接正常" : "❌ 云端服务暂不可用"));
+                MAIN.post(() -> cb.onResult(ok, ok ? "✅ 自建后端服务连接正常" : "❌ 后端返回 HTTP " + resp.code()));
             } catch (IOException e) {
-                MAIN.post(() -> cb.onResult(false, "❌ 暂无法连接云端服务，当前可正常离线使用"));
+                MAIN.post(() -> cb.onResult(false, "❌ 暂无法连接自建后端，请检查地址与网络"));
             }
         });
     }

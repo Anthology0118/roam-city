@@ -214,6 +214,9 @@ public class SearchActivity extends AppCompatActivity {
             }
         }
         adapter.notifyDataSetChanged();
+        boolean emptyRes = results.isEmpty();
+        binding.tvEmptySearch.setVisibility(emptyRes ? View.VISIBLE : View.GONE);
+        binding.rvSearchResults.setVisibility(emptyRes ? View.GONE : View.VISIBLE);
         binding.layoutHistorySection.setVisibility(
                 q.isEmpty() && !historyList.isEmpty() ? View.VISIBLE : View.GONE);
     }

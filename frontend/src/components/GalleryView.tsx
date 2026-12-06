@@ -33,6 +33,14 @@ const ITEMS: GalleryItem[] = [
   { src: "sanya.jpg", cat: "海岛海滨", title: "三亚亚龙湾", note: "海南三亚 · 碧海银沙椰林", likes: 2934 },
   { src: "gulangyu.jpg", cat: "海岛海滨", title: "厦门琴岛鼓浪屿", note: "福建厦门 · 万国建筑博览", likes: 2120 },
   { src: "qingdao.jpg", cat: "海岛海滨", title: "青岛栈桥海湾", note: "山东青岛 · 红瓦绿树碧海", likes: 1889 },
+  { src: "meili_snow.jpg", cat: "自然山水", title: "梅里雪山日照金山", note: "云南迪庆 · 卡瓦格博峰晨光", likes: 4120 },
+  { src: "hemu_village.jpg", cat: "古城古镇", title: "禾木村秋晨木屋", note: "新疆阿勒泰 · 白桦林炊烟", likes: 3760 },
+  { src: "datang_night.jpg", cat: "人文历史", title: "西安大唐不夜城", note: "陕西西安 · 盛唐华灯长街", likes: 3890 },
+  { src: "kanas.jpg", cat: "自然山水", title: "喀纳斯神仙湾晨雾", note: "新疆布尔津 · 北疆碧水秋林", likes: 3650 },
+  { src: "jiuzhaigou_autumn.jpg", cat: "自然山水", title: "九寨沟彩林秋水", note: "四川阿坝 · 蓝绿钙华湖泊", likes: 3540 },
+  { src: "daocheng_sunrise.jpg", cat: "自然山水", title: "稻城亚丁雪峰晨光", note: "四川甘孜 · 三神山圣湖", likes: 3610 },
+  { src: "guilin_mist.jpg", cat: "自然山水", title: "漓江晨雾竹筏", note: "广西阳朔 · 喀斯特水墨峰林", likes: 3420 },
+  { src: "westlake_dusk.jpg", cat: "人文历史", title: "西湖断桥暮色", note: "浙江杭州 · 雷峰夕照湖波", likes: 3380 },
 ];
 
 const CATS = ["全部", "自然山水", "人文历史", "古城古镇", "海岛海滨"];
@@ -61,7 +69,7 @@ export function GalleryView() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div className="hero-banner">
-        <h1>山河实景视觉图集 · 24 帧高光印记</h1>
+        <h1>山河实景视觉图集 · 32 帧高光印记</h1>
         <p>
           精选中国自然奇观、千年人文古迹、水墨古镇与海岸风光实景影像；支持分类过滤与键盘方向键（← / → / Esc）全屏灯箱沉浸浏览。
         </p>

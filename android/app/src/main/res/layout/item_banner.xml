@@ -3,9 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_marginHorizontal="4dp"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="3dp">
+    android:layout_marginHorizontal="16dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="4dp">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -15,6 +15,7 @@
             android:id="@+id/ivBannerImg"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:contentDescription="@string/cd_spot_image"
             android:scaleType="centerCrop" />
 
         <View
@@ -22,12 +23,28 @@
             android:layout_height="match_parent"
             android:background="@drawable/bg_scrim_bottom" />
 
+        <TextView
+            android:id="@+id/tvBannerIndex"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="12dp"
+            android:background="@drawable/bg_glass_pill"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="3dp"
+            android:text="1 / 6"
+            android:textColor="@android:color/white"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="28dp">
 
             <TextView
                 android:id="@+id/tvBannerTag"
@@ -46,14 +63,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:textColor="@android:color/white"
-                android:textSize="17sp"
+                android:textSize="17.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvBannerSub"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:textColor="#E2E8F0"
                 android:textSize="12sp" />
         </LinearLayout>

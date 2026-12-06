@@ -14,6 +14,7 @@ import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.data.model.TicketOrder;
 import com.roamcity.ai.databinding.ActivityBookingBinding;
 import com.roamcity.ai.net.ApiClient;
+import com.roamcity.ai.security.CryptoVault;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -61,9 +62,16 @@ public class BookingActivity extends AppCompatActivity {
             binding.cgDate.addView(chip);
         }
 
-        binding.etName.setText(repo.getPrefs().getString("user_name", "城市漫游者"));
-        binding.etPhone.setText(repo.getPrefs().getString("user_phone", "13800138000"));
-        binding.etIdCard.setText("110101199908081234");
+        String defaultName = repo.getPrefs().getString("booking_visitor_name",
+                repo.getPrefs().getString("user_name", ""));
+        String defaultPhone = repo.getPrefs().getString("booking_visitor_phone",
+                repo.getPrefs().getString("user_phone", ""));
+        String savedEncId = repo.getPrefs().getString("booking_visitor_id_enc", "");
+        String defaultIdCard = savedEncId.isEmpty() ? "" : CryptoVault.decrypt(this, savedEncId);
+
+        binding.etName.setText(defaultName);
+        binding.etPhone.setText(defaultPhone);
+        binding.etIdCard.setText(defaultIdCard);
 
         binding.btnQtyMinus.setOnClickListener(v -> {
             if (count > 1) { count--; updatePrice(); }
@@ -137,6 +145,11 @@ public class BookingActivity extends AppCompatActivity {
                 new ApiClient.BookingCallback() {
                     @Override
                     public void onBooked(TicketOrder order, String notice) {
+                        repo.getPrefs().edit()
+                                .putString("booking_visitor_name", name)
+                                .putString("booking_visitor_phone", phone)
+                                .putString("booking_visitor_id_enc", CryptoVault.encrypt(BookingActivity.this, idCard))
+                                .apply();
                         Toast.makeText(BookingActivity.this, notice, Toast.LENGTH_LONG).show();
                         Intent i = new Intent(BookingActivity.this, TicketOrdersActivity.class);
                         i.putExtra("open_voucher_id", order.id);

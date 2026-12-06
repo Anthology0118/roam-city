@@ -1,33 +1,43 @@
 package com.roamcity.ai.ui.discover;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.roamcity.ai.R;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.Product;
+import com.roamcity.ai.data.model.ReviewItem;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.ActivitySpotDetailBinding;
+import com.roamcity.ai.ui.main.MainActivity;
 import com.roamcity.ai.ui.mall.ProductDetailActivity;
 import com.roamcity.ai.ui.map.Map3DActivity;
 import com.roamcity.ai.ui.profile.BookingActivity;
 import com.roamcity.ai.utils.AudioGuideHelper;
 import com.roamcity.ai.utils.ImageLoader;
+import com.roamcity.ai.utils.ReviewDialogHelper;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -45,6 +55,13 @@ public class SpotDetailActivity extends AppCompatActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         binding = ActivitySpotDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        ViewCompat.setOnApplyWindowInsetsListener(binding.topBar, (v, insets) -> {
+            int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.topMargin = top + Math.round(10 * getResources().getDisplayMetrics().density);
+            v.setLayoutParams(lp);
+            return insets;
+        });
 
         repo = RoamRepository.getInstance(this);
         String spotId = getIntent().getStringExtra("spot_id");
@@ -89,8 +106,159 @@ public class SpotDetailActivity extends AppCompatActivity {
             startActivity(i);
         });
 
+        setupTravelTips();
+        setupNearbySpots();
         setupRelatedProducts();
         setupAudioGuide();
+        binding.btnDetailShare.setOnClickListener(v -> copySpotShareCard());
+        binding.btnPlanSpotAi.setOnClickListener(v -> {
+            Intent i = new Intent(this, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            i.putExtra("open_ai_prompt", "请以" + spot.city + spot.name + "为核心，规划一份顺路省心的2-3日深度游玩攻略");
+            startActivity(i);
+            finish();
+        });
+        binding.btnWriteSpotReview.setOnClickListener(v -> ReviewDialogHelper.showReviewDialog(
+                this, "SPOT", spot.id, spot.name, "", this::renderSpotReviews));
+        renderSpotReviews();
+    }
+
+    private void copySpotShareCard() {
+        String shareText = "【山河行精选地标】" + spot.name + "（" + spot.city + "）\n"
+                + "分类：" + spot.category + " · 评分 " + spot.rating
+                + " · 门票 " + (spot.price == 0 ? "免费开放" : "¥" + spot.price) + "\n"
+                + "简介：" + spot.description;
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("山河行景点攻略", shareText));
+            Toast.makeText(this, "已复制景点攻略卡片，可粘贴分享给同行伙伴", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void setupTravelTips() {
+        String season = "自然山水".equals(spot.category) ? "春秋最佳（4-5月、9-11月层次感最强）"
+                : "海岛海滨".equals(spot.category) ? "全年皆宜（6-9月踏浪避暑，冬季暖阳）"
+                : "四季皆宜（避开法定节假日高峰体验更佳）";
+        String bestTime = "建议预留 " + spot.duration_hours + " 小时，清晨开园或日落前 2 小时光线最出片。";
+        String city = spot.city != null ? spot.city : "";
+        String advice;
+        if (city.contains("西藏") || city.contains("阿坝") || city.contains("甘孜") || city.contains("青海") || city.contains("迪庆")) {
+            advice = "高原提醒：注意防晒与昼夜温差，提前备好防风外套和便携氧气瓶，切忌初到剧烈运动。";
+        } else if (spot.price > 0) {
+            advice = "购票提醒：旺季建议提前线上预约时段入园，携带身份证及学生/优惠证件享受半价或免票政策。";
+        } else {
+            advice = "出行提醒：开放式景区免费游览，周边文化驿站支持好物线上预约、现场核验自提。";
+        }
+        binding.tvTipSeason.setText("• 推荐季节：" + season);
+        binding.tvTipBestTime.setText("• 错峰时长：" + bestTime);
+        binding.tvTipAdvice.setText("• 实用贴士：" + advice);
+    }
+
+    private void setupNearbySpots() {
+        List<SpotDistance> ranked = new ArrayList<>();
+        for (Spot other : repo.getAllSpots()) {
+            if (other.id.equals(spot.id)) continue;
+            double km = haversineKm(spot.lat, spot.lng, other.lat, other.lng);
+            ranked.add(new SpotDistance(other, km));
+        }
+        ranked.sort(Comparator.comparingDouble(sd -> sd.distKm));
+        List<SpotDistance> top6 = ranked.size() > 6 ? ranked.subList(0, 6) : ranked;
+
+        binding.rvNearbySpots.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        binding.rvNearbySpots.setAdapter(new RecyclerView.Adapter<NearbyHolder>() {
+            @NonNull
+            @Override
+            public NearbyHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+                View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_nearby_spot, parent, false);
+                return new NearbyHolder(v);
+            }
+
+            @Override
+            public void onBindViewHolder(@NonNull NearbyHolder h, int pos) {
+                SpotDistance sd = top6.get(pos);
+                ImageLoader.load(SpotDetailActivity.this, sd.spot.getAssetSceneUri(), h.iv);
+                h.tvName.setText(sd.spot.name);
+                h.tvDist.setText(String.format(Locale.CHINA, "距此 %.0f km · %s", sd.distKm, sd.spot.city));
+                h.itemView.setOnClickListener(v -> {
+                    Intent i = new Intent(SpotDetailActivity.this, SpotDetailActivity.class);
+                    i.putExtra("spot_id", sd.spot.id);
+                    startActivity(i);
+                });
+            }
+
+            @Override
+            public int getItemCount() {
+                return top6.size();
+            }
+        });
+    }
+
+    private static double haversineKm(double lat1, double lng1, double lat2, double lng2) {
+        double r = 6371.0;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLng = Math.toRadians(lng2 - lng1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    static class SpotDistance {
+        final Spot spot;
+        final double distKm;
+
+        SpotDistance(Spot spot, double distKm) {
+            this.spot = spot;
+            this.distKm = distKm;
+        }
+    }
+
+    static class NearbyHolder extends RecyclerView.ViewHolder {
+        ImageView iv;
+        TextView tvName, tvDist;
+
+        NearbyHolder(@NonNull View v) {
+            super(v);
+            iv = v.findViewById(R.id.ivNearbyImg);
+            tvName = v.findViewById(R.id.tvNearbyName);
+            tvDist = v.findViewById(R.id.tvNearbyDist);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (spot != null) renderSpotReviews();
+    }
+
+    private void renderSpotReviews() {
+        List<ReviewItem> reviews = repo.getReviews("SPOT", spot.id);
+        binding.tvSpotReviewHeader.setText("游客真实点评 (" + reviews.size() + " 条)");
+        binding.llSpotReviews.removeAllViews();
+        if (reviews.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText("暂无点评，去过这里后点击右上角写下第一条分享吧");
+            empty.setTextColor(getResources().getColor(R.color.text_tertiary));
+            empty.setTextSize(12.5f);
+            binding.llSpotReviews.addView(empty);
+            return;
+        }
+        for (int i = 0; i < reviews.size(); i++) {
+            ReviewItem r = reviews.get(i);
+            StringBuilder stars = new StringBuilder();
+            for (int s = 0; s < r.rating; s++) stars.append("★");
+            TextView tv = new TextView(this);
+            String tagPart = (r.tags != null && !r.tags.isEmpty()) ? "  [" + r.tags + "]" : "";
+            tv.setText(stars + " " + r.author + " · " + r.createdAt + tagPart + "\n" + r.content);
+            tv.setTextColor(getResources().getColor(R.color.text_secondary));
+            tv.setTextSize(13f);
+            tv.setLineSpacing(4f, 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i < reviews.size() - 1) lp.bottomMargin = 18;
+            tv.setLayoutParams(lp);
+            binding.llSpotReviews.addView(tv);
+        }
     }
 
     private void setupAudioGuide() {

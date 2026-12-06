@@ -86,6 +86,9 @@ public class CommunityFragment extends Fragment {
             }
         }
         adapter.notifyDataSetChanged();
+        boolean empty = visibleNotes.isEmpty();
+        binding.tvEmptyNotes.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.rvNotes.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 
     class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.VH> {
@@ -99,7 +102,8 @@ public class CommunityFragment extends Fragment {
         public void onBindViewHolder(@NonNull VH h, int position) {
             TravelNote n = visibleNotes.get(position);
             ImageLoader.load(h.itemView.getContext(), n.getCoverUri(), h.ivCover);
-            int fixedH = (position % 2 == 0) ? 480 : 390;
+            float density = h.itemView.getResources().getDisplayMetrics().density;
+            int fixedH = Math.round((position % 2 == 0 ? 188f : 148f) * density);
             ViewGroup.LayoutParams lp = h.ivCover.getLayoutParams();
             lp.height = fixedH;
             h.ivCover.setLayoutParams(lp);

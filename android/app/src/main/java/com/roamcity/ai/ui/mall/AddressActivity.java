@@ -2,6 +2,7 @@ package com.roamcity.ai.ui.mall;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,6 +23,7 @@ import com.roamcity.ai.R;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.AddressItem;
 import com.roamcity.ai.databinding.ActivityAddressBinding;
+import com.roamcity.ai.utils.UiDialogs;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,60 +56,62 @@ public class AddressActivity extends AppCompatActivity {
         list.clear();
         list.addAll(repo.getAddresses());
         adapter.notifyDataSetChanged();
+        boolean empty = list.isEmpty();
+        binding.tvEmptyAddresses.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.rvAddresses.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 
     private void showEditorDialog(AddressItem existing) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(48, 24, 48, 12);
+        LinearLayout box = UiDialogs.createFormContainer(this);
 
-        EditText etName = makeField("收货人姓名", existing != null ? existing.receiver : "");
-        EditText etPhone = makeField("手机号", existing != null ? existing.phone : "");
-        EditText etRegion = makeField("省市区（如：北京市海淀区）", existing != null ? existing.region : "");
-        EditText etDetail = makeField("详细地址（街道/楼栋/门牌）", existing != null ? existing.detail : "");
-        EditText etTag = makeField("标签（家/学校/公司）", existing != null && existing.tag != null ? existing.tag : "默认");
+        EditText etName = UiDialogs.addField(this, box, "收货人姓名", "请输入真实姓名",
+                existing != null ? existing.receiver : "", InputType.TYPE_CLASS_TEXT);
+        EditText etPhone = UiDialogs.addField(this, box, "联系电话", "请输入 11 位手机号",
+                existing != null ? existing.phone : "", InputType.TYPE_CLASS_PHONE);
+        EditText etRegion = UiDialogs.addField(this, box, "所在地区", "省市区（如：北京市海淀区）",
+                existing != null ? existing.region : "", InputType.TYPE_CLASS_TEXT);
+        EditText etDetail = UiDialogs.addField(this, box, "详细地址", "街道 / 楼栋 / 门牌号",
+                existing != null ? existing.detail : "", InputType.TYPE_CLASS_TEXT);
+        EditText etTag = UiDialogs.addField(this, box, "地址标签", "家 / 学校 / 公司",
+                existing != null && existing.tag != null ? existing.tag : "默认", InputType.TYPE_CLASS_TEXT);
+
         CheckBox cbDef = new CheckBox(this);
         cbDef.setText("设为默认收货地址");
         cbDef.setChecked(existing == null || existing.isDefault);
-
-        box.addView(etName);
-        box.addView(etPhone);
-        box.addView(etRegion);
-        box.addView(etDetail);
-        box.addView(etTag);
+        cbDef.setPadding(0, 16, 0, 0);
         box.addView(cbDef);
 
-        new AlertDialog.Builder(this)
-                .setTitle(existing == null ? "新增收货地址" : "编辑收货地址")
-                .setView(box)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("保存", (d, w) -> {
-                    String name = etName.getText().toString().trim();
-                    String phone = etPhone.getText().toString().trim();
-                    String region = etRegion.getText().toString().trim();
-                    String detail = etDetail.getText().toString().trim();
-                    if (TextUtils.isEmpty(name) || TextUtils.isEmpty(phone) || TextUtils.isEmpty(detail)) {
-                        Toast.makeText(this, "请完整填写姓名、电话与详细地址", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    AddressItem item = existing != null ? existing : new AddressItem();
-                    item.receiver = name;
-                    item.phone = phone;
-                    item.region = TextUtils.isEmpty(region) ? "北京市朝阳区" : region;
-                    item.detail = detail;
-                    item.tag = etTag.getText().toString().trim();
-                    item.isDefault = cbDef.isChecked();
-                    repo.saveAddress(item);
-                    reload();
-                }).show();
-    }
-
-    private EditText makeField(String hint, String val) {
-        EditText et = new EditText(this);
-        et.setHint(hint);
-        et.setText(val);
-        et.setTextSize(14f);
-        return et;
+        UiDialogs.showValidatedDialog(this, existing == null ? "新增收货地址" : "编辑收货地址", box, "保存", () -> {
+            String name = etName.getText().toString().trim();
+            String phone = etPhone.getText().toString().trim();
+            String region = etRegion.getText().toString().trim();
+            String detail = etDetail.getText().toString().trim();
+            if (TextUtils.isEmpty(name)) {
+                etName.setError("请填写收货人姓名");
+                etName.requestFocus();
+                return false;
+            }
+            if (!phone.matches("^1[3-9]\\d{9}$")) {
+                etPhone.setError("请输入有效 11 位手机号");
+                etPhone.requestFocus();
+                return false;
+            }
+            if (TextUtils.isEmpty(detail)) {
+                etDetail.setError("请填写详细地址");
+                etDetail.requestFocus();
+                return false;
+            }
+            AddressItem item = existing != null ? existing : new AddressItem();
+            item.receiver = name;
+            item.phone = phone;
+            item.region = TextUtils.isEmpty(region) ? "北京市朝阳区" : region;
+            item.detail = detail;
+            item.tag = etTag.getText().toString().trim();
+            item.isDefault = cbDef.isChecked();
+            repo.saveAddress(item);
+            reload();
+            return true;
+        });
     }
 
     class AddrAdapter extends RecyclerView.Adapter<AddrAdapter.VH> {

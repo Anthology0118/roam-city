@@ -65,15 +65,15 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="漫游城市 AI"
+                            android:text="山河行"
                             android:textColor="@android:color/white"
-                            android:textSize="21sp"
+                            android:textSize="22sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="锦绣山河 126 处精选实景地标"
+                            android:text="锦绣山河 226 处精选实景地标"
                             android:textColor="#E2E8F0"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -85,7 +85,7 @@
                         android:background="@drawable/bg_glass_pill"
                         android:gravity="center"
                         android:paddingHorizontal="14dp"
-                        android:text="🗺️ 3D 沙盘"
+                        android:text="3D 沙盘"
                         android:textColor="@android:color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -112,7 +112,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="搜索城市、126处景点、攻略或文创好物..."
+                        android:text="搜索城市、226处景点、攻略或文创好物..."
                         android:textColor="#E2E8F0"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -141,7 +141,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="全部 (126)" />
+                    android:text="全部 (226)" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipNature"
@@ -176,7 +176,7 @@
                     style="@style/RoamChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="✨ 免费景区" />
+                    android:text="免费景区" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipFav"
@@ -205,35 +205,25 @@
                 android:paddingBottom="24dp">
 
                 <!-- Hero Banner Carousel -->
-                <androidx.viewpager2.widget.ViewPager2
-                    android:id="@+id/vpHeroBanner"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="176dp"
-                    android:layout_marginTop="12dp"
-                    android:paddingHorizontal="16dp" />
+                    android:layout_height="198dp"
+                    android:layout_marginTop="12dp">
 
-                <!-- Scenic Theme Strip -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="12dp"
-                    android:orientation="vertical">
+                    <androidx.viewpager2.widget.ViewPager2
+                        android:id="@+id/vpHeroBanner"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
 
-                    <TextView
+                    <LinearLayout
+                        android:id="@+id/bannerDots"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="6dp"
-                        android:text="🎨 山河视觉皮肤（一键切换整套风景主题）"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
-
-                    <com.roamcity.ai.view.ScenicThemeStripView
-                        android:id="@+id/scenicThemeStrip"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
-                </LinearLayout>
+                        android:layout_gravity="bottom|center_horizontal"
+                        android:layout_marginBottom="10dp"
+                        android:gravity="center"
+                        android:orientation="horizontal" />
+                </FrameLayout>
 
                 <!-- Photographic Scenic Function Buttons (Spacious 3-row Bento: 2 + 3 + 2) -->
                 <LinearLayout
@@ -297,7 +287,7 @@
                             app:scenicBadge="摄影"
                             app:scenicCompact="true"
                             app:scenicImage="jiuzhaigou.webp"
-                            app:scenicSubtitle="126超清图"
+                            app:scenicSubtitle="226超清图"
                             app:scenicTitle="山河画廊" />
 
                         <com.roamcity.ai.view.ScenicButtonView
@@ -370,6 +360,88 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- Region Quick Filter Chips -->
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:scrollbars="none">
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupRegion"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="16dp"
+                        app:selectionRequired="true"
+                        app:singleLine="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegAll"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="全部地区" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegBeijing"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="北京" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegJiangZhe"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="江浙沪" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegChuanYu"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="川渝" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegYunnan"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="云南" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegNorthWest"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="西北" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegTibet"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="西藏" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegSouthIsland"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="两广海岛" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegNorthEast"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="东北华北" />
+                    </com.google.android.material.chip.ChipGroup>
+                </HorizontalScrollView>
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvSpots"
                     android:layout_width="match_parent"
@@ -377,6 +449,42 @@
                     android:layout_marginTop="8dp"
                     android:nestedScrollingEnabled="false"
                     android:paddingHorizontal="10dp" />
+
+                <LinearLayout
+                    android:id="@+id/emptyDiscoverSpots"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_search_bar"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="28dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvEmptyDiscover"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:lineSpacingExtra="5dp"
+                        android:text="暂无符合条件的景点"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/btnResetDiscoverFilter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_btn_primary"
+                        android:gravity="center"
+                        android:paddingHorizontal="18dp"
+                        android:text="查看全部 226 处景点"
+                        android:textColor="@android:color/white"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

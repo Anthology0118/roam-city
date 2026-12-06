@@ -2,6 +2,7 @@ import json
 import math
 import re
 import zlib
+from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import hash_password
@@ -1049,6 +1050,10 @@ SEED_CHUNKS = [
         "metadata": {"city": "通用", "tags": ["学生票", "老人优惠", "半价"]},
     },
 ]
+
+_EXTRA_SPOTS_PATH = Path(__file__).with_name("spots_extra.json")
+if _EXTRA_SPOTS_PATH.exists():
+    SEED_SPOTS.extend(json.loads(_EXTRA_SPOTS_PATH.read_text(encoding="utf-8")))
 
 
 async def seed_database(session: AsyncSession) -> None:

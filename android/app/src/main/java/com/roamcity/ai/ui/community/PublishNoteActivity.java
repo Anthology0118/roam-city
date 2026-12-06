@@ -98,7 +98,7 @@ public class PublishNoteActivity extends AppCompatActivity {
                 : Arrays.asList(rawTags.split("\\s+"));
 
         repo.publishNote(title, content, selectedCat, selectedSpot != null ? selectedSpot.id : "gugong", localUri, tags);
-        Toast.makeText(this, "游记已发布到漫游社区！", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "游记已发布到山河社区！", Toast.LENGTH_SHORT).show();
         finish();
     }
 }

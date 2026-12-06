@@ -29,6 +29,7 @@ import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.GuideChunk;
 import com.roamcity.ai.databinding.ActivityGuideRagBinding;
 import com.roamcity.ai.net.ApiClient;
+import com.roamcity.ai.utils.UiDialogs;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,27 +84,21 @@ public class GuideRagActivity extends AppCompatActivity {
 
     private void showIngestSheet() {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(48, 36, 48, 36);
+        LinearLayout box = UiDialogs.createFormContainer(this);
 
         TextView head = new TextView(this);
         head.setText("分享我的旅行攻略");
         head.setTextSize(17f);
         head.setTextColor(getResources().getColor(R.color.text_primary));
+        head.getPaint().setFakeBoldText(true);
+        head.setPadding(0, 0, 0, 16);
         box.addView(head);
 
-        EditText etTitle = new EditText(this);
-        etTitle.setHint("攻略标题（如：川西雨季拍照穿衣清单）");
-        EditText etCat = new EditText(this);
-        etCat.setHint("分类（如：高原贴士 / 交通避坑）");
-        EditText etBody = new EditText(this);
-        etBody.setHint("写下你的交通、拍照或避坑经验...");
+        EditText etTitle = UiDialogs.addField(this, box, "攻略标题", "如：川西雨季拍照穿衣清单", "", android.text.InputType.TYPE_CLASS_TEXT);
+        EditText etCat = UiDialogs.addField(this, box, "攻略分类", "如：高原贴士 / 交通避坑", "", android.text.InputType.TYPE_CLASS_TEXT);
+        EditText etBody = UiDialogs.addField(this, box, "攻略正文", "写下你的交通、拍照或避坑经验...", "",
+                android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         etBody.setMinLines(4);
-
-        box.addView(etTitle);
-        box.addView(etCat);
-        box.addView(etBody);
 
         TextView btnSave = new TextView(this);
         btnSave.setText("发布并保存");
@@ -114,6 +109,7 @@ public class GuideRagActivity extends AppCompatActivity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = 32;
+        lp.bottomMargin = 20;
         btnSave.setLayoutParams(lp);
         btnSave.setOnClickListener(v -> {
             String t = etTitle.getText().toString().trim();

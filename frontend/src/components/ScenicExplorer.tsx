@@ -66,9 +66,9 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div className="hero-banner">
-        <h1>中国 {spots.length || 126} 大精选实景地标与心愿单检索</h1>
+        <h1>中国 {spots.length || 226} 大精选实景地标与心愿单检索</h1>
         <p>
-          全站接入 {spots.length || 126} 处全国 34 省市高清实景摄影，支持多维分类、关键词防抖检索、免费景区过滤、心愿单云端同步与一键定位 Three.js 3D 中国沙盘。
+          全站接入 {spots.length || 226} 处全国 34 省市高清实景摄影，支持多维分类、关键词防抖检索、免费景区过滤、心愿单云端同步与一键定位 Three.js 3D 中国沙盘。
         </p>
       </div>
 

@@ -42,12 +42,12 @@ public class PosterGenerator {
         titlePaint.setColor(Color.WHITE);
         titlePaint.setTextSize(54);
         titlePaint.setFakeBoldText(true);
-        c.drawText("漫游城市 AI · 华夏足迹认证", 72, 130, titlePaint);
+        c.drawText("山河行 · 华夏足迹认证", 72, 130, titlePaint);
 
         Paint subPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         subPaint.setColor(0xFFA5B4FC);
         subPaint.setTextSize(30);
-        c.drawText("ROAM CITY · ANNUAL EXPLORER REPORT", 72, 185, subPaint);
+        c.drawText("SHANHEXING · ANNUAL EXPLORER REPORT", 72, 185, subPaint);
 
         // White stats card
         Paint cardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -75,7 +75,7 @@ public class PosterGenerator {
         beatPaint.setColor(0xFF34D399);
         beatPaint.setTextSize(32);
         beatPaint.setFakeBoldText(true);
-        c.drawText("超越全国 " + pct + "% 的城市漫游者", 118, 580, beatPaint);
+        c.drawText("超越全国 " + pct + "% 的山河旅人", 118, 580, beatPaint);
 
         // Badges list
         c.drawText("已解锁成就勋章", 72, 710, titlePaint);
@@ -96,27 +96,27 @@ public class PosterGenerator {
         Paint footPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         footPaint.setColor(0xFF94A3B8);
         footPaint.setTextSize(26);
-        c.drawText("由 漫游城市 AI (RoamCity Android) 生成 · 山河远阔，向美而行", 72, h - 76, footPaint);
+        c.drawText("由 山河行 App 生成 · 去见山河，去见自己", 72, h - 76, footPaint);
         return bmp;
     }
 
     public static String savePosterToGallery(Context ctx, Bitmap bmp) {
-        String filename = "RoamCity_Footprint_" + System.currentTimeMillis() + ".png";
+        String filename = "ShanHeXing_Footprint_" + System.currentTimeMillis() + ".png";
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentValues cv = new ContentValues();
                 cv.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
                 cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-                cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/RoamCity");
+                cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/ShanHeXing");
                 Uri uri = ctx.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
                 if (uri != null) {
                     try (OutputStream os = ctx.getContentResolver().openOutputStream(uri)) {
                         bmp.compress(Bitmap.CompressFormat.PNG, 100, os);
                     }
-                    return "已保存到相册 Pictures/RoamCity/" + filename;
+                    return "已保存到相册 Pictures/ShanHeXing/" + filename;
                 }
             } else {
-                File dir = new File(ctx.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "RoamCity");
+                File dir = new File(ctx.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "ShanHeXing");
                 if (!dir.exists()) dir.mkdirs();
                 File f = new File(dir, filename);
                 try (FileOutputStream fos = new FileOutputStream(f)) {

@@ -34,11 +34,21 @@ public class ScenicThemeManager {
         public final int tabLabelColor;
         public final int tabLabelIdleColor;
         public final float cardRadiusDp;
+        public final boolean isNativeStyle;
 
         public ScenicTheme(String id, String name, String sceneFile,
                            int primary, int primaryLight, int accent, int pageBgLight, int headerScrim,
                            String[] tabScenes, String centerTreeScene,
                            int dockOverlayColor, int tabLabelColor, int tabLabelIdleColor, float cardRadiusDp) {
+            this(id, name, sceneFile, primary, primaryLight, accent, pageBgLight, headerScrim,
+                    tabScenes, centerTreeScene, dockOverlayColor, tabLabelColor, tabLabelIdleColor, cardRadiusDp, false);
+        }
+
+        public ScenicTheme(String id, String name, String sceneFile,
+                           int primary, int primaryLight, int accent, int pageBgLight, int headerScrim,
+                           String[] tabScenes, String centerTreeScene,
+                           int dockOverlayColor, int tabLabelColor, int tabLabelIdleColor, float cardRadiusDp,
+                           boolean isNativeStyle) {
             this.id = id;
             this.name = name;
             this.sceneFile = sceneFile;
@@ -53,6 +63,7 @@ public class ScenicThemeManager {
             this.tabLabelColor = tabLabelColor;
             this.tabLabelIdleColor = tabLabelIdleColor;
             this.cardRadiusDp = cardRadiusDp;
+            this.isNativeStyle = isNativeStyle;
         }
     }
 
@@ -76,7 +87,11 @@ public class ScenicThemeManager {
             new ScenicTheme("palace", "紫禁秋韵", "gugong.webp",
                     0xFF92400E, 0xFFD97706, 0xFFF59E0B, 0xFFFAF6EE, 0x99381A08,
                     new String[]{"gugong.webp", "chengde.webp", "fuzimiao.webp", "hongyadong.webp"},
-                    "gugong.webp", 0xDC381808, 0xFFFDE047, 0xD9FEF3C7, 10f)
+                    "gugong.webp", 0xDC381808, 0xFFFDE047, 0xD9FEF3C7, 10f),
+            new ScenicTheme("native", "原生极简", "jiuzhaigou.webp",
+                    0xFF0F766E, 0xFF14B8A6, 0xFF0F766E, 0xFFF7F8FA, 0xFF0F766E,
+                    new String[]{"guilin.webp", "huangshan.webp", "jiuzhaigou.webp", "chaka.webp"},
+                    "jiuzhaigou.webp", 0xFFFFFFFF, 0xFF0F766E, 0xFF64748B, 0f, true)
     );
 
     private static final MutableLiveData<ScenicTheme> THEME_LIVE = new MutableLiveData<>();
@@ -117,6 +132,18 @@ public class ScenicThemeManager {
 
     public static int resolvePageBg(Context ctx, ScenicTheme t) {
         return isDarkMode(ctx) ? 0xFF0C1618 : t.pageBgLight;
+    }
+
+    public static int resolveNativeDockBg(Context ctx) {
+        return isDarkMode(ctx) ? 0xFF111827 : 0xFFFFFFFF;
+    }
+
+    public static int resolveNativeDivider(Context ctx) {
+        return isDarkMode(ctx) ? 0xFF1F2937 : 0xFFE5E7EB;
+    }
+
+    public static int resolveNativeTabIdle(Context ctx) {
+        return isDarkMode(ctx) ? 0xFF94A3B8 : 0xFF64748B;
     }
 
     public static GradientDrawable makePillGradient(int startColor, int endColor, float radiusPx) {

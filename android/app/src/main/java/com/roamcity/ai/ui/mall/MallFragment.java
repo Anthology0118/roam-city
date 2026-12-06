@@ -14,6 +14,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -21,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.roamcity.ai.R;
 import com.roamcity.ai.data.RoamRepository;
+import com.roamcity.ai.data.model.CouponItem;
 import com.roamcity.ai.data.model.Product;
 import com.roamcity.ai.databinding.FragmentMallBinding;
 import com.roamcity.ai.ui.theme.ScenicThemeManager;
@@ -35,6 +37,7 @@ public class MallFragment extends Fragment {
     private RoamRepository repo;
     private String activeCat = "全部";
     private String keyword = "";
+    private int sortMode = 0; // 0: default, 1: sales desc, 2: price asc, 3: price desc
     private List<Product> visible = new ArrayList<>();
     private RecyclerView.Adapter<ProdHolder> gridAdapter;
 
@@ -103,10 +106,31 @@ public class MallFragment extends Fragment {
         binding.btnPavilionFood.setOnClickListener(v -> binding.chipMallFood.setChecked(true));
         binding.btnPavilionGear.setOnClickListener(v -> binding.chipMallGear.setChecked(true));
 
+        binding.tvMallSort.setOnClickListener(v -> {
+            sortMode = (sortMode + 1) % 4;
+            binding.tvMallSort.setText(sortMode == 0 ? "默认排序 ▾"
+                    : sortMode == 1 ? "销量优先 ▾"
+                    : sortMode == 2 ? "价格从低到高 ▾"
+                    : "价格从高到低 ▾");
+            filterProducts();
+        });
+
+        binding.btnResetMallFilter.setOnClickListener(v -> {
+            binding.etMallSearch.setText("");
+            binding.chipMallAll.setChecked(true);
+        });
+
         ScenicThemeManager.getThemeLive(requireContext()).observe(getViewLifecycleOwner(), theme -> {
             if (theme == null) return;
-            ImageLoader.load(requireContext(), "file:///android_asset/scenes/" + theme.sceneFile, binding.ivMallHeaderBg);
-            binding.vMallHeaderScrim.setBackgroundColor(theme.headerScrim);
+            if (theme.isNativeStyle) {
+                binding.ivMallHeaderBg.setVisibility(View.GONE);
+                binding.vMallHeaderScrim.setBackgroundColor(theme.primary);
+            } else {
+                binding.ivMallHeaderBg.setVisibility(View.VISIBLE);
+                ImageLoader.load(requireContext(), "file:///android_asset/scenes/" + theme.sceneFile, binding.ivMallHeaderBg);
+                binding.vMallHeaderScrim.setBackgroundColor(theme.headerScrim);
+            }
+            binding.tvMallSort.setTextColor(theme.primary);
             binding.getRoot().setBackgroundColor(ScenicThemeManager.resolvePageBg(requireContext(), theme));
         });
 
@@ -121,8 +145,33 @@ public class MallFragment extends Fragment {
 
         binding.btnMallCart.setOnClickListener(v -> startActivity(new Intent(requireContext(), CartActivity.class)));
         binding.btnMallOrders.setOnClickListener(v -> startActivity(new Intent(requireContext(), ShopOrdersActivity.class)));
+        binding.btnCouponCenter.setOnClickListener(v -> showCouponCenter());
 
         filterProducts();
+    }
+
+    private void showCouponCenter() {
+        List<CouponItem> templates = repo.getClaimableCouponTemplates();
+        java.util.Set<String> ownedIds = new java.util.HashSet<>();
+        for (CouponItem c : repo.getAllUserCoupons()) ownedIds.add(c.id);
+
+        String[] labels = new String[templates.size()];
+        for (int i = 0; i < templates.size(); i++) {
+            CouponItem c = templates.get(i);
+            String state = ownedIds.contains(c.id) ? "[已领取]" : "[点击领取]";
+            labels[i] = state + "  " + c.title + "（满" + c.threshold + "减" + c.discount + "）\n" + c.desc;
+        }
+        new AlertDialog.Builder(requireContext())
+                .setTitle("山河行 · 领券中心")
+                .setItems(labels, (d, which) -> {
+                    CouponItem picked = templates.get(which);
+                    boolean ok = repo.claimCoupon(picked);
+                    Toast.makeText(requireContext(),
+                            ok ? "领取成功！「" + picked.title + "」已放入卡券包" : "该优惠券已在您的卡券包中",
+                            Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("关闭", null)
+                .show();
     }
 
     private void setupFlashSale() {
@@ -166,7 +215,17 @@ public class MallFragment extends Fragment {
             if (!keyword.isEmpty() && !(p.title + " " + p.origin + " " + p.desc).toLowerCase(Locale.ROOT).contains(keyword)) continue;
             visible.add(p);
         }
+        if (sortMode == 1) {
+            visible.sort((a, b) -> Integer.compare(b.sales, a.sales));
+        } else if (sortMode == 2) {
+            visible.sort((a, b) -> Integer.compare(a.price, b.price));
+        } else if (sortMode == 3) {
+            visible.sort((a, b) -> Integer.compare(b.price, a.price));
+        }
         binding.tvMallGridTitle.setText("精选文旅好物 · " + visible.size() + " 件");
+        boolean empty = visible.isEmpty();
+        binding.emptyMallProducts.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.rvMallProducts.setVisibility(empty ? View.GONE : View.VISIBLE);
         gridAdapter.notifyDataSetChanged();
     }
 

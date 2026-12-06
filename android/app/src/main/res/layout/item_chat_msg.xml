@@ -70,8 +70,17 @@
                     android:id="@+id/btnToggleTrace"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
                     android:text="规划过程 ▾"
                     android:textColor="@color/brand_primary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/btnCopyMsg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="复制"
+                    android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
 

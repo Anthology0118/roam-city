@@ -92,6 +92,7 @@
                             android:scaleType="centerCrop" />
 
                         <View
+                            android:id="@+id/vTabScrimDiscover"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:background="#66000000" />
@@ -151,6 +152,7 @@
                                 android:scaleType="centerCrop" />
 
                             <View
+                                android:id="@+id/vTabScrimMall"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:background="#66000000" />
@@ -205,7 +207,7 @@
                     android:id="@+id/tvNavAi"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="AI 规划"
+                    android:text="行程"
                     android:textColor="#D9E2F5F1"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -240,6 +242,7 @@
                             android:scaleType="centerCrop" />
 
                         <View
+                            android:id="@+id/vTabScrimCommunity"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:background="#66000000" />
@@ -293,6 +296,7 @@
                             android:scaleType="centerCrop" />
 
                         <View
+                            android:id="@+id/vTabScrimProfile"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:background="#66000000" />
@@ -319,7 +323,7 @@
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Elevated Center Scenic-Backed Big Tree AI Medallion -->
+    <!-- Elevated Center Scenic Travel Medallion -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/fabAiCenter"
         android:layout_width="60dp"
@@ -328,31 +332,16 @@
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="28dp"
         app:cardCornerRadius="30dp"
-        app:cardElevation="12dp"
+        app:cardElevation="10dp"
         app:strokeColor="@android:color/white"
-        app:strokeWidth="2.5dp">
+        app:strokeWidth="2dp">
 
-        <FrameLayout
+        <ImageView
+            android:id="@+id/ivAiOrbBg"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
-            <ImageView
-                android:id="@+id/ivAiOrbBg"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop" />
-
-            <View
-                android:id="@+id/vAiOrbTint"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="#660F766E" />
-
-            <ImageView
-                android:layout_width="29dp"
-                android:layout_height="29dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_nav_ai" />
-        </FrameLayout>
+            android:layout_height="match_parent"
+            android:contentDescription="行程"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_nav_trip_medallion" />
     </com.google.android.material.card.MaterialCardView>
 </RelativeLayout>

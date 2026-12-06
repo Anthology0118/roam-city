@@ -49,6 +49,34 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/btnEditNote"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_tag_indigo"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="编辑"
+                android:textColor="@color/brand_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/btnDeleteNote"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:background="@color/accent_rose_soft"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="删除"
+                android:textColor="@color/accent_rose"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/btnFollow"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"

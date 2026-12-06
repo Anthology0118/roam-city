@@ -9,4 +9,8 @@ public class CouponItem implements Serializable {
     public int discount;
     public String expireDate;
     public String desc;
+    public String status = "AVAILABLE"; // "AVAILABLE" or "USED"
+    public String claimedAt;
+    public String usedOrderNo;
+    public String usedAt;
 }

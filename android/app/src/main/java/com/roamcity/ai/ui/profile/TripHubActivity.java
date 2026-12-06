@@ -35,6 +35,7 @@ import com.roamcity.ai.ui.mall.GearBundleSheet;
 import com.roamcity.ai.ui.mall.ProductDetailActivity;
 import com.roamcity.ai.ui.map.Map3DActivity;
 import com.roamcity.ai.utils.TripPdfExporter;
+import com.roamcity.ai.utils.UiDialogs;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -93,21 +94,32 @@ public class TripHubActivity extends AppCompatActivity {
 
     private void refreshTab() {
         binding.cardChart.setVisibility(currentTab == 1 ? View.VISIBLE : View.GONE);
+        boolean empty;
+        String emptyMsg;
         if (currentTab == 0) {
             binding.btnQuickAction.setText("3D规划");
             trips.clear();
             trips.addAll(repo.getTrips());
+            empty = trips.isEmpty();
+            emptyMsg = "🗺️ 还没有保存过行程方案\n去「行程」页面提问或用 3D 沙盘规划路线吧";
         } else if (currentTab == 1) {
             binding.btnQuickAction.setText("+ 记一笔");
             expenses.clear();
             expenses.addAll(repo.getExpenses());
             updateDonut();
+            empty = expenses.isEmpty();
+            emptyMsg = "💰 暂无旅行记账记录\n点击右上角「+ 记一笔」记录你的每笔花费";
         } else {
             binding.btnQuickAction.setText("+ 添装备");
             packing.clear();
             packing.addAll(repo.getPackingItems());
+            empty = packing.isEmpty();
+            emptyMsg = "🎒 出行清单还是空的\n点击右上角「+ 添装备」准备出发行李";
         }
         adapter.notifyDataSetChanged();
+        binding.tvEmptyHub.setText(emptyMsg);
+        binding.tvEmptyHub.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.rvContent.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 
     private void updateDonut() {
@@ -125,35 +137,25 @@ public class TripHubActivity extends AppCompatActivity {
     }
 
     private void showRenameTripDialog(TripRecord tr) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(48, 24, 48, 12);
+        LinearLayout box = UiDialogs.createFormContainer(this);
+        EditText etTitle = UiDialogs.addField(this, box, "行程名称", "请输入新的行程名称", tr.title, InputType.TYPE_CLASS_TEXT);
 
-        EditText etTitle = new EditText(this);
-        etTitle.setHint("行程名称");
-        etTitle.setText(tr.title);
-        box.addView(etTitle);
-
-        new AlertDialog.Builder(this)
-                .setTitle("重命名行程")
-                .setView(box)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("保存", (d, w) -> {
-                    String next = etTitle.getText().toString().trim();
-                    if (TextUtils.isEmpty(next)) {
-                        Toast.makeText(this, "行程名称不能为空", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    repo.updateTripTitle(tr.id, next);
-                    refreshTab();
-                    Toast.makeText(this, "行程名称已更新", Toast.LENGTH_SHORT).show();
-                }).show();
+        UiDialogs.showValidatedDialog(this, "重命名行程", box, "保存", () -> {
+            String next = etTitle.getText().toString().trim();
+            if (TextUtils.isEmpty(next)) {
+                etTitle.setError("行程名称不能为空");
+                etTitle.requestFocus();
+                return false;
+            }
+            repo.updateTripTitle(tr.id, next);
+            refreshTab();
+            Toast.makeText(this, "行程名称已更新", Toast.LENGTH_SHORT).show();
+            return true;
+        });
     }
 
     private void showExpenseDialog(ExpenseItem existing) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(48, 24, 48, 12);
+        LinearLayout box = UiDialogs.createFormContainer(this);
 
         Spinner spCat = new Spinner(this);
         String[] cats = {"交通", "住宿", "门票", "餐饮", "购物"};
@@ -166,36 +168,29 @@ public class TripHubActivity extends AppCompatActivity {
                 }
             }
         }
-
-        EditText etTitle = new EditText(this);
-        etTitle.setHint("消费项目（如：京沪高铁二等座）");
-        if (existing != null) etTitle.setText(existing.title);
-
-        EditText etAmount = new EditText(this);
-        etAmount.setHint("金额 (元)");
-        etAmount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        if (existing != null) etAmount.setText(String.valueOf(existing.amount));
-
         box.addView(spCat);
-        box.addView(etTitle);
-        box.addView(etAmount);
 
-        new AlertDialog.Builder(this)
-                .setTitle(existing == null ? "新增旅行账目" : "编辑旅行账目")
-                .setView(box)
-                .setNegativeButton("取消", null)
-                .setPositiveButton(existing == null ? "记录" : "保存", (d, w) -> {
+        EditText etTitle = UiDialogs.addField(this, box, "消费项目", "例如：京沪高铁二等座",
+                existing != null ? existing.title : "", InputType.TYPE_CLASS_TEXT);
+        EditText etAmount = UiDialogs.addField(this, box, "消费金额 (元)", "请输入大于 0 的数字",
+                existing != null ? String.valueOf(existing.amount) : "",
+                InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+
+        UiDialogs.showValidatedDialog(this, existing == null ? "新增旅行账目" : "编辑旅行账目", box,
+                existing == null ? "记录" : "保存", () -> {
                     String title = etTitle.getText().toString().trim();
                     String amtStr = etAmount.getText().toString().trim();
-                    if (TextUtils.isEmpty(title) || TextUtils.isEmpty(amtStr)) {
-                        Toast.makeText(this, "请完整填写消费项目与金额", Toast.LENGTH_SHORT).show();
-                        return;
+                    if (TextUtils.isEmpty(title)) {
+                        etTitle.setError("请填写消费项目");
+                        etTitle.requestFocus();
+                        return false;
                     }
                     double amt = 0;
                     try { amt = Double.parseDouble(amtStr); } catch (Exception ignored) {}
                     if (amt <= 0) {
-                        Toast.makeText(this, "金额必须大于 0", Toast.LENGTH_SHORT).show();
-                        return;
+                        etAmount.setError("金额必须大于 0");
+                        etAmount.requestFocus();
+                        return false;
                     }
                     String cat = spCat.getSelectedItem().toString();
                     if (existing == null) {
@@ -204,34 +199,25 @@ public class TripHubActivity extends AppCompatActivity {
                         repo.updateExpense(existing.id, cat, title, amt);
                     }
                     refreshTab();
-                }).show();
+                    return true;
+                });
     }
 
     private void showPackingDialog(PackingItem existing) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(48, 24, 48, 12);
+        LinearLayout box = UiDialogs.createFormContainer(this);
 
-        EditText etName = new EditText(this);
-        etName.setHint("物品名称（如：抗高反氧气瓶）");
-        if (existing != null) etName.setText(existing.name);
+        EditText etName = UiDialogs.addField(this, box, "装备/物品名称", "如：便携充电宝 / 防晒帽",
+                existing != null ? existing.name : "", InputType.TYPE_CLASS_TEXT);
+        EditText etCat = UiDialogs.addField(this, box, "分类", "证件 / 防护 / 摄影 / 日用",
+                existing != null ? existing.category : "", InputType.TYPE_CLASS_TEXT);
 
-        EditText etCat = new EditText(this);
-        etCat.setHint("分类（证件 / 防护 / 摄影 / 日用）");
-        if (existing != null) etCat.setText(existing.category);
-
-        box.addView(etName);
-        box.addView(etCat);
-
-        new AlertDialog.Builder(this)
-                .setTitle(existing == null ? "添加出行装备清单" : "编辑装备清单")
-                .setView(box)
-                .setNegativeButton("取消", null)
-                .setPositiveButton(existing == null ? "添加" : "保存", (d, w) -> {
+        UiDialogs.showValidatedDialog(this, existing == null ? "添加出行装备清单" : "编辑装备清单", box,
+                existing == null ? "添加" : "保存", () -> {
                     String n = etName.getText().toString().trim();
                     if (TextUtils.isEmpty(n)) {
-                        Toast.makeText(this, "物品名称不能为空", Toast.LENGTH_SHORT).show();
-                        return;
+                        etName.setError("物品名称不能为空");
+                        etName.requestFocus();
+                        return false;
                     }
                     String c = etCat.getText().toString().trim();
                     String resolvedCat = TextUtils.isEmpty(c) ? "日用" : c;
@@ -241,7 +227,8 @@ public class TripHubActivity extends AppCompatActivity {
                         repo.updatePackingItem(existing.id, n, resolvedCat);
                     }
                     refreshTab();
-                }).show();
+                    return true;
+                });
     }
 
     private void exportPdf(TripRecord tr) {

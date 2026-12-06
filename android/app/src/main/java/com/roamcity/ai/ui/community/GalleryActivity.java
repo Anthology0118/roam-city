@@ -25,7 +25,7 @@ import java.util.List;
 public class GalleryActivity extends AppCompatActivity {
     private ActivityGalleryBinding binding;
     private RoamRepository repo;
-    private final String[] cats = {"全部", "自然风光", "历史文化", "主题乐园", "都市地标", "博物馆"};
+    private final String[] cats = {"全部", "自然山水", "人文历史", "古城古镇", "海岛海滨"};
     private String selectedCat = "全部";
     private final List<Spot> visible = new ArrayList<>();
     private GalleryAdapter adapter;

@@ -10,7 +10,7 @@ import com.roamcity.ai.security.CryptoVault;
 
 public class RoamDbHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "roamcity_app.db";
-    private static final int DB_VERSION = 2;
+    private static final int DB_VERSION = 3;
 
     public RoamDbHelper(Context context) {
         super(context.getApplicationContext(), DB_NAME, null, DB_VERSION);
@@ -19,27 +19,117 @@ public class RoamDbHelper extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
         createTables(db);
-        seedDefaults(db);
         ensureDefaultUser(db);
+        seedDefaults(db);
+        seedV3Defaults(db);
     }
 
     private void createTables(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS favorites (spot_id TEXT PRIMARY KEY, created_at INTEGER)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS cart (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id TEXT, title TEXT, spec TEXT, image TEXT, price INTEGER, count INTEGER, selected INTEGER)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS addresses (id INTEGER PRIMARY KEY AUTOINCREMENT, receiver TEXT, phone TEXT, region TEXT, detail TEXT, tag TEXT, is_default INTEGER)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS shop_orders (order_no TEXT PRIMARY KEY, receiver TEXT, phone TEXT, address TEXT, items_summary TEXT, cover_image TEXT, total_amount INTEGER, discount_amount INTEGER, status TEXT, pay_method TEXT, tracking_no TEXT, created_at TEXT, items_json TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS ticket_orders (id TEXT PRIMARY KEY, spot_id TEXT, spot_name TEXT, visit_date TEXT, session_slot TEXT, ticket_type TEXT, count INTEGER, visitor_name TEXT, phone TEXT, id_card_masked TEXT, email TEXT, total_price INTEGER, status TEXT, created_at TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS trips (id TEXT PRIMARY KEY, title TEXT, created_at TEXT, plan_json TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, title TEXT, amount REAL, date TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS packing_items (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, category TEXT, checked INTEGER, related_product_id TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS user_notes (id TEXT PRIMARY KEY, title TEXT, author TEXT, avatar_tag TEXT, city TEXT, spot_id TEXT, category TEXT, cover TEXT, local_uri TEXT, likes INTEGER, comments_count INTEGER, date TEXT, tags_json TEXT, content TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS note_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, note_id TEXT, author TEXT, content TEXT, time TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS liked_notes (note_id TEXT PRIMARY KEY)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS footprints (spot_id TEXT PRIMARY KEY, visited_at TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS custom_guides (id TEXT PRIMARY KEY, guide_id TEXT, guide_title TEXT, category TEXT, section_title TEXT, content TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT UNIQUE NOT NULL, username TEXT UNIQUE, nickname TEXT NOT NULL, bio TEXT, password_salt TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT DEFAULT 'USER', created_at TEXT)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS network_cache (cache_key TEXT PRIMARY KEY, payload_json TEXT NOT NULL, source_url TEXT, updated_at INTEGER NOT NULL)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS search_history (id INTEGER PRIMARY KEY AUTOINCREMENT, keyword TEXT UNIQUE NOT NULL, result_count INTEGER DEFAULT 0, searched_at TEXT NOT NULL)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS users (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT UNIQUE NOT NULL, username TEXT UNIQUE, " +
+                "nickname TEXT NOT NULL, bio TEXT, password_salt TEXT NOT NULL, password_hash TEXT NOT NULL, " +
+                "role TEXT DEFAULT 'USER', created_at TEXT)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS pickup_points (" +
+                "id TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL, spot_id TEXT, " +
+                "address TEXT NOT NULL, business_hours TEXT NOT NULL, contact_phone TEXT)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS favorites (" +
+                "spot_id TEXT PRIMARY KEY, user_id INTEGER DEFAULT 1, created_at INTEGER, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS cart (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER DEFAULT 1, product_id TEXT, title TEXT, " +
+                "spec TEXT, image TEXT, price INTEGER, count INTEGER, selected INTEGER, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS addresses (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER DEFAULT 1, receiver TEXT, phone TEXT, " +
+                "region TEXT, detail TEXT, tag TEXT, is_default INTEGER, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS shop_orders (" +
+                "order_no TEXT PRIMARY KEY, user_id INTEGER DEFAULT 1, receiver TEXT, phone TEXT, address TEXT, " +
+                "items_summary TEXT, cover_image TEXT, total_amount INTEGER, discount_amount INTEGER, " +
+                "status TEXT, pay_method TEXT, tracking_no TEXT, created_at TEXT, items_json TEXT, " +
+                "delivery_mode TEXT DEFAULT 'EXPRESS', pickup_point_id TEXT, pickup_point_name TEXT, " +
+                "pickup_address TEXT, pickup_code TEXT, pickup_slot TEXT, verified_at TEXT, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id), " +
+                "FOREIGN KEY(pickup_point_id) REFERENCES pickup_points(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS shop_order_items (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, order_no TEXT NOT NULL, product_id TEXT, title TEXT NOT NULL, " +
+                "spec TEXT, image TEXT, unit_price INTEGER NOT NULL, quantity INTEGER NOT NULL, " +
+                "FOREIGN KEY(order_no) REFERENCES shop_orders(order_no))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS pickup_verifications (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, order_no TEXT NOT NULL, pickup_point_id TEXT, " +
+                "pickup_code TEXT NOT NULL, verifier_note TEXT, verified_at TEXT NOT NULL, " +
+                "FOREIGN KEY(order_no) REFERENCES shop_orders(order_no), " +
+                "FOREIGN KEY(pickup_point_id) REFERENCES pickup_points(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS ticket_orders (" +
+                "id TEXT PRIMARY KEY, user_id INTEGER DEFAULT 1, spot_id TEXT, spot_name TEXT, visit_date TEXT, " +
+                "session_slot TEXT, ticket_type TEXT, count INTEGER, visitor_name TEXT, phone TEXT, " +
+                "id_card_masked TEXT, email TEXT, total_price INTEGER, status TEXT, created_at TEXT, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS trips (" +
+                "id TEXT PRIMARY KEY, user_id INTEGER DEFAULT 1, title TEXT, created_at TEXT, plan_json TEXT, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS expenses (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER DEFAULT 1, category TEXT, title TEXT, " +
+                "amount REAL, date TEXT, FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS packing_items (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER DEFAULT 1, name TEXT, category TEXT, " +
+                "checked INTEGER, related_product_id TEXT, FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS user_notes (" +
+                "id TEXT PRIMARY KEY, user_id INTEGER DEFAULT 1, title TEXT, author TEXT, avatar_tag TEXT, " +
+                "city TEXT, spot_id TEXT, category TEXT, cover TEXT, local_uri TEXT, likes INTEGER, " +
+                "comments_count INTEGER, date TEXT, tags_json TEXT, content TEXT, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS note_comments (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER DEFAULT 1, note_id TEXT, author TEXT, " +
+                "content TEXT, time TEXT, FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS liked_notes (" +
+                "note_id TEXT PRIMARY KEY, user_id INTEGER DEFAULT 1, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS footprints (" +
+                "spot_id TEXT PRIMARY KEY, user_id INTEGER DEFAULT 1, visited_at TEXT, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS custom_guides (" +
+                "id TEXT PRIMARY KEY, guide_id TEXT, guide_title TEXT, category TEXT, section_title TEXT, content TEXT)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS network_cache (" +
+                "cache_key TEXT PRIMARY KEY, payload_json TEXT NOT NULL, source_url TEXT, updated_at INTEGER NOT NULL)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS search_history (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, keyword TEXT UNIQUE NOT NULL, result_count INTEGER DEFAULT 0, searched_at TEXT NOT NULL)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS reviews (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER DEFAULT 1, target_type TEXT NOT NULL, " +
+                "target_id TEXT NOT NULL, order_ref TEXT, author TEXT NOT NULL, rating INTEGER NOT NULL, " +
+                "content TEXT NOT NULL, tags TEXT, created_at TEXT NOT NULL, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS user_coupons (" +
+                "id TEXT PRIMARY KEY, user_id INTEGER DEFAULT 1, title TEXT NOT NULL, threshold INTEGER NOT NULL, " +
+                "discount INTEGER NOT NULL, expire_date TEXT, desc TEXT, status TEXT DEFAULT 'AVAILABLE', " +
+                "claimed_at TEXT, used_order_no TEXT, used_at TEXT, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS ai_chat_messages (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER DEFAULT 1, session_id TEXT NOT NULL, " +
+                "is_user INTEGER NOT NULL, mode_tag TEXT, content TEXT NOT NULL, traces_json TEXT, " +
+                "plan_json TEXT, created_at TEXT NOT NULL, " +
+                "FOREIGN KEY(user_id) REFERENCES users(id))");
     }
 
     private void ensureDefaultUser(SQLiteDatabase db) {
@@ -53,8 +143,8 @@ public class RoamDbHelper extends SQLiteOpenHelper {
             ContentValues uv = new ContentValues();
             uv.put("phone", "13800138000");
             uv.put("username", "roamer");
-            uv.put("nickname", "山河漫游者");
-            uv.put("bio", "走遍华夏 34 省市的山川湖海");
+            uv.put("nickname", "山河旅人");
+            uv.put("bio", "探索山河湖海 · 记录每一程风景");
             uv.put("password_salt", salt);
             uv.put("password_hash", digest);
             uv.put("role", "USER");
@@ -64,17 +154,16 @@ public class RoamDbHelper extends SQLiteOpenHelper {
     }
 
     private void seedDefaults(SQLiteDatabase db) {
-        // Default shipping address
         ContentValues addr = new ContentValues();
-        addr.put("receiver", "林漫游");
+        addr.put("user_id", 1);
+        addr.put("receiver", "林知行");
         addr.put("phone", "13800138000");
         addr.put("region", "北京市海淀区");
-        addr.put("detail", "中关村南大街27号漫游大厦808室");
+        addr.put("detail", "中关村南大街27号山河大厦808室");
         addr.put("tag", "学校");
         addr.put("is_default", 1);
         db.insert("addresses", null, addr);
 
-        // Seed initial packing checklist
         String[][] pack = {
                 {"身份证 / 学生证（半价必备）", "证件", "0", ""},
                 {"高原医用便携氧气瓶", "高原装备", "0", "p_oxygen_can"},
@@ -85,6 +174,7 @@ public class RoamDbHelper extends SQLiteOpenHelper {
         };
         for (String[] p : pack) {
             ContentValues cv = new ContentValues();
+            cv.put("user_id", 1);
             cv.put("name", p[0]);
             cv.put("category", p[1]);
             cv.put("checked", Integer.parseInt(p[2]));
@@ -92,7 +182,6 @@ public class RoamDbHelper extends SQLiteOpenHelper {
             db.insert("packing_items", null, cv);
         }
 
-        // Seed initial travel expenses for DonutChart visualization
         Object[][] exps = {
                 {"交通", "往返高铁/机票", 860.0, "2026-12-01"},
                 {"住宿", "古城特色客栈 2 晚", 520.0, "2026-12-01"},
@@ -102,6 +191,7 @@ public class RoamDbHelper extends SQLiteOpenHelper {
         };
         for (Object[] e : exps) {
             ContentValues cv = new ContentValues();
+            cv.put("user_id", 1);
             cv.put("category", (String) e[0]);
             cv.put("title", (String) e[1]);
             cv.put("amount", (Double) e[2]);
@@ -109,19 +199,127 @@ public class RoamDbHelper extends SQLiteOpenHelper {
             db.insert("expenses", null, cv);
         }
 
-        // Seed 3 initial visited footprints so the Footprint Wall looks rich out-of-the-box
         String[] visited = {"gugong", "westlake", "xian"};
         for (String sid : visited) {
             ContentValues cv = new ContentValues();
             cv.put("spot_id", sid);
+            cv.put("user_id", 1);
             cv.put("visited_at", "2026-11-18");
             db.insert("footprints", null, cv);
+        }
+    }
+
+    private void seedV3Defaults(SQLiteDatabase db) {
+        if (countRows(db, "pickup_points") == 0) {
+            String[][] points = {
+                    {"pk_gugong", "故宫神武门文创驿站", "北京", "gugong", "北京市东城区景山前街4号神武门出口东侧文创屋", "08:30 - 18:00", "010-85007421"},
+                    {"pk_westlake", "西湖断桥风物自提点", "杭州", "westlake", "杭州市西湖区白堤东口文创服务亭 2 号窗", "09:00 - 20:00", "0571-87179617"},
+                    {"pk_xian", "西安大唐不夜城取货驿站", "西安", "terracotta", "西安市雁塔区慈恩路大唐不夜城步行街中段驿站", "09:30 - 22:00", "029-85512900"},
+                    {"pk_jiuzhaigou", "九寨沟游客中心服务柜", "阿坝", "jiuzhaigou", "阿坝州九寨沟县漳扎镇游客中心大厅东侧 3 号柜", "07:30 - 18:30", "0837-7739753"},
+                    {"pk_lijiang", "丽江古城四方街文创屋", "丽江", "lijiang", "丽江市古城区大研街道四方街北口花巷 12 号", "09:00 - 21:30", "0888-5121234"},
+                    {"pk_chengdu", "成都宽窄巷子蜀韵驿站", "成都", "sanxingdui", "成都市青羊区宽巷子东入口文创自提中心", "09:00 - 21:00", "028-86259233"}
+            };
+            for (String[] pt : points) {
+                ContentValues cv = new ContentValues();
+                cv.put("id", pt[0]);
+                cv.put("name", pt[1]);
+                cv.put("city", pt[2]);
+                cv.put("spot_id", pt[3]);
+                cv.put("address", pt[4]);
+                cv.put("business_hours", pt[5]);
+                cv.put("contact_phone", pt[6]);
+                db.insertWithOnConflict("pickup_points", null, cv, SQLiteDatabase.CONFLICT_IGNORE);
+            }
+        }
+
+        if (countRows(db, "user_coupons") == 0) {
+            Object[][] coupons = {
+                    {"cp_new_15", "新人文旅专享券", 99, 15, "2026-12-31", "商城全品类满 ¥99 立减 ¥15"},
+                    {"cp_culture_35", "山河文创满减券", 199, 35, "2026-12-31", "满 ¥199 减 ¥35，支持自提与快递订单"}
+            };
+            for (Object[] c : coupons) {
+                ContentValues cv = new ContentValues();
+                cv.put("id", (String) c[0]);
+                cv.put("user_id", 1);
+                cv.put("title", (String) c[1]);
+                cv.put("threshold", (Integer) c[2]);
+                cv.put("discount", (Integer) c[3]);
+                cv.put("expire_date", (String) c[4]);
+                cv.put("desc", (String) c[5]);
+                cv.put("status", "AVAILABLE");
+                cv.put("claimed_at", "2026-12-01 09:00");
+                db.insertWithOnConflict("user_coupons", null, cv, SQLiteDatabase.CONFLICT_IGNORE);
+            }
+        }
+
+        if (countRows(db, "reviews") == 0) {
+            Object[][] reviews = {
+                    {"SPOT", "gugong", "林知行", 5, "早上 8 点半从午门进几乎不用排队，中轴线雪景加朱红宫墙拍照绝美，语音讲解也非常清晰。", "风景绝美,服务贴心", "2026-11-28"},
+                    {"SPOT", "jiuzhaigou", "清风行者", 5, "五花海的水色真的名不虚传，建议早上先坐观光车上长海再一路往下步行栈道。", "高原必去,空气清冽", "2026-11-25"},
+                    {"SPOT", "westlake", "江南一隅", 5, "断桥傍晚散步很舒服，在西湖风物点顺便自提了明前龙井礼盒，不用提着重物逛一天。", "出片圣地,自提方便", "2026-12-02"},
+                    {"PRODUCT", "p_gugong_fan", "浅夏旅人", 5, "宣纸洒金加上红墙烫金细节很高级，选了神武门驿站见面自提，核验码一扫 10 秒取货！", "做工精致,自提超快", "2026-12-03"},
+                    {"PRODUCT", "p_westlake_tea", "宋韵寻茶", 5, "铁罐密封很严实，拆开就是干爽的豆香，明前嫩芽冲泡后清甜回甘，送长辈很有面子。", "茶香浓郁,性价比高", "2026-12-01"},
+                    {"PRODUCT", "p_oxygen_can", "川西自驾侠", 5, "去稻城亚丁海拔 4600 米全靠它续命，面罩一体化按压特别顺手，景区现场买贵一半。", "高原救星,出行必备", "2026-11-30"}
+            };
+            for (Object[] r : reviews) {
+                ContentValues cv = new ContentValues();
+                cv.put("user_id", 1);
+                cv.put("target_type", (String) r[0]);
+                cv.put("target_id", (String) r[1]);
+                cv.put("order_ref", "");
+                cv.put("author", (String) r[2]);
+                cv.put("rating", (Integer) r[3]);
+                cv.put("content", (String) r[4]);
+                cv.put("tags", (String) r[5]);
+                cv.put("created_at", (String) r[6]);
+                db.insert("reviews", null, cv);
+            }
+        }
+    }
+
+    private int countRows(SQLiteDatabase db, String table) {
+        try (Cursor c = db.rawQuery("SELECT COUNT(*) FROM " + table, null)) {
+            if (c.moveToFirst()) return c.getInt(0);
+        }
+        return 0;
+    }
+
+    private void ensureColumn(SQLiteDatabase db, String table, String columnName, String columnDef) {
+        boolean exists = false;
+        try (Cursor c = db.rawQuery("PRAGMA table_info(" + table + ")", null)) {
+            while (c.moveToNext()) {
+                if (columnName.equalsIgnoreCase(c.getString(1))) {
+                    exists = true;
+                    break;
+                }
+            }
+        }
+        if (!exists) {
+            db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + columnName + " " + columnDef);
         }
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         createTables(db);
+        if (oldVersion < 3) {
+            String[] userTables = {
+                    "favorites", "cart", "addresses", "shop_orders", "ticket_orders",
+                    "trips", "expenses", "packing_items", "user_notes", "note_comments",
+                    "liked_notes", "footprints"
+            };
+            for (String tbl : userTables) {
+                ensureColumn(db, tbl, "user_id", "INTEGER DEFAULT 1");
+            }
+            ensureColumn(db, "shop_orders", "delivery_mode", "TEXT DEFAULT 'EXPRESS'");
+            ensureColumn(db, "shop_orders", "pickup_point_id", "TEXT");
+            ensureColumn(db, "shop_orders", "pickup_point_name", "TEXT");
+            ensureColumn(db, "shop_orders", "pickup_address", "TEXT");
+            ensureColumn(db, "shop_orders", "pickup_code", "TEXT");
+            ensureColumn(db, "shop_orders", "pickup_slot", "TEXT");
+            ensureColumn(db, "shop_orders", "verified_at", "TEXT");
+        }
         ensureDefaultUser(db);
+        seedV3Defaults(db);
     }
 }

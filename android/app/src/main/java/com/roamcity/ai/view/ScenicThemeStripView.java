@@ -58,25 +58,33 @@ public class ScenicThemeStripView extends HorizontalScrollView {
             card.setCardElevation(dp(1));
             boolean active = t.id.equals(activeId);
             card.setStrokeWidth(active ? dp(2.2f) : dp(1));
-            card.setStrokeColor(active ? t.accent : 0x33FFFFFF);
+            card.setStrokeColor(active ? t.accent : (t.isNativeStyle ? 0xFFCBD5E1 : 0x33FFFFFF));
 
             FrameLayout inner = new FrameLayout(ctx);
-            ImageView iv = new ImageView(ctx);
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            if (!isInEditMode()) {
-                ImageLoader.load(ctx, "file:///android_asset/scenes/" + t.sceneFile, iv);
+            if (t.isNativeStyle) {
+                View bg = new View(ctx);
+                bg.setBackgroundColor(ScenicThemeManager.isDarkMode(ctx) ? 0xFF1E293B : 0xFFF8FAFC);
+                inner.addView(bg, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
             } else {
-                iv.setBackgroundColor(t.primary);
-            }
-            inner.addView(iv, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+                ImageView iv = new ImageView(ctx);
+                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                if (!isInEditMode()) {
+                    ImageLoader.load(ctx, "file:///android_asset/scenes/" + t.sceneFile, iv);
+                } else {
+                    iv.setBackgroundColor(t.primary);
+                }
+                inner.addView(iv, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
-            View scrim = new View(ctx);
-            scrim.setBackgroundColor(t.headerScrim);
-            inner.addView(scrim, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+                View scrim = new View(ctx);
+                scrim.setBackgroundColor(t.headerScrim);
+                inner.addView(scrim, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+            }
 
             TextView label = new TextView(ctx);
             label.setText((active ? "✓ " : "") + t.name);
-            label.setTextColor(Color.WHITE);
+            label.setTextColor(t.isNativeStyle
+                    ? (ScenicThemeManager.isDarkMode(ctx) ? Color.WHITE : 0xFF0F172A)
+                    : Color.WHITE);
             label.setTextSize(11.5f);
             label.getPaint().setFakeBoldText(true);
             label.setGravity(Gravity.CENTER);
@@ -99,7 +107,7 @@ public class ScenicThemeStripView extends HorizontalScrollView {
             ScenicThemeManager.ScenicTheme t = items.get(i);
             boolean active = t.id.equals(activeId);
             card.setStrokeWidth(active ? dp(2.2f) : dp(1));
-            card.setStrokeColor(active ? t.accent : 0x33FFFFFF);
+            card.setStrokeColor(active ? t.accent : (t.isNativeStyle ? 0xFFCBD5E1 : 0x33FFFFFF));
             Object tag = card.getTag();
             if (tag instanceof TextView) {
                 ((TextView) tag).setText((active ? "✓ " : "") + t.name);
