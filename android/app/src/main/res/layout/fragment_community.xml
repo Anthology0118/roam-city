@@ -32,7 +32,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="真实旅记 · 精选避坑攻略 · 226座地标超清画廊"
+                android:text="真实旅记 · 精选避坑攻略 · 766座地标超清画廊"
                 android:textColor="@color/text_tertiary"
                 android:textSize="12sp" />
 
@@ -64,7 +64,7 @@
                     app:scenicBadge="超清图集"
                     app:scenicCompact="true"
                     app:scenicImage="jiuzhaigou.webp"
-                    app:scenicSubtitle="226 地标高清摄影"
+                    app:scenicSubtitle="766 地标高清摄影"
                     app:scenicTitle="🖼️ 山河摄影画廊" />
             </LinearLayout>
         </LinearLayout>

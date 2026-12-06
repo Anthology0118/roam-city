@@ -73,7 +73,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="锦绣山河 226 处精选实景地标"
+                            android:text="锦绣山河 766 处精选实景地标"
                             android:textColor="#E2E8F0"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -112,7 +112,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="搜索城市、226处景点、攻略或文创好物..."
+                        android:text="搜索城市、766处景点、攻略或文创好物..."
                         android:textColor="#E2E8F0"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -141,7 +141,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="全部 (226)" />
+                    android:text="全部 (766)" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipNature"
@@ -287,7 +287,7 @@
                             app:scenicBadge="摄影"
                             app:scenicCompact="true"
                             app:scenicImage="jiuzhaigou.webp"
-                            app:scenicSubtitle="226超清图"
+                            app:scenicSubtitle="766+全景图"
                             app:scenicTitle="山河画廊" />
 
                         <com.roamcity.ai.view.ScenicButtonView
@@ -399,6 +399,13 @@
                             android:text="江浙沪" />
 
                         <com.google.android.material.chip.Chip
+                            android:id="@+id/chipRegCentral"
+                            style="@style/RoamChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="华中湘鄂" />
+
+                        <com.google.android.material.chip.Chip
                             android:id="@+id/chipRegChuanYu"
                             style="@style/RoamChip"
                             android:layout_width="wrap_content"
@@ -480,7 +487,7 @@
                         android:background="@drawable/bg_btn_primary"
                         android:gravity="center"
                         android:paddingHorizontal="18dp"
-                        android:text="查看全部 226 处景点"
+                        android:text="查看全部 766 处景点"
                         android:textColor="@android:color/white"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />

@@ -439,20 +439,27 @@ function rebuildDynamic() {
     }
   });
 
+  const bgSpots: Array<{
+    kind: "spot";
+    id: string;
+    name: string;
+    city: string;
+    price: number;
+    elev: number;
+    climate: string;
+    wx: number;
+    wz: number;
+    wy: number;
+  }> = [];
+
   spotsData.forEach((s) => {
     if (activeIds.has(s.id)) return;
     const pt = projection([s.lng, s.lat]);
     if (!pt) return;
     const [wx, wz] = toWorldXZ(pt);
     const wy = getSpotWorldY(s.lng, s.lat);
-    const h = 0.72;
-    const pillar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.07, 0.11, h, 8),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.35 })
-    );
-    pillar.position.set(wx, wy + h / 2, wz);
     const elev = sampleChinaElevationMeters(s.lng, s.lat);
-    pillar.userData = {
+    bgSpots.push({
       kind: "spot",
       id: s.id,
       name: s.name,
@@ -462,17 +469,37 @@ function rebuildDynamic() {
       climate: classifyChinaClimate(s.lng, s.lat, elev).label,
       wx,
       wz,
-    };
-    dynamicGroup.add(pillar);
-
-    const cap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.20, 10, 10),
-      new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.4 })
-    );
-    cap.position.set(wx, wy + h + 0.16, wz);
-    cap.userData = pillar.userData;
-    dynamicGroup.add(cap);
+      wy,
+    });
   });
+
+  if (bgSpots.length > 0) {
+    const h = 0.68;
+    const pillarGeo = new THREE.CylinderGeometry(0.065, 0.10, h, 8);
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.35 });
+    const capGeo = new THREE.SphereGeometry(0.18, 8, 8);
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.4 });
+
+    const pillarInst = new THREE.InstancedMesh(pillarGeo, pillarMat, bgSpots.length);
+    const capInst = new THREE.InstancedMesh(capGeo, capMat, bgSpots.length);
+    const dummy = new THREE.Object3D();
+
+    bgSpots.forEach((b, idx) => {
+      dummy.position.set(b.wx, b.wy + h / 2, b.wz);
+      dummy.updateMatrix();
+      pillarInst.setMatrixAt(idx, dummy.matrix);
+
+      dummy.position.set(b.wx, b.wy + h + 0.15, b.wz);
+      dummy.updateMatrix();
+      capInst.setMatrixAt(idx, dummy.matrix);
+    });
+    pillarInst.instanceMatrix.needsUpdate = true;
+    capInst.instanceMatrix.needsUpdate = true;
+    pillarInst.userData = { kind: "spot_instanced", items: bgSpots };
+    capInst.userData = { kind: "spot_instanced", items: bgSpots };
+    dynamicGroup.add(pillarInst);
+    dynamicGroup.add(capInst);
+  }
 
   if (showLabels) {
     for (const feat of chinaGeoJson.features) {
@@ -511,9 +538,19 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   raycaster.setFromCamera(pointer, camera);
 
   const hits = raycaster.intersectObjects(dynamicGroup.children, true);
-  const spotHit = hits.find((h) => h.object.userData?.kind === "spot");
-  if (spotHit) {
-    const d = spotHit.object.userData;
+  let d: Record<string, any> | null = null;
+  for (const h of hits) {
+    const ud = h.object.userData as any;
+    if (ud?.kind === "spot") {
+      d = ud;
+      break;
+    }
+    if (ud?.kind === "spot_instanced" && typeof h.instanceId === "number" && Array.isArray(ud.items)) {
+      d = ud.items[h.instanceId] || null;
+      if (d) break;
+    }
+  }
+  if (d) {
     flyTarget = {
       target: new THREE.Vector3(d.wx * 0.45, 2.2, d.wz * 0.45),
       camPos: new THREE.Vector3(d.wx * 0.55 + 2, 48, d.wz * 0.55 + 45),

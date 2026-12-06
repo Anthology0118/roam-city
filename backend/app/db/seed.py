@@ -1055,6 +1055,10 @@ _EXTRA_SPOTS_PATH = Path(__file__).with_name("spots_extra.json")
 if _EXTRA_SPOTS_PATH.exists():
     SEED_SPOTS.extend(json.loads(_EXTRA_SPOTS_PATH.read_text(encoding="utf-8")))
 
+_EXTRA_GUIDES_PATH = Path(__file__).with_name("guides_extra.json")
+if _EXTRA_GUIDES_PATH.exists():
+    SEED_CHUNKS.extend(json.loads(_EXTRA_GUIDES_PATH.read_text(encoding="utf-8")))
+
 _GALLERIES_PATH = Path(__file__).with_name("spot_galleries.json")
 
 

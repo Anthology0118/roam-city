@@ -19,6 +19,7 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
   const [onlyFavs, setOnlyFavs] = useState(false);
   const [onlyFree, setOnlyFree] = useState(false);
   const [sortBy, setSortBy] = useState<SortBy>("default");
+  const [visibleCount, setVisibleCount] = useState(36);
   const [selected, setSelected] = useState<Spot | null>(null);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -56,6 +57,10 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
       return 0;
     });
 
+  useEffect(() => {
+    setVisibleCount(36);
+  }, [cat, kw, onlyFavs, onlyFree, sortBy]);
+
   const selectedPhotos = selected
     ? selected.gallery && selected.gallery.length > 0
       ? selected.gallery
@@ -85,9 +90,9 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div className="hero-banner">
-        <h1>中国 {spots.length || 226} 大精选实景地标与心愿单检索</h1>
+        <h1>中国 {spots.length || 766} 大精选实景地标与心愿单检索</h1>
         <p>
-          全站接入 {spots.length || 226} 处全国 34 省市高清实景摄影，支持多维分类、关键词防抖检索、免费景区过滤、心愿单云端同步与一键定位 Three.js 3D 中国沙盘。
+          全站接入 {spots.length || 766} 处全国 34 省市高清实景摄影与每景三视角多图画廊，支持多维分类、关键词防抖检索、免费景区过滤、心愿单云端同步与一键定位 Three.js 3D 中国沙盘。
         </p>
       </div>
 
@@ -136,7 +141,7 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
       {loading && <p style={{ color: "var(--ink-soft)" }}>正在从后端检索景点...</p>}
 
       <div className="card-grid">
-        {visibleSpots.map((s) => {
+        {visibleSpots.slice(0, visibleCount).map((s) => {
           const liked = favIds.includes(s.id);
           return (
             <article className="spot-card" key={s.id}>
@@ -216,6 +221,25 @@ export function ScenicExplorer({ onBookSpot, onLocateSpot }: Props) {
           );
         })}
       </div>
+
+      {visibleCount < visibleSpots.length && (
+        <div style={{ display: "flex", justifyContent: "center", gap: 12, paddingTop: 4 }}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => setVisibleCount((c) => c + 48)}
+          >
+            加载更多景点（当前 {Math.min(visibleCount, visibleSpots.length)} / {visibleSpots.length} 处）
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => setVisibleCount(visibleSpots.length)}
+          >
+            展开全部 {visibleSpots.length} 处
+          </button>
+        </div>
+      )}
 
       {selected && (
         <div className="modal-backdrop" onClick={() => setSelected(null)}>

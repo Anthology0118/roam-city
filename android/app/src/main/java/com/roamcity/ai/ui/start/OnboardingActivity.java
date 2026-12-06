@@ -24,7 +24,7 @@ public class OnboardingActivity extends AppCompatActivity {
     private ActivityOnboardingBinding binding;
 
     private static final String[][] PAGES = {
-            {"file:///android_asset/scenes/jiuzhaigou.webp", "226 处华夏实景地标", "智能行程规划 · 顺路不绕弯", "对话即可秒级生成顺路行程，融合精选避坑攻略与便捷门票预约。"},
+            {"file:///android_asset/scenes/jiuzhaigou.webp", "766 处华夏实景地标", "智能行程规划 · 顺路不绕弯", "对话即可秒级生成顺路行程，融合精选避坑攻略与便捷门票预约。"},
             {"file:///android_asset/scenes/everest.webp", "全国 34 省 3D 立体沙盘", "立体浮雕地形 · 漫游全览", "青藏高原、天山与东部平原真实海拔起伏，航线动画串联每一段山河旅途。"},
             {"file:///android_asset/scenes/gugong.webp", "风物严选好物 & 足迹账本", "文创特产 · 一站式闭环", "博物馆联名文创、地道特产与高原户外装备一键加购，记录每一次山海消费与足迹。"}
     };

@@ -13,10 +13,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
+import com.roamcity.ai.algo.HybridRagEngine;
 import com.roamcity.ai.algo.LocalAiPlanner;
 import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.data.model.ChatMessage;
+import com.roamcity.ai.data.model.GuideChunk;
 import com.roamcity.ai.data.model.ItineraryPlan;
+import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.data.model.TicketOrder;
 import com.roamcity.ai.security.AuthManager;
@@ -599,10 +602,29 @@ public class ApiClient {
                 if (!cancelled.get()) cb.onStatus("正在匹配全国地标并连接大模型...");
             });
             ChatMessage offlineDraft = LocalAiPlanner.planOffline(query, repo.getAllSpots(), repo.getAllGuides());
+            List<Spot> matchedSpots = LocalAiPlanner.findTopRelevantSpots(query, repo.getAllSpots(), 8);
+            List<GuideChunk> ragGuides = HybridRagEngine.search(repo.getAllGuides(), query, "hybrid", 3);
             boolean emitPlan = isRoutePlanningQuery(query) && offlineDraft.plan != null && offlineDraft.plan.days != null && !offlineDraft.plan.days.isEmpty();
 
             StringBuilder ctxInfo = new StringBuilder();
             ctxInfo.append("你是「山河行」旅行 App 的专业旅行助手，语气亲切实用，使用清晰的 Markdown 排版（避免使用程序员术语）。\n");
+            if (!matchedSpots.isEmpty()) {
+                ctxInfo.append("本地景点知识库匹配结果（全库 ").append(repo.getAllSpots().size()).append(" 处，供优先准确引用）：\n");
+                for (Spot sp : matchedSpots) {
+                    ctxInfo.append("- ").append(sp.name).append("（").append(sp.city)
+                            .append(" · ").append(sp.category)
+                            .append(" · ").append(sp.price == 0 ? "免费" : "门票¥" + sp.price)
+                            .append("）：").append(sp.description).append("\n");
+                }
+            }
+            if (!ragGuides.isEmpty()) {
+                ctxInfo.append("本地避坑与实用攻略参考（请结合给出实用建议）：\n");
+                for (int i = 0; i < ragGuides.size(); i++) {
+                    GuideChunk g = ragGuides.get(i);
+                    ctxInfo.append("- [").append(i + 1).append("] ").append(g.guide_title)
+                            .append(" · ").append(g.section_title).append("：").append(g.content).append("\n");
+                }
+            }
             if (emitPlan) {
                 ctxInfo.append("系统已为该用户筛选并排好了一条顺路候选方案（可引导用户点击下方按钮进入 3D 沙盘或预订门票），供你参考完善建议：\n");
                 for (ItineraryPlan.DayPlan dp : offlineDraft.plan.days) {

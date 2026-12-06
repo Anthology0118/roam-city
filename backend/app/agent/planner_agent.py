@@ -21,6 +21,8 @@ REGION_PROVINCES: dict[str, tuple[str, ...]] = {
     "东北": ("黑龙江", "吉林", "辽宁"),
     "华南": ("海南", "广东", "广西"),
     "华北": ("北京", "天津", "河北", "山西", "内蒙古"),
+    "华中": ("湖北", "湖南", "河南", "江西"),
+    "港澳台": ("香港", "澳门", "台湾"),
 }
 
 STOP_TOKENS = {
@@ -298,6 +300,33 @@ def _to_node(s: Spot) -> SpotNode:
     )
 
 
+def _score_spot_relevance(spot: Spot, keyword: str = "", keywords: list[str] | None = None) -> int:
+    score = 0
+    terms = []
+    if keyword and keyword.strip():
+        terms.append(keyword.strip().lower())
+    for k in keywords or []:
+        kk = k.strip().lower()
+        if kk and kk not in terms:
+            terms.append(kk)
+    if not terms:
+        return 0
+    name_l = spot.name.lower()
+    city_l = spot.city.lower()
+    tags_l = (spot.tags_json or "").lower()
+    desc_l = spot.description.lower()
+    for t in terms:
+        if t in name_l:
+            score += 10
+        if t in city_l:
+            score += 8
+        if t in tags_l:
+            score += 4
+        if t in desc_l:
+            score += 2
+    return score
+
+
 def _filter_spots(
     all_spots: list[Spot],
     category: str | None = None,
@@ -331,6 +360,7 @@ def _filter_spots(
             continue
         hits.append(s)
 
+    hits.sort(key=lambda x: (-_score_spot_relevance(x, keyword, keywords), -x.rating, x.price))
     return hits
 
 
@@ -397,7 +427,7 @@ async def _exec_tool(
                 "duration_hours": s.duration_hours,
                 "daily_stock": s.daily_stock,
             }
-            for s in sorted(hits, key=lambda x: (-x.rating, x.price))[:14]
+            for s in hits[:14]
         ]
         return {"matched": len(hits), "spots": serialized}, effects
 
@@ -785,7 +815,7 @@ async def stream_travel_agent(
             if start_obj and (intent["budget"] is None or start_obj.price <= intent["budget"]):
                 matched = [start_obj] + matched
 
-        matched = sorted(matched, key=lambda x: (-x.rating, x.price))
+        matched.sort(key=lambda x: (-_score_spot_relevance(x, "", intent["keywords"]), -x.rating, x.price))
         search_ms = int((time.perf_counter() - t_search) * 1000)
         yield _sse(
             "tool_result",

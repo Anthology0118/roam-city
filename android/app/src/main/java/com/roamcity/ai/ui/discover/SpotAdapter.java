@@ -75,7 +75,7 @@ public class SpotAdapter extends RecyclerView.Adapter<SpotAdapter.Holder> {
                 : (s.views + "逛过");
         h.tvViews.setText(viewsTxt);
         h.tvPrice.setText(s.price == 0 ? "免费开放" : "¥" + s.price + " 起");
-        h.tvDuration.setText(s.duration_hours + "h");
+        h.tvDuration.setText(s.duration_hours + "h · " + s.getAssetGalleryUris().size() + "图");
 
         boolean liked = favIds.contains(s.id);
         h.ivFav.setImageResource(liked ? R.drawable.ic_heart_filled : R.drawable.ic_heart_outline);

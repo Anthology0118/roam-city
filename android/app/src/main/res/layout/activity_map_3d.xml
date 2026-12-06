@@ -45,7 +45,7 @@
                 android:maxLines="1"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="7dp"
-                android:text="中国 3D 三级阶梯地形沙盘 · 226 地标"
+                android:text="中国 3D 三级阶梯地形沙盘 · 766 地标"
                 android:textColor="@android:color/white"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -375,7 +375,7 @@
             android:layout_marginTop="10dp"
             android:lineSpacingExtra="4dp"
             android:maxLines="8"
-            android:text="上拉面板可自由组合全国 226 地标并查看高铁/航班跨城预估，一键在 3D 沙盘绘制飞线弧光。"
+            android:text="上拉面板可自由组合全国 766 地标并查看高铁/航班跨城预估，一键在 3D 沙盘绘制飞线弧光。"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 

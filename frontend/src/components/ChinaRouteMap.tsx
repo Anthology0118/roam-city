@@ -491,14 +491,25 @@ export function ChinaRouteMap({
       }
     }
 
+    function extractSpotHitData(hits: THREE.Intersection[]) {
+      for (const h of hits) {
+        const ud = h.object.userData;
+        if (ud?.kind === "spot") return ud;
+        if (ud?.kind === "spot_instanced" && typeof h.instanceId === "number" && Array.isArray(ud.items)) {
+          const item = ud.items[h.instanceId];
+          if (item) return item;
+        }
+      }
+      return null;
+    }
+
     function onPointerMove(e: PointerEvent) {
       updatePointer(e);
       raycaster.setFromCamera(pointer, camera);
 
       const spotHits = raycaster.intersectObjects(dynamicGroup.children, true);
-      const hitSpotObj = spotHits.find((h) => h.object.userData?.kind === "spot");
-      if (hitSpotObj) {
-        const d = hitSpotObj.object.userData;
+      const d = extractSpotHitData(spotHits);
+      if (d) {
         renderer.domElement.style.cursor = "pointer";
         setHoverStop({
           id: d.spotId,
@@ -550,9 +561,8 @@ export function ChinaRouteMap({
       updatePointer(e);
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(dynamicGroup.children, true);
-      const hitSpot = hits.find((h) => h.object.userData?.kind === "spot");
-      if (hitSpot) {
-        const d = hitSpot.object.userData;
+      const d = extractSpotHitData(hits);
+      if (d) {
         // Smooth camera fly-to focus around clicked spot
         if (typeof d.wx === "number" && typeof d.wz === "number") {
           const target = new THREE.Vector3(d.wx * 0.45, 2.4, d.wz * 0.45);
@@ -789,6 +799,22 @@ export function ChinaRouteMap({
     const selectedSet = new Set(selectedSpotIds);
     const spotMap = new Map(spots.map((s) => [s.id, s]));
 
+    type BgSpotMeta = {
+      kind: "spot";
+      planned: false;
+      spotId: string;
+      name: string;
+      city: string;
+      price: number;
+      elevMeters: number;
+      climateLabel: string;
+      scene: string;
+      wx: number;
+      wz: number;
+      baseY: number;
+    };
+    const bgSpotMetas: BgSpotMeta[] = [];
+
     spots.forEach((s) => {
       if (activeIds.has(s.id)) return;
       const pt = projection([s.lng, s.lat]);
@@ -799,12 +825,30 @@ export function ChinaRouteMap({
       const baseY = getSpotWorldY(s.lng, s.lat);
       const isSel = selectedSet.has(s.id);
 
-      const h = isSel ? 2.3 : 1.05;
+      if (!isSel) {
+        bgSpotMetas.push({
+          kind: "spot",
+          planned: false,
+          spotId: s.id,
+          name: s.name,
+          city: s.city,
+          price: s.price,
+          elevMeters,
+          climateLabel,
+          scene: s.scene,
+          wx,
+          wz,
+          baseY,
+        });
+        return;
+      }
+
+      const h = 2.3;
       const pillar = new THREE.Mesh(
-        new THREE.CylinderGeometry(isSel ? 0.32 : 0.19, isSel ? 0.42 : 0.26, h, 16),
+        new THREE.CylinderGeometry(0.32, 0.42, h, 16),
         new THREE.MeshStandardMaterial({
-          color: isSel ? 0xf97316 : 0x2dd4bf,
-          emissive: isSel ? 0xc2410c : 0x0f766e,
+          color: 0xf97316,
+          emissive: 0xc2410c,
           emissiveIntensity: 0.55,
           roughness: 0.25,
         })
@@ -826,10 +870,10 @@ export function ChinaRouteMap({
       dynamicGroup.add(pillar);
 
       const cap = new THREE.Mesh(
-        new THREE.OctahedronGeometry(isSel ? 0.52 : 0.34, 0),
+        new THREE.OctahedronGeometry(0.52, 0),
         new THREE.MeshStandardMaterial({
-          color: isSel ? 0xfed7aa : 0x99f6e4,
-          emissive: isSel ? 0xf97316 : 0x14b8a6,
+          color: 0xfed7aa,
+          emissive: 0xf97316,
           emissiveIntensity: 0.45,
           roughness: 0.15,
         })
@@ -837,8 +881,47 @@ export function ChinaRouteMap({
       cap.position.set(wx, baseY + h + 0.22, wz);
       cap.userData = pillar.userData;
       dynamicGroup.add(cap);
-      if (isSel) refs.crystals.push(cap);
+      refs.crystals.push(cap);
     });
+
+    // Instanced batch rendering for 700+ unselected national landmarks (2 draw calls total)
+    if (bgSpotMetas.length > 0) {
+      const bgH = 0.96;
+      const bgPillarGeo = new THREE.CylinderGeometry(0.16, 0.22, bgH, 10);
+      const bgPillarMat = new THREE.MeshStandardMaterial({
+        color: 0x2dd4bf,
+        emissive: 0x0f766e,
+        emissiveIntensity: 0.52,
+        roughness: 0.28,
+      });
+      const bgCapGeo = new THREE.OctahedronGeometry(0.29, 0);
+      const bgCapMat = new THREE.MeshStandardMaterial({
+        color: 0x99f6e4,
+        emissive: 0x14b8a6,
+        emissiveIntensity: 0.42,
+        roughness: 0.18,
+      });
+
+      const pillarInst = new THREE.InstancedMesh(bgPillarGeo, bgPillarMat, bgSpotMetas.length);
+      const capInst = new THREE.InstancedMesh(bgCapGeo, bgCapMat, bgSpotMetas.length);
+      const dummy = new THREE.Object3D();
+
+      bgSpotMetas.forEach((m, idx) => {
+        dummy.position.set(m.wx, m.baseY + bgH / 2, m.wz);
+        dummy.updateMatrix();
+        pillarInst.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(m.wx, m.baseY + bgH + 0.2, m.wz);
+        dummy.updateMatrix();
+        capInst.setMatrixAt(idx, dummy.matrix);
+      });
+      pillarInst.instanceMatrix.needsUpdate = true;
+      capInst.instanceMatrix.needsUpdate = true;
+      pillarInst.userData = { kind: "spot_instanced", items: bgSpotMetas };
+      capInst.userData = { kind: "spot_instanced", items: bgSpotMetas };
+      dynamicGroup.add(pillarInst);
+      dynamicGroup.add(capInst);
+    }
 
     orderedStops.forEach((st) => {
       const h = 3.15;

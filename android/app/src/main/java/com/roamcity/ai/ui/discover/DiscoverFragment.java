@@ -84,7 +84,7 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             {"guilin", "banner_guilin.webp", "山水画卷 · 桂林漓江", "漓江晨雾喀斯特峰林", "舟行碧波水墨画境，体验离线导览与实景打卡"},
             {"daocheng", "banner_daocheng.webp", "雪域高原 · 稻城亚丁", "神山日照金山与牛奶海", "打开 3D 立体地形沙盘，提前掌握高海拔装备"},
             {"westlake", "banner_westlake.webp", "江南烟雨 · 杭州西湖", "断桥春晓与湖山暮色", "漫步白堤品明前龙井，断桥风物驿站核验自提"},
-            {"kanas", "banner_kanas.webp", "大美北疆 · 喀纳斯秋色", "神仙湾金色白桦与碧湾", "收藏心愿目的地，畅游全国 226 处精选山河地标"}
+            {"kanas", "banner_kanas.webp", "大美北疆 · 喀纳斯秋色", "神仙湾金色白桦与碧湾", "收藏心愿目的地，畅游全国 766 处精选山河地标"}
     };
 
     @Nullable
@@ -100,6 +100,7 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
         super.onViewCreated(view, savedInstanceState);
 
         setupBanner();
+        updateCategoryChipCounts();
         adapter = new SpotAdapter(requireContext(), new SpotAdapter.Listener() {
             @Override
             public void onSpotClick(Spot spot, View sharedImage) {
@@ -146,6 +147,7 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
         binding.chipGroupRegion.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == R.id.chipRegBeijing) activeRegion = "北京";
             else if (checkedId == R.id.chipRegJiangZhe) activeRegion = "江浙沪";
+            else if (checkedId == R.id.chipRegCentral) activeRegion = "华中湘鄂";
             else if (checkedId == R.id.chipRegChuanYu) activeRegion = "川渝";
             else if (checkedId == R.id.chipRegYunnan) activeRegion = "云南";
             else if (checkedId == R.id.chipRegNorthWest) activeRegion = "西北";
@@ -407,22 +409,41 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             case "北京":
                 return c.contains("北京");
             case "江浙沪":
-                return containsAny(c, "杭州", "苏州", "南京", "上海", "浙江", "江苏", "桐乡", "湖州", "昆山", "嘉兴", "舟山", "扬州", "无锡", "温州", "台州", "衢州", "绍兴", "宁波");
+                return containsAny(c, "杭州", "苏州", "南京", "上海", "浙江", "江苏", "安徽", "合肥", "黄山", "宣城", "池州", "安庆", "桐城", "滁州", "淮南", "亳州", "芜湖", "马鞍山", "铜陵", "桐乡", "湖州", "昆山", "嘉兴", "舟山", "扬州", "无锡", "温州", "台州", "衢州", "绍兴", "宁波", "镇江", "常州", "连云港", "南通", "徐州", "泰州", "宜兴", "盐城", "淮安", "丽水", "金华");
+            case "华中湘鄂":
+                return containsAny(c, "湖北", "武汉", "宜昌", "襄阳", "荆州", "神农架", "十堰", "随州", "咸宁", "荆门", "黄冈", "恩施", "湖南", "长沙", "张家界", "湘西", "岳阳", "湘潭", "怀化", "邵阳", "常德", "永州", "衡阳", "娄底", "郴州", "江西", "南昌", "九江", "景德镇", "上饶", "吉安", "鹰潭", "赣州", "宜春", "萍乡", "河南", "洛阳", "郑州", "焦作", "开封", "安阳", "新乡", "三门峡", "商丘", "许昌", "南阳");
             case "川渝":
-                return containsAny(c, "成都", "四川", "重庆", "阿坝", "甘孜", "乐山", "德阳", "南充", "酉阳", "奉节");
+                return containsAny(c, "成都", "四川", "重庆", "阿坝", "甘孜", "乐山", "德阳", "绵阳", "广元", "宜宾", "自贡", "雅安", "眉山", "凉山", "南充", "酉阳", "奉节", "云阳", "江津", "武隆");
             case "云南":
-                return containsAny(c, "云南", "丽江", "大理", "昆明", "迪庆", "西双版纳", "红河", "文山", "玉溪", "保山", "腾冲");
+                return containsAny(c, "云南", "丽江", "大理", "昆明", "迪庆", "西双版纳", "红河", "文山", "玉溪", "保山", "腾冲", "普洱", "曲靖", "德宏", "怒江", "贵州", "贵阳", "安顺", "荔波", "黔南", "黔东南", "黔西南", "毕节", "铜仁", "遵义", "六盘水");
             case "西北":
-                return containsAny(c, "陕西", "西安", "渭南", "延安", "甘肃", "敦煌", "张掖", "嘉峪关", "天水", "甘南", "青海", "海西", "青海海南", "新疆", "喀什", "阿勒泰", "博尔塔拉", "伊犁", "吐鲁番", "昌吉", "克拉玛依", "宁夏", "中卫");
+                return containsAny(c, "陕西", "西安", "渭南", "延安", "宝鸡", "韩城", "商洛", "榆林", "甘肃", "敦煌", "张掖", "嘉峪关", "天水", "甘南", "兰州", "临夏", "武威", "定西", "青海", "海西", "海北", "黄南", "西宁", "青海海南", "新疆", "喀什", "阿勒泰", "博尔塔拉", "伊犁", "吐鲁番", "昌吉", "克拉玛依", "乌鲁木齐", "克孜勒苏", "巴音郭楞", "阿克苏", "和田", "宁夏", "中卫", "银川", "石嘴山");
             case "西藏":
-                return containsAny(c, "西藏", "拉萨", "山南", "日喀则", "林芝");
+                return containsAny(c, "西藏", "拉萨", "山南", "日喀则", "林芝", "阿里", "昌都", "那曲");
             case "两广海岛":
-                return containsAny(c, "海南", "三亚", "万宁", "陵水", "广东", "广州", "深圳", "汕头", "江门", "珠海", "惠州", "阳江", "韶关", "肇庆", "潮州", "广西", "桂林", "北海", "崇左", "贺州", "福建", "厦门", "福州", "南平", "漳州", "莆田", "宁德", "台湾", "台北", "南投", "屏东", "香港", "澳门");
+                return containsAny(c, "海南", "三亚", "万宁", "陵水", "海口", "保亭", "琼海", "文昌", "昌江", "广东", "广州", "深圳", "汕头", "江门", "珠海", "惠州", "阳江", "韶关", "肇庆", "潮州", "佛山", "梅州", "湛江", "汕尾", "东莞", "清远", "广西", "桂林", "北海", "崇左", "贺州", "南宁", "百色", "柳州", "钦州", "河池", "福建", "厦门", "福州", "南平", "漳州", "莆田", "宁德", "泉州", "龙岩", "三明", "台湾", "台北", "新北", "花莲", "嘉义", "台中", "台东", "高雄", "宜兰", "南投", "屏东", "香港", "澳门");
             case "东北华北":
-                return containsAny(c, "黑龙江", "哈尔滨", "牡丹江", "黑河", "漠河", "大兴安岭", "吉林", "延边", "辽宁", "大连", "沈阳", "盘锦", "内蒙古", "呼伦贝尔", "兴安盟", "河北", "承德", "秦皇岛", "山西", "晋中", "大同", "临汾", "忻州", "山东", "泰安", "青岛", "威海", "济宁", "济南", "烟台", "枣庄", "日照", "河南", "洛阳", "郑州", "焦作", "开封");
+                return containsAny(c, "黑龙江", "哈尔滨", "牡丹江", "黑河", "漠河", "大兴安岭", "佳木斯", "伊春", "齐齐哈尔", "吉林", "延边", "长春", "通化", "松原", "辽宁", "大连", "沈阳", "盘锦", "本溪", "丹东", "鞍山", "葫芦岛", "锦州", "内蒙古", "呼伦贝尔", "兴安盟", "赤峰", "鄂尔多斯", "呼和浩特", "乌兰察布", "河北", "承德", "秦皇岛", "雄安", "保定", "石家庄", "邯郸", "张家口", "唐山", "天津", "山西", "晋中", "大同", "临汾", "忻州", "太原", "朔州", "运城", "晋城", "吕梁", "山东", "泰安", "青岛", "威海", "济宁", "济南", "烟台", "枣庄", "日照", "潍坊", "临沂", "淄博", "东营", "菏泽");
             default:
                 return true;
         }
+    }
+
+    private void updateCategoryChipCounts() {
+        List<Spot> all = repo.getAllSpots();
+        int nNat = 0, nHis = 0, nTown = 0, nSea = 0;
+        for (Spot s : all) {
+            if ("自然山水".equals(s.category)) nNat++;
+            else if ("人文历史".equals(s.category)) nHis++;
+            else if ("古城古镇".equals(s.category)) nTown++;
+            else if ("海岛海滨".equals(s.category)) nSea++;
+        }
+        binding.chipAll.setText("全部 (" + all.size() + ")");
+        binding.chipNature.setText("自然山水 (" + nNat + ")");
+        binding.chipHistory.setText("人文历史 (" + nHis + ")");
+        binding.chipTown.setText("古城古镇 (" + nTown + ")");
+        binding.chipIsland.setText("海岛海滨 (" + nSea + ")");
+        binding.btnResetDiscoverFilter.setText("查看全部 " + all.size() + " 处景点");
     }
 
     private boolean containsAny(String src, String... keys) {

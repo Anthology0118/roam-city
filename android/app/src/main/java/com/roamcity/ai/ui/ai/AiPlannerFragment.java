@@ -250,8 +250,10 @@ public class AiPlannerFragment extends Fragment {
         ChatMessage welcome = new ChatMessage();
         welcome.isUser = false;
         welcome.modeTag = "随时待命";
+        int spotCount = repo != null ? repo.getAllSpots().size() : 766;
+        int guideCount = repo != null ? repo.getAllGuides().size() : 59;
         welcome.text = "你好！我是 **山河行程助手**。\n\n"
-                + "我可以结合 **全国 226 处精选地标** 与 **实用避坑攻略**，为你一键规划顺路不绕弯的逐日行程与预算参考。\n\n"
+                + "我可以结合 **全国 " + spotCount + " 处精选地标** 与 **" + guideCount + " 篇深度避坑攻略**，为你一键规划顺路不绕弯的逐日行程与预算参考。\n\n"
                 + "点击上方快捷指令或直接告诉我你的目的地与天数吧（右上角「模型」可一键接入自定义大模型）！";
         messages.add(welcome);
         adapter.notifyDataSetChanged();

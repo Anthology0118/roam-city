@@ -341,7 +341,7 @@
                         app:scenicBadge="实名秒出"
                         app:scenicCompact="true"
                         app:scenicImage="chaka.webp"
-                        app:scenicSubtitle="226景区直约"
+                        app:scenicSubtitle="766景区直约"
                         app:scenicTitle="✨ 快速订票" />
                 </LinearLayout>
             </LinearLayout>
