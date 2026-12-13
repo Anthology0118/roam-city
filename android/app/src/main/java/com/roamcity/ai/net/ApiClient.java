@@ -163,7 +163,16 @@ public class ApiClient {
     }
 
     public static void fetchLlmModels(String rawBaseUrl, String apiKey, LlmModelsCallback cb) {
-        String baseUrl = normalizeLlmBaseUrl(rawBaseUrl);
+        fetchLlmModels(rawBaseUrl, apiKey, false, cb);
+    }
+
+    public static void fetchLlmModels(String rawBaseUrl, String apiKey, boolean builtinDemoOnly, LlmModelsCallback cb) {
+        boolean restrictToDemo = builtinDemoOnly || BuiltinDemoVault.isBuiltinDemoKeyValue(apiKey);
+        if (restrictToDemo && !BuiltinDemoVault.isDefaultBaseUrl(rawBaseUrl)) {
+            MAIN.post(() -> cb.onFailure("内置默认 API 仅支持 DeepSeek，查询其他服务商模型请先填写自有 API Key"));
+            return;
+        }
+        String baseUrl = restrictToDemo ? BuiltinDemoVault.DEFAULT_BASE_URL : normalizeLlmBaseUrl(rawBaseUrl);
         if (baseUrl.isEmpty()) {
             MAIN.post(() -> cb.onFailure("请先填写或选择一个 API 地址"));
             return;
@@ -205,12 +214,21 @@ public class ApiClient {
                     Set<String> set = new LinkedHashSet<>();
                     if (arr != null) {
                         for (JsonElement el : arr) {
+                            String id = null;
                             if (el.isJsonObject() && el.getAsJsonObject().has("id")) {
-                                set.add(el.getAsJsonObject().get("id").getAsString());
+                                id = el.getAsJsonObject().get("id").getAsString();
                             } else if (el.isJsonPrimitive()) {
-                                set.add(el.getAsString());
+                                id = el.getAsString();
+                            }
+                            if (id != null && !id.trim().isEmpty()) {
+                                if (!restrictToDemo || BuiltinDemoVault.isAllowedDemoModel(id)) {
+                                    set.add(id.trim());
+                                }
                             }
                         }
+                    }
+                    if (restrictToDemo && set.isEmpty()) {
+                        set.add(BuiltinDemoVault.DEFAULT_MODEL);
                     }
                     List<String> list = new ArrayList<>(set);
                     Collections.sort(list);
@@ -227,12 +245,21 @@ public class ApiClient {
     }
 
     public static void testDirectLlm(String rawBaseUrl, String apiKey, String model, SimpleCallback cb) {
-        String baseUrl = normalizeLlmBaseUrl(rawBaseUrl);
+        boolean restrictToDemo = BuiltinDemoVault.isBuiltinDemoKeyValue(apiKey);
+        if (restrictToDemo && !BuiltinDemoVault.isDefaultBaseUrl(rawBaseUrl)) {
+            MAIN.post(() -> cb.onResult(false, "❌ 内置默认 API 仅支持 DeepSeek，测试其他服务商请先填写自有 API Key"));
+            return;
+        }
+        String baseUrl = restrictToDemo ? BuiltinDemoVault.DEFAULT_BASE_URL : normalizeLlmBaseUrl(rawBaseUrl);
         if (baseUrl.isEmpty() || apiKey == null || apiKey.trim().isEmpty()) {
             MAIN.post(() -> cb.onResult(false, "❌ 请先填写 API 地址和 API Key"));
             return;
         }
         String resolvedModel = (model != null && !model.trim().isEmpty()) ? model.trim() : BuiltinDemoVault.DEFAULT_MODEL;
+        if (restrictToDemo && !BuiltinDemoVault.isAllowedDemoModel(resolvedModel)) {
+            MAIN.post(() -> cb.onResult(false, "❌ 内置默认 API 仅开放 deepseek-flash（不支持 " + resolvedModel + "），如需使用其他模型请填写自有 API Key"));
+            return;
+        }
         JsonObject msg = new JsonObject();
         msg.addProperty("role", "user");
         msg.addProperty("content", "hi");
@@ -553,18 +580,26 @@ public class ApiClient {
         RoamRepository repo = RoamRepository.getInstance(ctx);
         SharedPreferences prefs = repo.getPrefs();
         boolean remoteBackend = prefs.getBoolean("use_remote_backend", false);
+        boolean usingBuiltin = AuthManager.isUsingBuiltinDemoKey(ctx);
         String apiKey = AuthManager.getEffectiveApiKey(ctx);
         String llmUrl = normalizeLlmBaseUrl(AuthManager.getEffectiveLlmBaseUrl(ctx));
         String llmModel = AuthManager.getEffectiveLlmModel(ctx);
 
         // Mode 1: Direct OpenAI-compatible streaming from Android when API URL + API Key are configured
         if (!remoteBackend && !llmUrl.isEmpty() && !apiKey.isEmpty()) {
+            if (usingBuiltin) {
+                llmUrl = BuiltinDemoVault.DEFAULT_BASE_URL;
+                llmModel = BuiltinDemoVault.DEFAULT_MODEL;
+            }
             return streamDirectLlmChat(repo, query, llmUrl, apiKey, llmModel.isEmpty() ? BuiltinDemoVault.DEFAULT_MODEL : llmModel, cb);
         }
 
         // Mode 2: Optional developer-configured FastAPI backend SSE
         if (remoteBackend) {
-            return streamRemoteBackendChat(ctx, repo, query, sessionId, apiKey, llmUrl, llmModel, cb);
+            String customKey = AuthManager.getDecryptedApiKey(ctx);
+            String customUrl = customKey.isEmpty() ? "" : normalizeLlmBaseUrl(prefs.getString("llm_base_url", ""));
+            String customModel = customKey.isEmpty() ? "" : prefs.getString("llm_model", "").trim();
+            return streamRemoteBackendChat(ctx, repo, query, sessionId, customKey, customUrl, customModel, cb);
         }
 
         // Mode 3: Zero-config offline itinerary planner

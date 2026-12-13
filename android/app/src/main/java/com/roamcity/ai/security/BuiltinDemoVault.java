@@ -34,6 +34,30 @@ public final class BuiltinDemoVault {
         return !ENCRYPTED_DEMO_KEY_B64.isEmpty();
     }
 
+    public static boolean isAllowedDemoModel(String model) {
+        return model != null && DEFAULT_MODEL.equalsIgnoreCase(model.trim());
+    }
+
+    public static boolean isDefaultBaseUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) {
+            return true;
+        }
+        String clean = rawUrl.trim().replaceAll("/+$", "");
+        if (clean.endsWith("/chat/completions")) {
+            clean = clean.substring(0, clean.length() - "/chat/completions".length()).replaceAll("/+$", "");
+        }
+        return DEFAULT_BASE_URL.equalsIgnoreCase(clean)
+                || "https://api.deepseek.com".equalsIgnoreCase(clean);
+    }
+
+    public static boolean isBuiltinDemoKeyValue(String candidateKey) {
+        if (!hasBuiltinDemoKey() || candidateKey == null) {
+            return false;
+        }
+        String trimmed = candidateKey.trim();
+        return !trimmed.isEmpty() && trimmed.equals(resolveDemoKey());
+    }
+
     public static String resolveDemoKey() {
         if (!hasBuiltinDemoKey()) return "";
         if (cachedPlainKey != null) return cachedPlainKey;

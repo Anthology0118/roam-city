@@ -66,14 +66,14 @@ public class SettingsActivity extends AppCompatActivity {
         String savedKey = AuthManager.getDecryptedApiKey(this);
         String savedModel = prefs.getString("llm_model", "");
         boolean usingBuiltin = AuthManager.isUsingBuiltinDemoKey(this);
-        String displayUrl = savedUrl.isEmpty() && usingBuiltin ? BuiltinDemoVault.DEFAULT_BASE_URL : savedUrl;
-        String displayModel = savedModel.isEmpty() && usingBuiltin ? BuiltinDemoVault.DEFAULT_MODEL : savedModel;
+        String displayUrl = usingBuiltin ? BuiltinDemoVault.DEFAULT_BASE_URL : savedUrl;
+        String displayModel = usingBuiltin ? BuiltinDemoVault.DEFAULT_MODEL : savedModel;
         binding.etLlmUrl.setText(displayUrl);
         binding.etLlmKey.setText(savedKey);
         binding.etLlmModel.setText(displayModel);
         if (usingBuiltin) {
             binding.etLlmKey.setHint("已启用加密内置 DeepSeek 通道（留空即用，填写即覆盖）");
-            showStatus(true, "✅ 已启用加密内置 DeepSeek (" + BuiltinDemoVault.DEFAULT_MODEL + ") 演示通道，可直接对话或填写自有 Key 覆盖");
+            showStatus(true, "✅ 已启用加密内置 DeepSeek (" + BuiltinDemoVault.DEFAULT_MODEL + ") 演示通道（仅开放 flash，填写自有 Key 可使用全部模型与厂商）");
         }
 
         // Preset provider chips
@@ -100,17 +100,26 @@ public class SettingsActivity extends AppCompatActivity {
 
         binding.btnFetchModels.setOnClickListener(v -> {
             String url = binding.etLlmUrl.getText().toString().trim();
-            String key = binding.etLlmKey.getText().toString().trim();
-            if (key.isEmpty() && AuthManager.isUsingBuiltinDemoKey(this)) {
-                key = AuthManager.getEffectiveApiKey(this);
+            String rawKey = binding.etLlmKey.getText().toString().trim();
+            final boolean builtinMode = rawKey.isEmpty() && BuiltinDemoVault.hasBuiltinDemoKey();
+            if (builtinMode && !BuiltinDemoVault.isDefaultBaseUrl(url)) {
+                String msg = "内置默认 API 仅支持 DeepSeek，查询其他服务商模型请先填写自有 API Key";
+                showStatus(false, "❌ " + msg);
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                return;
             }
+            String key = builtinMode ? BuiltinDemoVault.resolveDemoKey() : rawKey;
+            String effectiveUrl = builtinMode ? BuiltinDemoVault.DEFAULT_BASE_URL : url;
             binding.btnFetchModels.setEnabled(false);
             binding.btnFetchModels.setText("查询中...");
-            ApiClient.fetchLlmModels(url, key, new ApiClient.LlmModelsCallback() {
+            ApiClient.fetchLlmModels(effectiveUrl, key, builtinMode, new ApiClient.LlmModelsCallback() {
                 @Override
                 public void onSuccess(List<String> models) {
                     binding.btnFetchModels.setEnabled(true);
                     binding.btnFetchModels.setText("获取模型");
+                    if (builtinMode) {
+                        showStatus(true, "ℹ️ 内置默认 API 仅开放 deepseek-flash（填写自有 API Key 后可获取并使用全部模型）");
+                    }
                     showModelPickerDialog(models);
                 }
 
@@ -126,11 +135,23 @@ public class SettingsActivity extends AppCompatActivity {
 
         binding.btnTestLlm.setOnClickListener(v -> {
             String url = binding.etLlmUrl.getText().toString().trim();
-            String key = binding.etLlmKey.getText().toString().trim();
-            if (key.isEmpty() && AuthManager.isUsingBuiltinDemoKey(this)) {
-                key = AuthManager.getEffectiveApiKey(this);
-            }
+            String rawKey = binding.etLlmKey.getText().toString().trim();
             String model = binding.etLlmModel.getText().toString().trim();
+            boolean builtinMode = rawKey.isEmpty() && BuiltinDemoVault.hasBuiltinDemoKey();
+            if (builtinMode) {
+                if (!BuiltinDemoVault.isDefaultBaseUrl(url)) {
+                    showStatus(false, "❌ 内置默认 API 仅支持 DeepSeek，测试其他服务商请先填写自有 API Key");
+                    return;
+                }
+                String resolvedModel = model.isEmpty() ? BuiltinDemoVault.DEFAULT_MODEL : model;
+                if (!BuiltinDemoVault.isAllowedDemoModel(resolvedModel)) {
+                    showStatus(false, "❌ 内置默认 API 仅开放 deepseek-flash（不支持 " + resolvedModel + "），使用其他模型请先填写自有 API Key");
+                    return;
+                }
+                url = BuiltinDemoVault.DEFAULT_BASE_URL;
+                model = BuiltinDemoVault.DEFAULT_MODEL;
+            }
+            String key = builtinMode ? BuiltinDemoVault.resolveDemoKey() : rawKey;
             binding.btnTestLlm.setEnabled(false);
             showStatus(true, "正在连接并探测接口延迟...");
             ApiClient.testDirectLlm(url, key, model, (ok, msg) -> {
@@ -141,19 +162,39 @@ public class SettingsActivity extends AppCompatActivity {
 
         binding.btnSaveSettings.setOnClickListener(v -> {
             String rawKey = binding.etLlmKey.getText().toString().trim();
+            String inputUrl = binding.etLlmUrl.getText().toString().trim();
+            String inputModel = binding.etLlmModel.getText().toString().trim();
+            boolean builtinMode = rawKey.isEmpty() && BuiltinDemoVault.hasBuiltinDemoKey() && !binding.swRemoteBackend.isChecked();
+            boolean restricted = false;
+            String urlToSave = inputUrl;
+            String modelToSave = inputModel;
+            if (builtinMode) {
+                restricted = (!inputUrl.isEmpty() && !BuiltinDemoVault.isDefaultBaseUrl(inputUrl))
+                        || (!inputModel.isEmpty() && !BuiltinDemoVault.isAllowedDemoModel(inputModel));
+                urlToSave = BuiltinDemoVault.DEFAULT_BASE_URL;
+                modelToSave = BuiltinDemoVault.DEFAULT_MODEL;
+                binding.etLlmUrl.setText(urlToSave);
+                binding.etLlmModel.setText(modelToSave);
+                binding.chipPresetDeepSeek.setChecked(true);
+            }
             prefs.edit()
                     .putBoolean("use_remote_backend", binding.swRemoteBackend.isChecked())
                     .putString("backend_url", binding.etBackendUrl.getText().toString().trim())
-                    .putString("llm_base_url", binding.etLlmUrl.getText().toString().trim())
-                    .putString("llm_model", binding.etLlmModel.getText().toString().trim())
+                    .putString("llm_base_url", urlToSave)
+                    .putString("llm_model", modelToSave)
                     .apply();
             AuthManager.saveEncryptedApiKey(this, rawKey);
             updateChannelBadge();
-            Toast.makeText(this, "设置已安全保存", Toast.LENGTH_SHORT).show();
-            String okTip = (rawKey.isEmpty() && BuiltinDemoVault.hasBuiltinDemoKey())
-                    ? "✅ 配置已保存（使用加密内置 DeepSeek 密钥），可前往「行程」提问"
-                    : "✅ 自有接口配置已安全保存，可前往「行程」提问";
-            showStatus(true, okTip);
+            if (restricted) {
+                Toast.makeText(this, "内置默认 API 仅支持 deepseek-flash，已自动锁定", Toast.LENGTH_LONG).show();
+                showStatus(true, "⚠️ 内置默认 API 仅开放 deepseek-flash，已自动锁定为 deepseek-flash（如需使用其他模型或厂商请先填写自有 Key）");
+            } else {
+                Toast.makeText(this, "设置已安全保存", Toast.LENGTH_SHORT).show();
+                String okTip = (rawKey.isEmpty() && BuiltinDemoVault.hasBuiltinDemoKey())
+                        ? "✅ 配置已保存（使用加密内置 DeepSeek-Flash 通道），可前往「行程」提问"
+                        : "✅ 自有接口配置已安全保存，可前往「行程」提问";
+                showStatus(true, okTip);
+            }
         });
 
         binding.btnResetDefaultLlm.setOnClickListener(v -> {

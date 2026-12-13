@@ -132,12 +132,18 @@ public final class AuthManager {
     }
 
     public static String getEffectiveLlmBaseUrl(Context ctx) {
+        if (isUsingBuiltinDemoKey(ctx)) {
+            return BuiltinDemoVault.DEFAULT_BASE_URL;
+        }
         String saved = prefs(ctx).getString("llm_base_url", "").trim();
         if (!saved.isEmpty()) return saved;
         return BuiltinDemoVault.hasBuiltinDemoKey() ? BuiltinDemoVault.DEFAULT_BASE_URL : "";
     }
 
     public static String getEffectiveLlmModel(Context ctx) {
+        if (isUsingBuiltinDemoKey(ctx)) {
+            return BuiltinDemoVault.DEFAULT_MODEL;
+        }
         String saved = prefs(ctx).getString("llm_model", "").trim();
         if (!saved.isEmpty()) return saved;
         return BuiltinDemoVault.DEFAULT_MODEL;
