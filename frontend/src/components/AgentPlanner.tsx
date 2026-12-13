@@ -54,7 +54,7 @@ interface LlmEndpointPreset {
 }
 
 const LLM_ENDPOINTS: LlmEndpointPreset[] = [
-  { id: "deepseek", label: "DeepSeek", baseUrl: "https://api.deepseek.com/v1", defaultModel: "deepseek-chat" },
+  { id: "deepseek", label: "DeepSeek", baseUrl: "https://api.deepseek.com/v1", defaultModel: "deepseek-flash" },
   { id: "qwen", label: "通义千问 DashScope", baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", defaultModel: "qwen-plus" },
   { id: "siliconflow", label: "SiliconFlow", baseUrl: "https://api.siliconflow.cn/v1" },
   { id: "openrouter", label: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1" },

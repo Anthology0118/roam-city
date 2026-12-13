@@ -534,6 +534,7 @@ async def _stream_openai_turn(
         payload["tools"] = tools
 
     content_parts: list[str] = []
+    reasoning_parts: list[str] = []
     tool_acc: dict[int, dict] = {}
     usage_info: dict | None = None
 
@@ -559,6 +560,10 @@ async def _stream_openai_turn(
                 continue
             delta = choices[0].get("delta") or {}
 
+            reasoning_delta = delta.get("reasoning_content")
+            if reasoning_delta:
+                reasoning_parts.append(reasoning_delta)
+
             text_delta = delta.get("content")
             if text_delta:
                 content_parts.append(text_delta)
@@ -582,6 +587,7 @@ async def _stream_openai_turn(
     msg = {
         "role": "assistant",
         "content": "".join(content_parts) if content_parts else None,
+        **({"reasoning_content": "".join(reasoning_parts)} if reasoning_parts else {}),
         **({"tool_calls": ordered_tools} if ordered_tools else {}),
     }
     yield ("final_msg", {"message": msg, "usage": usage_info})
@@ -611,7 +617,7 @@ async def stream_travel_agent(
         overrides.get("model")
         or saved_cfg.get("llm_model")
         or settings.llm_model
-        or "deepseek-chat"
+        or "deepseek-flash"
     ).strip()
 
     history_turns, prev_intent = await _load_session_context(session, sid)

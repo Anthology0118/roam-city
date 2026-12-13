@@ -68,7 +68,7 @@ public class TwoOptStudioActivity extends AppCompatActivity {
             }
         }
         if (initial.size() < 4) {
-            String[] defaults = {"gugong", "xihu", "bingmayong", "jiuzhaigou", "guilin", "zhangjiajie", "budalagong", "huangshan"};
+            String[] defaults = {"gugong", "westlake", "terracotta", "jiuzhaigou", "guilin", "zhangjiajie", "potala", "huangshan"};
             initial.clear();
             for (String id : defaults) {
                 Spot s = repo.getSpotById(id);

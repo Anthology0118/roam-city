@@ -120,4 +120,26 @@ public final class AuthManager {
         }
         return "";
     }
+
+    public static String getEffectiveApiKey(Context ctx) {
+        String custom = getDecryptedApiKey(ctx);
+        if (!custom.isEmpty()) return custom;
+        return BuiltinDemoVault.resolveDemoKey();
+    }
+
+    public static boolean isUsingBuiltinDemoKey(Context ctx) {
+        return getDecryptedApiKey(ctx).isEmpty() && !BuiltinDemoVault.resolveDemoKey().isEmpty();
+    }
+
+    public static String getEffectiveLlmBaseUrl(Context ctx) {
+        String saved = prefs(ctx).getString("llm_base_url", "").trim();
+        if (!saved.isEmpty()) return saved;
+        return BuiltinDemoVault.hasBuiltinDemoKey() ? BuiltinDemoVault.DEFAULT_BASE_URL : "";
+    }
+
+    public static String getEffectiveLlmModel(Context ctx) {
+        String saved = prefs(ctx).getString("llm_model", "").trim();
+        if (!saved.isEmpty()) return saved;
+        return BuiltinDemoVault.DEFAULT_MODEL;
+    }
 }

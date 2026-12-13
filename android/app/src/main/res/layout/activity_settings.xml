@@ -314,7 +314,7 @@
                             android:layout_marginEnd="8dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_search_bar"
-                            android:hint="例如 deepseek-chat 或点右侧获取"
+                            android:hint="例如 deepseek-flash 或点右侧获取"
                             android:inputType="text"
                             android:paddingHorizontal="12dp"
                             android:textColor="@color/text_primary"

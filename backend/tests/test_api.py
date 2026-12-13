@@ -207,7 +207,7 @@ async def test_rag_modes_ingest_and_llm_test_endpoint():
             try:
                 saved = await client.post(
                     "/api/agent/llm-config",
-                    json={"api_key": "sk-test1234567890", "base_url": "https://api.deepseek.com/v1", "model": "deepseek-chat"},
+                    json={"api_key": "sk-test1234567890", "base_url": "https://api.deepseek.com/v1", "model": "deepseek-flash"},
                 )
                 assert saved.status_code == 200
                 assert saved.json()["saved"] is True
@@ -216,7 +216,7 @@ async def test_rag_modes_ingest_and_llm_test_endpoint():
                 got = await client.get("/api/agent/llm-config")
                 assert got.status_code == 200
                 assert got.json()["has_api_key"] is True
-                assert got.json()["model"] == "deepseek-chat"
+                assert got.json()["model"] == "deepseek-flash"
 
                 cleared = await client.delete("/api/agent/llm-config")
                 assert cleared.status_code == 200

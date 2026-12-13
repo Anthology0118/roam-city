@@ -24,6 +24,7 @@ import com.roamcity.ai.data.RoamRepository;
 import com.roamcity.ai.databinding.ActivitySettingsBinding;
 import com.roamcity.ai.net.ApiClient;
 import com.roamcity.ai.security.AuthManager;
+import com.roamcity.ai.security.BuiltinDemoVault;
 import com.roamcity.ai.utils.UiDialogs;
 
 import java.util.ArrayList;
@@ -64,12 +65,19 @@ public class SettingsActivity extends AppCompatActivity {
         String savedUrl = prefs.getString("llm_base_url", "");
         String savedKey = AuthManager.getDecryptedApiKey(this);
         String savedModel = prefs.getString("llm_model", "");
-        binding.etLlmUrl.setText(savedUrl);
+        boolean usingBuiltin = AuthManager.isUsingBuiltinDemoKey(this);
+        String displayUrl = savedUrl.isEmpty() && usingBuiltin ? BuiltinDemoVault.DEFAULT_BASE_URL : savedUrl;
+        String displayModel = savedModel.isEmpty() && usingBuiltin ? BuiltinDemoVault.DEFAULT_MODEL : savedModel;
+        binding.etLlmUrl.setText(displayUrl);
         binding.etLlmKey.setText(savedKey);
-        binding.etLlmModel.setText(savedModel);
+        binding.etLlmModel.setText(displayModel);
+        if (usingBuiltin) {
+            binding.etLlmKey.setHint("已启用加密内置 DeepSeek 通道（留空即用，填写即覆盖）");
+            showStatus(true, "✅ 已启用加密内置 DeepSeek (" + BuiltinDemoVault.DEFAULT_MODEL + ") 演示通道，可直接对话或填写自有 Key 覆盖");
+        }
 
         // Preset provider chips
-        binding.chipPresetDeepSeek.setOnClickListener(v -> applyPreset("https://api.deepseek.com/v1", "deepseek-chat"));
+        binding.chipPresetDeepSeek.setOnClickListener(v -> applyPreset("https://api.deepseek.com/v1", "deepseek-flash"));
         binding.chipPresetQwen.setOnClickListener(v -> applyPreset("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"));
         binding.chipPresetGlm.setOnClickListener(v -> applyPreset("https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"));
         binding.chipPresetKimi.setOnClickListener(v -> applyPreset("https://api.moonshot.cn/v1", "moonshot-v1-8k"));
@@ -79,7 +87,7 @@ public class SettingsActivity extends AppCompatActivity {
             binding.etLlmUrl.requestFocus();
             Toast.makeText(this, "请输入自定义 OpenAI 兼容 API 地址", Toast.LENGTH_SHORT).show();
         });
-        preselectPresetChip(savedUrl);
+        preselectPresetChip(displayUrl);
 
         binding.btnToggleKey.setOnClickListener(v -> {
             keyVisible = !keyVisible;
@@ -93,6 +101,9 @@ public class SettingsActivity extends AppCompatActivity {
         binding.btnFetchModels.setOnClickListener(v -> {
             String url = binding.etLlmUrl.getText().toString().trim();
             String key = binding.etLlmKey.getText().toString().trim();
+            if (key.isEmpty() && AuthManager.isUsingBuiltinDemoKey(this)) {
+                key = AuthManager.getEffectiveApiKey(this);
+            }
             binding.btnFetchModels.setEnabled(false);
             binding.btnFetchModels.setText("查询中...");
             ApiClient.fetchLlmModels(url, key, new ApiClient.LlmModelsCallback() {
@@ -116,6 +127,9 @@ public class SettingsActivity extends AppCompatActivity {
         binding.btnTestLlm.setOnClickListener(v -> {
             String url = binding.etLlmUrl.getText().toString().trim();
             String key = binding.etLlmKey.getText().toString().trim();
+            if (key.isEmpty() && AuthManager.isUsingBuiltinDemoKey(this)) {
+                key = AuthManager.getEffectiveApiKey(this);
+            }
             String model = binding.etLlmModel.getText().toString().trim();
             binding.btnTestLlm.setEnabled(false);
             showStatus(true, "正在连接并探测接口延迟...");

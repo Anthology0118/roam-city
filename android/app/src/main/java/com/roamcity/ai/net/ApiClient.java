@@ -20,9 +20,9 @@ import com.roamcity.ai.data.model.ChatMessage;
 import com.roamcity.ai.data.model.GuideChunk;
 import com.roamcity.ai.data.model.ItineraryPlan;
 import com.roamcity.ai.data.model.Spot;
-import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.data.model.TicketOrder;
 import com.roamcity.ai.security.AuthManager;
+import com.roamcity.ai.security.BuiltinDemoVault;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -86,6 +86,12 @@ public class ApiClient {
         String clean = raw.trim().replaceAll("/+$", "");
         if (clean.endsWith("/chat/completions")) {
             clean = clean.substring(0, clean.length() - "/chat/completions".length());
+        }
+        if (clean.equalsIgnoreCase("https://api.deepseek.com")
+                || clean.equalsIgnoreCase("https://api.siliconflow.cn")
+                || clean.equalsIgnoreCase("https://api.openai.com")
+                || clean.equalsIgnoreCase("https://api.moonshot.cn")) {
+            clean = clean + "/v1";
         }
         return clean;
     }
@@ -226,7 +232,7 @@ public class ApiClient {
             MAIN.post(() -> cb.onResult(false, "❌ 请先填写 API 地址和 API Key"));
             return;
         }
-        String resolvedModel = (model != null && !model.trim().isEmpty()) ? model.trim() : "deepseek-chat";
+        String resolvedModel = (model != null && !model.trim().isEmpty()) ? model.trim() : BuiltinDemoVault.DEFAULT_MODEL;
         JsonObject msg = new JsonObject();
         msg.addProperty("role", "user");
         msg.addProperty("content", "hi");
@@ -236,7 +242,7 @@ public class ApiClient {
         JsonObject body = new JsonObject();
         body.addProperty("model", resolvedModel);
         body.add("messages", messages);
-        body.addProperty("max_tokens", 8);
+        body.addProperty("max_tokens", 64);
         body.addProperty("temperature", 0);
 
         long t0 = System.currentTimeMillis();
@@ -547,13 +553,13 @@ public class ApiClient {
         RoamRepository repo = RoamRepository.getInstance(ctx);
         SharedPreferences prefs = repo.getPrefs();
         boolean remoteBackend = prefs.getBoolean("use_remote_backend", false);
-        String apiKey = AuthManager.getDecryptedApiKey(ctx);
-        String llmUrl = normalizeLlmBaseUrl(prefs.getString("llm_base_url", ""));
-        String llmModel = prefs.getString("llm_model", "").trim();
+        String apiKey = AuthManager.getEffectiveApiKey(ctx);
+        String llmUrl = normalizeLlmBaseUrl(AuthManager.getEffectiveLlmBaseUrl(ctx));
+        String llmModel = AuthManager.getEffectiveLlmModel(ctx);
 
         // Mode 1: Direct OpenAI-compatible streaming from Android when API URL + API Key are configured
         if (!remoteBackend && !llmUrl.isEmpty() && !apiKey.isEmpty()) {
-            return streamDirectLlmChat(repo, query, llmUrl, apiKey, llmModel.isEmpty() ? "deepseek-chat" : llmModel, cb);
+            return streamDirectLlmChat(repo, query, llmUrl, apiKey, llmModel.isEmpty() ? BuiltinDemoVault.DEFAULT_MODEL : llmModel, cb);
         }
 
         // Mode 2: Optional developer-configured FastAPI backend SSE
@@ -642,12 +648,40 @@ public class ApiClient {
             sysMsg.addProperty("role", "system");
             sysMsg.addProperty("content", ctxInfo.toString());
 
+            JsonArray messages = new JsonArray();
+            messages.add(sysMsg);
+
+            // Inject recent multi-turn conversation memory (up to last 6 turns)
+            List<ChatMessage> history = repo.loadLatestAiChatMessages();
+            if (history != null && !history.isEmpty()) {
+                List<ChatMessage> recent = new ArrayList<>();
+                for (ChatMessage cm : history) {
+                    if (cm == null || cm.text == null || cm.text.trim().isEmpty()) continue;
+                    if (!cm.isUser && ("随时待命".equals(cm.modeTag)
+                            || "正在为你挑选景点并规划路线...".equals(cm.text.trim())
+                            || "（已手动停止生成）".equals(cm.text.trim()))) {
+                        continue;
+                    }
+                    recent.add(cm);
+                }
+                if (!recent.isEmpty() && recent.get(recent.size() - 1).isUser && query.equals(recent.get(recent.size() - 1).text)) {
+                    recent.remove(recent.size() - 1);
+                }
+                int startIdx = Math.max(0, recent.size() - 6);
+                for (int i = startIdx; i < recent.size(); i++) {
+                    ChatMessage cm = recent.get(i);
+                    JsonObject hm = new JsonObject();
+                    hm.addProperty("role", cm.isUser ? "user" : "assistant");
+                    String txt = cm.text.trim();
+                    if (txt.length() > 600) txt = txt.substring(0, 600) + "...";
+                    hm.addProperty("content", txt);
+                    messages.add(hm);
+                }
+            }
+
             JsonObject usrMsg = new JsonObject();
             usrMsg.addProperty("role", "user");
             usrMsg.addProperty("content", query);
-
-            JsonArray messages = new JsonArray();
-            messages.add(sysMsg);
             messages.add(usrMsg);
 
             JsonObject body = new JsonObject();
@@ -689,34 +723,81 @@ public class ApiClient {
                 }
                 ResponseBody rb = resp.body();
                 if (rb != null) {
-                    BufferedSource src = rb.source();
+                    MediaType mt = rb.contentType();
+                    String contentType = mt != null ? mt.toString().toLowerCase(Locale.ROOT) : "";
                     boolean emittedAny = false;
-                    while (!cancelled.get() && !src.exhausted()) {
-                        String line = src.readUtf8Line();
-                        if (line == null) break;
-                        line = line.trim();
-                        if (!line.startsWith("data:")) continue;
-                        String data = line.substring(5).trim();
-                        if (data.isEmpty() || "[DONE]".equals(data)) break;
+                    if (contentType.contains("application/json") && !contentType.contains("event-stream")) {
+                        String rawJson = rb.string();
                         try {
-                            JsonObject chunk = JsonParser.parseString(data).getAsJsonObject();
-                            JsonArray choices = chunk.getAsJsonArray("choices");
+                            JsonObject root = JsonParser.parseString(rawJson).getAsJsonObject();
+                            JsonArray choices = root.getAsJsonArray("choices");
                             if (choices != null && choices.size() > 0) {
                                 JsonObject c0 = choices.get(0).getAsJsonObject();
-                                JsonObject delta = c0.has("delta") && c0.get("delta").isJsonObject()
-                                        ? c0.getAsJsonObject("delta")
-                                        : null;
-                                if (delta != null && delta.has("content") && !delta.get("content").isJsonNull()) {
-                                    String piece = delta.get("content").getAsString();
-                                    if (!piece.isEmpty() && !cancelled.get()) {
+                                JsonObject msgObj = c0.has("message") && c0.get("message").isJsonObject()
+                                        ? c0.getAsJsonObject("message") : null;
+                                if (msgObj != null && msgObj.has("content") && !msgObj.get("content").isJsonNull()) {
+                                    String full = msgObj.get("content").getAsString();
+                                    if (!full.isEmpty() && !cancelled.get()) {
                                         emittedAny = true;
                                         MAIN.post(() -> {
-                                            if (!cancelled.get()) cb.onToken(piece);
+                                            if (!cancelled.get()) cb.onToken(full);
                                         });
                                     }
                                 }
                             }
                         } catch (Exception ignored) {}
+                    } else {
+                        BufferedSource src = rb.source();
+                        boolean announcedThinking = false;
+                        boolean announcedWriting = false;
+                        while (!cancelled.get() && !src.exhausted()) {
+                            String line = src.readUtf8Line();
+                            if (line == null) break;
+                            line = line.trim();
+                            if (!line.startsWith("data:")) continue;
+                            String data = line.substring(5).trim();
+                            if (data.isEmpty() || "[DONE]".equals(data)) break;
+                            try {
+                                JsonObject chunk = JsonParser.parseString(data).getAsJsonObject();
+                                JsonArray choices = chunk.getAsJsonArray("choices");
+                                if (choices != null && choices.size() > 0) {
+                                    JsonObject c0 = choices.get(0).getAsJsonObject();
+                                    JsonObject delta = c0.has("delta") && c0.get("delta").isJsonObject()
+                                            ? c0.getAsJsonObject("delta")
+                                            : (c0.has("message") && c0.get("message").isJsonObject() ? c0.getAsJsonObject("message") : null);
+                                    if (delta != null) {
+                                        if (!announcedThinking && delta.has("reasoning_content") && !delta.get("reasoning_content").isJsonNull()) {
+                                            String rPiece = delta.get("reasoning_content").getAsString();
+                                            if (!rPiece.isEmpty()) {
+                                                announcedThinking = true;
+                                                MAIN.post(() -> {
+                                                    if (!cancelled.get()) cb.onStatus("🧠 " + model + " 深度思考中...");
+                                                });
+                                            }
+                                        }
+                                        String piece = "";
+                                        if (delta.has("content") && !delta.get("content").isJsonNull()) {
+                                            piece = delta.get("content").getAsString();
+                                        } else if (delta.has("text") && !delta.get("text").isJsonNull()) {
+                                            piece = delta.get("text").getAsString();
+                                        }
+                                        if (!piece.isEmpty() && !cancelled.get()) {
+                                            if (!announcedWriting) {
+                                                announcedWriting = true;
+                                                MAIN.post(() -> {
+                                                    if (!cancelled.get()) cb.onStatus("✍️ " + model + " 正在生成方案...");
+                                                });
+                                            }
+                                            emittedAny = true;
+                                            final String out = piece;
+                                            MAIN.post(() -> {
+                                                if (!cancelled.get()) cb.onToken(out);
+                                            });
+                                        }
+                                    }
+                                }
+                            } catch (Exception ignored) {}
+                        }
                     }
                     if (cancelled.get()) return;
                     if (!emittedAny) {
@@ -791,8 +872,11 @@ public class ApiClient {
                         ItineraryPlan plan = GSON.fromJson(obj, ItineraryPlan.class);
                         MAIN.post(() -> { if (!cancelled.get()) cb.onPlan(plan); });
                     } else if ("token".equals(type)) {
-                        String delta = obj.has("delta") ? obj.get("delta").getAsString() : "";
-                        MAIN.post(() -> { if (!cancelled.get()) cb.onToken(delta); });
+                        String delta = obj.has("text") ? obj.get("text").getAsString()
+                                : (obj.has("delta") ? obj.get("delta").getAsString() : "");
+                        if (!delta.isEmpty()) {
+                            MAIN.post(() -> { if (!cancelled.get()) cb.onToken(delta); });
+                        }
                     } else if ("done".equals(type)) {
                         String mode = obj.has("mode") ? obj.get("mode").getAsString() : "云端智能规划";
                         MAIN.post(() -> { if (!cancelled.get()) cb.onDone(mode); });

@@ -33,6 +33,7 @@ import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.ActivityMap3dBinding;
 import com.roamcity.ai.ui.discover.SpotDetailActivity;
 import com.roamcity.ai.ui.profile.BookingActivity;
+import com.roamcity.ai.utils.SpotPickerDialog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,7 +71,7 @@ public class Map3DActivity extends AppCompatActivity {
         focusSpotId = getIntent().getStringExtra("focus_spot_id");
 
         // Pre-seed 4 classic spots across China for instant 2-opt demo
-        String[] presetIds = {"gugong", "bingmayong", "jiuzhaigou", "xihu"};
+        String[] presetIds = {"gugong", "terracotta", "jiuzhaigou", "westlake"};
         for (String pid : presetIds) {
             Spot sp = repo.getSpotById(pid);
             if (sp != null) selectedForSolver.add(sp);
@@ -174,32 +175,12 @@ public class Map3DActivity extends AppCompatActivity {
         BottomSheetBehavior<View> sheet = BottomSheetBehavior.from(binding.bottomSheetSolver);
         sheet.setState(BottomSheetBehavior.STATE_COLLAPSED);
 
-        binding.btnPickSpots.setOnClickListener(v -> {
-            List<Spot> all = repo.getAllSpots();
-            String[] names = new String[all.size()];
-            boolean[] checked = new boolean[all.size()];
-            for (int i = 0; i < all.size(); i++) {
-                Spot s = all.get(i);
-                names[i] = s.name + " (" + s.city + ")";
-                for (Spot sel : selectedForSolver) {
-                    if (sel.id.equals(s.id)) {
-                        checked[i] = true;
-                        break;
-                    }
-                }
-            }
-            new AlertDialog.Builder(this)
-                    .setTitle("选择途径地标（建议 3~8 站）")
-                    .setMultiChoiceItems(names, checked, (d, which, isChecked) -> checked[which] = isChecked)
-                    .setNegativeButton("取消", null)
-                    .setPositiveButton("确定", (d, w) -> {
-                        selectedForSolver.clear();
-                        for (int i = 0; i < all.size(); i++) {
-                            if (checked[i]) selectedForSolver.add(all.get(i));
-                        }
-                        binding.tvSelectedSpotsCount.setText("已选 " + selectedForSolver.size() + " 站");
-                    }).show();
-        });
+        binding.btnPickSpots.setOnClickListener(v ->
+                SpotPickerDialog.showMulti(this, "搜索选择途径地标（建议 3~8 站）", repo.getAllSpots(), selectedForSolver, picked -> {
+                    selectedForSolver.clear();
+                    selectedForSolver.addAll(picked);
+                    binding.tvSelectedSpotsCount.setText("已选 " + selectedForSolver.size() + " 站");
+                }));
 
         binding.btnSolve2Opt.setOnClickListener(v -> {
             if (selectedForSolver.size() < 2) {

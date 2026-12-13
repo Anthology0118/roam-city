@@ -89,10 +89,10 @@ public class AiPlannerFragment extends Fragment {
             });
 
     private final String[] presets = {
+            "武汉3天黄鹤楼与江汉路行程",
             "北京3天历史文博深度游",
             "川西5天高原摄影与防寒攻略",
-            "江南4天园林美食慢游",
-            "西安3天古都精华省钱版"
+            "江南4天园林美食慢游"
     };
 
     @Nullable
@@ -278,12 +278,13 @@ public class AiPlannerFragment extends Fragment {
     private void updateEngineBadge() {
         SharedPreferences prefs = repo.getPrefs();
         boolean remote = prefs.getBoolean("use_remote_backend", false);
-        String llmUrl = prefs.getString("llm_base_url", "").trim();
-        String llmKey = AuthManager.getDecryptedApiKey(requireContext());
-        String llmModel = prefs.getString("llm_model", "").trim();
+        String llmUrl = AuthManager.getEffectiveLlmBaseUrl(requireContext());
+        String llmKey = AuthManager.getEffectiveApiKey(requireContext());
+        String llmModel = AuthManager.getEffectiveLlmModel(requireContext());
 
         if (!remote && !llmUrl.isEmpty() && !llmKey.isEmpty()) {
-            binding.tvEngineBadge.setText("已接入 " + (llmModel.isEmpty() ? "大模型" : llmModel) + " · 手机直连");
+            String suffix = AuthManager.isUsingBuiltinDemoKey(requireContext()) ? " · 内置加密直连" : " · 手机直连";
+            binding.tvEngineBadge.setText("已接入 " + (llmModel.isEmpty() ? "deepseek-flash" : llmModel) + suffix);
         } else if (remote) {
             binding.tvEngineBadge.setText("自建后端规划 · 离线自动兜底");
         } else {

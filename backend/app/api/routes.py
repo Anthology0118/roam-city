@@ -521,7 +521,7 @@ async def test_llm_connection(req: TestLlmRequest, db: AsyncSession = Depends(ge
     saved = await load_saved_llm_settings(db)
     api_key = (req.api_key or saved.get("llm_api_key") or settings.llm_api_key or "").strip()
     base_url = (req.base_url or saved.get("llm_base_url") or settings.llm_base_url or "https://api.deepseek.com/v1").strip().rstrip("/")
-    model = (req.model or saved.get("llm_model") or settings.llm_model or "deepseek-chat").strip()
+    model = (req.model or saved.get("llm_model") or settings.llm_model or "deepseek-flash").strip()
 
     if not api_key:
         return {"ok": False, "latency_ms": 0, "model": model, "error": "请先填写 API Key 再测试连通性"}
