@@ -151,7 +151,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="大模型接口设置（手机直连 · 选填）"
+                        android:text="大模型接口设置（手机直连 · 已内置默认通道）"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -160,9 +160,22 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="不配置也可免费离线规划；填入兼容接口 Key 后即可自由问答与流式对话，点下方标签一键填地址："
+                        android:text="已内置加密 DeepSeek-Flash 演示通道开箱即用；也可填入自有 Key 覆盖，若自定义接口失效可随时一键恢复默认："
                         android:textColor="@color/text_tertiary"
                         android:textSize="11.5sp" />
+
+                    <TextView
+                        android:id="@+id/tvChannelBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_tag_indigo"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="🟢 当前通道：加密内置 DeepSeek-Flash"
+                        android:textColor="@color/brand_primary_dark"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
 
                     <HorizontalScrollView
                         android:layout_width="match_parent"
@@ -365,6 +378,18 @@
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/btnResetDefaultLlm"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_btn_outline_sm"
+                        android:gravity="center"
+                        android:text="↺ 恢复默认 API（切回加密内置 DeepSeek-Flash）"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvTestStatus"

@@ -22,7 +22,7 @@
 | 获取方式 | 下载地址 / 路径 | 说明 |
 | :--- | :--- | :--- |
 | **GitHub Releases** | [v3.0.0 Release 页面](https://github.com/Anthology0118/roam-city/releases/tag/v3.0.0) | 独立发版页面，提供最新编译安装包 |
-| **仓库直下（解压即用）** | [release/ShanHeXing-v3.0.0.apk](release/ShanHeXing-v3.0.0.apk) | 随源码仓与压缩归档一并分发（`64.94 MiB` / `68.09 MB`），无需重新编译 |
+| **仓库直下（解压即用）** | [release/ShanHeXing-v3.0.0.apk](release/ShanHeXing-v3.0.0.apk) | 随源码仓与压缩归档一并分发（`65.09 MiB` / `68.25 MB`），无需重新编译 |
 
 - **默认体验账号**：手机号 / 账号 `13800138000`，密码 `123456`（PBKDF2-HMAC-SHA256 加盐校验，亦支持前端直接注册新账号；全量 **766 处景点数据**、**2,298 张专属实景图**、离线 Three.js 3D 沙盘与 22 张本地 SQLite 表开箱即用，零网络也可完整运行）。
 
@@ -91,7 +91,7 @@ flowchart TB
 
 ## 原生 Android 客户端展示（实机截图与核心模块）
 
-Android 端面向线上应用商店标准构建，内置 **766 处景点元数据**、**2,298 张一景三视角专属 WebP 实景图与 6 张 960×540 精选轮播大图**、离线 `Three.js` 3D 沙盘引擎及 `SQLite v3 (22表) + LiveData` 持久化，兼容 **2021 Android Studio（AGP 7.1.3 / Gradle 7.4 / compileSdk 32）** 至 **2026 Android Studio**。
+Android 端面向线上应用商店标准构建，内置 **766 处景点元数据**、**2,298 张一景三视角专属 WebP 实景图与 8 张 960×540 精选轮播大图**、离线 `Three.js` 3D 沙盘引擎及 `SQLite v3 (22表) + LiveData` 持久化，兼容 **2021 Android Studio（AGP 7.1.3 / Gradle 7.4 / compileSdk 32）** 至 **2026 Android Studio**。
 
 ### 1. 核心主页与视觉主题体系（实机截图）
 
@@ -225,7 +225,7 @@ npm run dev
 
 使用 **Android Studio**（支持 **2021.1+ Arctic Fox / Bumblebee** 至 **2026** 新版）打开 `android/` 目录：
 - 构建基线：`AGP 7.1.3` + `Gradle 7.4` + `compileSdk 32` + `minSdk 24` + `Java 8 + XML + ViewBinding`
-- 离线即用：默认自带 766 处景点数据、2,298 张专属 WebP 实景图、6 张精选轮播大图与离线 Three.js 3D 地形包（支持在「设置」开关端侧直连大模型或切换远端后端）。
+- 离线即用：默认自带 766 处景点数据、2,298 张专属 WebP 实景图、8 张精选轮播大图与离线 Three.js 3D 地形包（支持在「设置」开关端侧直连大模型或切换远端后端）。
 
 ### 4. 测试与评测
 

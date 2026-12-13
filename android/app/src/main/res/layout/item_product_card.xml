@@ -47,6 +47,23 @@
                 android:textSize="10sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom"
+                android:background="@drawable/bg_scrim_bottom" />
+
+            <TextView
+                android:id="@+id/tvProdRating"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_margin="8dp"
+                android:text="⭐ 4.9"
+                android:textColor="#FEF08A"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
         </FrameLayout>
 
         <LinearLayout

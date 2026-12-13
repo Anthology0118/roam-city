@@ -100,6 +100,7 @@ public class MallFragment extends Fragment {
                 ImageLoader.load(requireContext(), p.getAssetImageUri(), h.iv);
                 h.tag.setText(p.category);
                 h.flash.setVisibility(p.isFlashSale ? View.VISIBLE : View.GONE);
+                h.rating.setText(String.format(Locale.CHINA, "⭐ %.1f", p.rating));
                 h.title.setText(p.title);
                 h.origin.setText(p.origin + " · 月销 " + p.sales);
                 h.price.setText("¥" + p.price);
@@ -315,13 +316,14 @@ public class MallFragment extends Fragment {
 
     static class ProdHolder extends RecyclerView.ViewHolder {
         ImageView iv;
-        TextView tag, flash, title, origin, price, oldPrice, btnAdd;
+        TextView tag, flash, rating, title, origin, price, oldPrice, btnAdd;
 
         ProdHolder(@NonNull View v) {
             super(v);
             iv = v.findViewById(R.id.ivProdCover);
             tag = v.findViewById(R.id.tvProdTag);
             flash = v.findViewById(R.id.tvProdFlash);
+            rating = v.findViewById(R.id.tvProdRating);
             title = v.findViewById(R.id.tvProdTitle);
             origin = v.findViewById(R.id.tvProdOrigin);
             price = v.findViewById(R.id.tvProdPrice);

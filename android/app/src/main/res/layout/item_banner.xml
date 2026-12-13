@@ -32,7 +32,7 @@
             android:background="@drawable/bg_glass_pill"
             android:paddingHorizontal="9dp"
             android:paddingVertical="3dp"
-            android:text="1 / 6"
+            android:text="1 / 8"
             android:textColor="@android:color/white"
             android:textSize="10sp"
             android:textStyle="bold" />

@@ -142,4 +142,14 @@ public final class AuthManager {
         if (!saved.isEmpty()) return saved;
         return BuiltinDemoVault.DEFAULT_MODEL;
     }
+
+    public static void resetToDefaultLlm(Context ctx) {
+        prefs(ctx).edit()
+                .remove("llm_base_url")
+                .remove("llm_model")
+                .remove(KEY_ENC_LLM_KEY)
+                .remove(KEY_LEGACY_LLM_KEY)
+                .putBoolean("use_remote_backend", false)
+                .apply();
+    }
 }

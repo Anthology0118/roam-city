@@ -140,15 +140,39 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         binding.btnSaveSettings.setOnClickListener(v -> {
+            String rawKey = binding.etLlmKey.getText().toString().trim();
             prefs.edit()
                     .putBoolean("use_remote_backend", binding.swRemoteBackend.isChecked())
                     .putString("backend_url", binding.etBackendUrl.getText().toString().trim())
                     .putString("llm_base_url", binding.etLlmUrl.getText().toString().trim())
                     .putString("llm_model", binding.etLlmModel.getText().toString().trim())
                     .apply();
-            AuthManager.saveEncryptedApiKey(this, binding.etLlmKey.getText().toString().trim());
+            AuthManager.saveEncryptedApiKey(this, rawKey);
+            updateChannelBadge();
             Toast.makeText(this, "设置已安全保存", Toast.LENGTH_SHORT).show();
-            showStatus(true, "✅ 配置已保存，可直接前往「行程」页面提问");
+            String okTip = (rawKey.isEmpty() && BuiltinDemoVault.hasBuiltinDemoKey())
+                    ? "✅ 配置已保存（使用加密内置 DeepSeek 密钥），可前往「行程」提问"
+                    : "✅ 自有接口配置已安全保存，可前往「行程」提问";
+            showStatus(true, okTip);
+        });
+
+        binding.btnResetDefaultLlm.setOnClickListener(v -> {
+            AuthManager.resetToDefaultLlm(this);
+            binding.swRemoteBackend.setChecked(false);
+            binding.etLlmKey.setText("");
+            if (BuiltinDemoVault.hasBuiltinDemoKey()) {
+                binding.etLlmUrl.setText(BuiltinDemoVault.DEFAULT_BASE_URL);
+                binding.etLlmModel.setText(BuiltinDemoVault.DEFAULT_MODEL);
+                binding.etLlmKey.setHint("已启用加密内置 DeepSeek 通道（留空即用，填写即覆盖）");
+                binding.chipPresetDeepSeek.setChecked(true);
+                showStatus(true, "✅ 已恢复默认加密 DeepSeek-Flash 通道，可直接前往「行程」对话");
+            } else {
+                binding.etLlmUrl.setText("");
+                binding.etLlmModel.setText("");
+                showStatus(true, "✅ 已清空自定义接口，切换为内置离线规划");
+            }
+            updateChannelBadge();
+            Toast.makeText(this, "已恢复默认 API 配置", Toast.LENGTH_SHORT).show();
         });
 
         // Account security
@@ -158,7 +182,9 @@ public class SettingsActivity extends AppCompatActivity {
 
         // Collapsible developer options
         binding.swRemoteBackend.setChecked(prefs.getBoolean("use_remote_backend", false));
+        binding.swRemoteBackend.setOnCheckedChangeListener((b, c) -> updateChannelBadge());
         binding.etBackendUrl.setText(prefs.getString("backend_url", "http://127.0.0.1:8000"));
+        updateChannelBadge();
         binding.btnToggleDevSection.setOnClickListener(v -> {
             boolean shown = binding.layoutDevSection.getVisibility() == View.VISIBLE;
             binding.layoutDevSection.setVisibility(shown ? View.GONE : View.VISIBLE);
@@ -189,6 +215,18 @@ public class SettingsActivity extends AppCompatActivity {
         else if (lower.contains("siliconflow")) binding.chipPresetSilicon.setChecked(true);
         else if (lower.contains("openai.com")) binding.chipPresetOpenAi.setChecked(true);
         else if (!lower.isEmpty()) binding.chipPresetCustom.setChecked(true);
+    }
+
+    private void updateChannelBadge() {
+        if (binding.swRemoteBackend.isChecked()) {
+            binding.tvChannelBadge.setText("🟠 当前通道：自建后端服务");
+        } else if (AuthManager.isUsingBuiltinDemoKey(this)) {
+            binding.tvChannelBadge.setText("🟢 当前通道：加密内置 DeepSeek-Flash（默认）");
+        } else if (!AuthManager.getDecryptedApiKey(this).isEmpty()) {
+            binding.tvChannelBadge.setText("🔵 当前通道：自定义手机直连 (" + AuthManager.getEffectiveLlmModel(this) + ")");
+        } else {
+            binding.tvChannelBadge.setText("⚪ 当前通道：本地离线规划");
+        }
     }
 
     private void showStatus(boolean ok, String msg) {

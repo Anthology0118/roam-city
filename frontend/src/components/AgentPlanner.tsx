@@ -69,7 +69,7 @@ function loadInitialLlmConfig(): LlmConfig {
   } catch {
     // ignore storage access issues
   }
-  return { apiKey: "", baseUrl: "https://api.deepseek.com/v1", model: "" };
+  return { apiKey: "", baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash" };
 }
 
 const TRACE_BADGES: Record<AgentTraceItem["kind"], { icon: string; tag: string; border: string }> = {
@@ -583,10 +583,11 @@ export function AgentPlanner({ onApplyBookingDraft, onOpenGuide, onTransferToMap
                       // ignore
                     }
                     void clearSavedLlmConfig();
-                    setLlmConfig({ apiKey: "", baseUrl: "https://api.deepseek.com/v1", model: "" });
+                    setLlmConfig({ apiKey: "", baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash" });
+                    setSaveConfigMsg("已恢复默认 DeepSeek-Flash 端点配置");
                   }}
                 >
-                  清空保存
+                  ↺ 恢复默认 (DeepSeek-Flash)
                 </button>
               </div>
               {saveConfigMsg && (

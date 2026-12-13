@@ -23,6 +23,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -38,6 +39,7 @@ import com.roamcity.ai.data.model.ItineraryPlan;
 import com.roamcity.ai.databinding.FragmentAiPlannerBinding;
 import com.roamcity.ai.net.ApiClient;
 import com.roamcity.ai.security.AuthManager;
+import com.roamcity.ai.security.BuiltinDemoVault;
 import com.roamcity.ai.ui.mall.GearBundleSheet;
 import com.roamcity.ai.ui.map.Map3DActivity;
 import com.roamcity.ai.ui.profile.BookingActivity;
@@ -385,6 +387,21 @@ public class AiPlannerFragment extends Fragment {
                 adapter.notifyItemChanged(botPos);
                 binding.rvChat.scrollToPosition(botPos);
                 saveChatHistory();
+                if (offlineResult.modeTag != null
+                        && offlineResult.modeTag.contains("模型直连失败")
+                        && !AuthManager.isUsingBuiltinDemoKey(requireContext())
+                        && BuiltinDemoVault.hasBuiltinDemoKey()) {
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("自定义接口连接异常")
+                            .setMessage("当前自定义的模型接口返回异常，是否一键恢复为内置加密 DeepSeek-Flash 默认通道？")
+                            .setPositiveButton("一键恢复默认", (d, w) -> {
+                                AuthManager.resetToDefaultLlm(requireContext());
+                                updateEngineBadge();
+                                Toast.makeText(requireContext(), "已恢复默认 DeepSeek-Flash 通道，请重新提问", Toast.LENGTH_SHORT).show();
+                            })
+                            .setNegativeButton("留待设置修改", null)
+                            .show();
+                }
             }
         });
     }

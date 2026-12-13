@@ -61,9 +61,12 @@
 
                 <TextView
                     android:id="@+id/tvEngineBadge"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:layout_marginEnd="6dp"
+                    android:ellipsize="end"
+                    android:singleLine="true"
                     android:text="随时提问 · 顺路排线 · 行程一键生成"
                     android:textColor="#E2E8F0"
                     android:textSize="11sp" />
@@ -136,12 +139,14 @@
     <!-- Bottom Input Bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:background="@color/bg_surface"
         android:elevation="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp">
 
         <ImageButton
             android:id="@+id/btnVoiceInput"
@@ -158,13 +163,17 @@
         <EditText
             android:id="@+id/etInput"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="wrap_content"
+            android:minHeight="42dp"
             android:layout_weight="1"
             android:background="@drawable/bg_search_bar"
             android:hint="语音或输入目的地、天数、预算..."
             android:imeOptions="actionSend"
             android:inputType="text"
+            android:maxLines="3"
             android:paddingHorizontal="14dp"
+            android:paddingVertical="9dp"
+            android:singleLine="false"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
 
