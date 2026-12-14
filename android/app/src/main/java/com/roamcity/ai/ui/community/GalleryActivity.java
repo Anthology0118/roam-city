@@ -57,6 +57,8 @@ public class GalleryActivity extends AppCompatActivity {
 
         adapter = new GalleryAdapter();
         binding.rvGallery.setLayoutManager(new GridLayoutManager(this, 3));
+        binding.rvGallery.setHasFixedSize(true);
+        binding.rvGallery.setItemViewCacheSize(12);
         binding.rvGallery.setAdapter(adapter);
 
         binding.etGallerySearch.addTextChangedListener(new TextWatcher() {
@@ -122,7 +124,7 @@ public class GalleryActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             Spot s = visible.get(position);
-            ImageLoader.load(h.itemView.getContext(), s.getAssetSceneUri(), h.iv);
+            ImageLoader.loadThumb(h.itemView.getContext(), s.getAssetSceneUri(), h.iv, 300, 300);
             h.tv.setText(s.name);
             int imgCnt = s.gallery_webp != null && !s.gallery_webp.isEmpty() ? s.gallery_webp.size() : 3;
             h.badge.setText(imgCnt + "图");

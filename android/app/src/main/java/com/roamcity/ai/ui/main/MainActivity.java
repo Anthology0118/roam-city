@@ -42,20 +42,12 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        fragments = new Fragment[]{
-                new DiscoverFragment(),
-                new MallFragment(),
-                new AiPlannerFragment(),
-                new CommunityFragment(),
-                new ProfileFragment()
-        };
-
-        FragmentTransaction tx = getSupportFragmentManager().beginTransaction();
-        for (int i = 0; i < fragments.length; i++) {
-            tx.add(R.id.fragmentContainer, fragments[i], "tab_" + i);
-            if (i != 0) tx.hide(fragments[i]);
-        }
-        tx.commit();
+        fragments = new Fragment[5];
+        fragments[0] = new DiscoverFragment();
+        getSupportFragmentManager()
+                .beginTransaction()
+                .add(R.id.fragmentContainer, fragments[0], "tab_0")
+                .commit();
 
         binding.navDiscover.setOnClickListener(v -> switchTab(0));
         binding.navMall.setOnClickListener(v -> switchTab(1));
@@ -177,10 +169,30 @@ public class MainActivity extends AppCompatActivity {
         card.setRadius(0f);
     }
 
+    private Fragment createTabFragment(int index) {
+        switch (index) {
+            case 1: return new MallFragment();
+            case 2: return new AiPlannerFragment();
+            case 3: return new CommunityFragment();
+            case 4: return new ProfileFragment();
+            default: return new DiscoverFragment();
+        }
+    }
+
     public void switchTab(int index) {
         if (index < 0 || index >= fragments.length) return;
+        if (index == currentTab && fragments[index] != null) return;
         FragmentTransaction tx = getSupportFragmentManager().beginTransaction();
-        tx.hide(fragments[currentTab]).show(fragments[index]).commitAllowingStateLoss();
+        if (fragments[currentTab] != null && fragments[currentTab].isAdded()) {
+            tx.hide(fragments[currentTab]);
+        }
+        if (fragments[index] == null) {
+            fragments[index] = createTabFragment(index);
+            tx.add(R.id.fragmentContainer, fragments[index], "tab_" + index);
+        } else {
+            tx.show(fragments[index]);
+        }
+        tx.commitAllowingStateLoss();
         currentTab = index;
         refreshTabTint();
     }
@@ -211,6 +223,7 @@ public class MainActivity extends AppCompatActivity {
 
     public void openAiWithPrompt(String prompt) {
         switchTab(2);
+        getSupportFragmentManager().executePendingTransactions();
         if (fragments != null && fragments.length > 2 && fragments[2] instanceof AiPlannerFragment) {
             ((AiPlannerFragment) fragments[2]).sendExternalQuery(prompt);
         }

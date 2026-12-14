@@ -24,8 +24,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.roamcity.ai.R;
@@ -36,6 +36,7 @@ import com.roamcity.ai.data.model.Product;
 import com.roamcity.ai.data.model.Spot;
 import com.roamcity.ai.databinding.DialogBlindBoxBinding;
 import com.roamcity.ai.databinding.FragmentDiscoverBinding;
+import com.roamcity.ai.databinding.HeaderDiscoverBinding;
 import com.roamcity.ai.net.ApiClient;
 import com.roamcity.ai.ui.community.GalleryActivity;
 import com.roamcity.ai.ui.main.MainActivity;
@@ -53,6 +54,7 @@ import java.util.Set;
 
 public class DiscoverFragment extends Fragment implements SensorEventListener {
     private FragmentDiscoverBinding binding;
+    private HeaderDiscoverBinding headerBinding;
     private RoamRepository repo;
     private SpotAdapter adapter;
     private String activeCat = "全部";
@@ -70,9 +72,9 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
     private final Runnable bannerTicker = new Runnable() {
         @Override
         public void run() {
-            if (binding != null && isAdded() && BANNERS.length > 1) {
-                int next = (binding.vpHeroBanner.getCurrentItem() + 1) % BANNERS.length;
-                binding.vpHeroBanner.setCurrentItem(next, true);
+            if (headerBinding != null && isAdded() && !isHidden() && BANNERS.length > 1) {
+                int next = (headerBinding.vpHeroBanner.getCurrentItem() + 1) % BANNERS.length;
+                headerBinding.vpHeroBanner.setCurrentItem(next, true);
                 bannerHandler.postDelayed(this, 4500L);
             }
         }
@@ -101,8 +103,6 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        setupBanner();
-        updateCategoryChipCounts();
         adapter = new SpotAdapter(requireContext(), new SpotAdapter.Listener() {
             @Override
             public void onSpotClick(Spot spot, View sharedImage) {
@@ -118,13 +118,32 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             }
         });
 
-        binding.rvSpots.setLayoutManager(new StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL));
+        headerBinding = HeaderDiscoverBinding.inflate(getLayoutInflater(), binding.rvSpots, false);
+        adapter.setHeaderView(headerBinding.getRoot());
+
+        GridLayoutManager glm = new GridLayoutManager(requireContext(), 2);
+        glm.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                return adapter.getItemViewType(position) == SpotAdapter.TYPE_HEADER ? 2 : 1;
+            }
+        });
+        binding.rvSpots.setLayoutManager(glm);
+        binding.rvSpots.setHasFixedSize(true);
+        binding.rvSpots.setItemViewCacheSize(10);
         binding.rvSpots.setAdapter(adapter);
+
+        setupBanner();
+        updateCategoryChipCounts();
 
         repo.getFavoriteIdsLive().observe(getViewLifecycleOwner(), set -> {
             favIds = set != null ? set : new HashSet<>();
             binding.chipFav.setText("♥ 心愿单 (" + favIds.size() + ")");
-            refreshList();
+            if (onlyFav) {
+                refreshList();
+            } else {
+                adapter.updateFavorites(favIds);
+            }
         });
 
         binding.chipGroupCat.setOnCheckedChangeListener((group, checkedId) -> {
@@ -146,7 +165,7 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             refreshList();
         });
 
-        binding.chipGroupRegion.setOnCheckedChangeListener((group, checkedId) -> {
+        headerBinding.chipGroupRegion.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == R.id.chipRegBeijing) activeRegion = "北京";
             else if (checkedId == R.id.chipRegJiangZhe) activeRegion = "江浙沪";
             else if (checkedId == R.id.chipRegCentral) activeRegion = "华中湘鄂";
@@ -160,18 +179,18 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             refreshList();
         });
 
-        binding.tvSortSwitch.setOnClickListener(v -> {
+        headerBinding.tvSortSwitch.setOnClickListener(v -> {
             sortMode = (sortMode + 1) % 4;
-            binding.tvSortSwitch.setText(sortMode == 0 ? "按评分排序 ▾"
+            headerBinding.tvSortSwitch.setText(sortMode == 0 ? "按评分排序 ▾"
                     : sortMode == 1 ? "票价从低到高 ▾"
                     : sortMode == 2 ? "人气热度优先 ▾"
                     : "猜你喜欢(推荐) ▾");
             refreshList();
         });
 
-        binding.btnResetDiscoverFilter.setOnClickListener(v -> {
+        headerBinding.btnResetDiscoverFilter.setOnClickListener(v -> {
             binding.chipAll.setChecked(true);
-            binding.chipRegAll.setChecked(true);
+            headerBinding.chipRegAll.setChecked(true);
         });
 
         sensorManager = (SensorManager) requireContext().getSystemService(Context.SENSOR_SERVICE);
@@ -190,13 +209,13 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
 
         binding.searchBox.setOnClickListener(v -> startActivity(new Intent(requireContext(), SearchActivity.class)));
         binding.btnOpen3dQuick.setOnClickListener(v -> startActivity(new Intent(requireContext(), Map3DActivity.class)));
-        binding.kkMap3d.setOnClickListener(v -> startActivity(new Intent(requireContext(), Map3DActivity.class)));
-        binding.kkDestinations.setOnClickListener(v -> startActivity(new Intent(requireContext(), DestinationActivity.class)));
-        binding.kkRank.setOnClickListener(v -> startActivity(new Intent(requireContext(), RankListActivity.class)));
-        binding.kkGallery.setOnClickListener(v -> startActivity(new Intent(requireContext(), GalleryActivity.class)));
-        binding.kkToolkit.setOnClickListener(v -> startActivity(new Intent(requireContext(), ToolkitActivity.class)));
-        binding.cardRadarStrip.setOnClickListener(v -> startActivity(new Intent(requireContext(), RadarCompassActivity.class)));
-        binding.cardBlindBoxStrip.setOnClickListener(v -> showBlindBoxDialog());
+        headerBinding.kkMap3d.setOnClickListener(v -> startActivity(new Intent(requireContext(), Map3DActivity.class)));
+        headerBinding.kkDestinations.setOnClickListener(v -> startActivity(new Intent(requireContext(), DestinationActivity.class)));
+        headerBinding.kkRank.setOnClickListener(v -> startActivity(new Intent(requireContext(), RankListActivity.class)));
+        headerBinding.kkGallery.setOnClickListener(v -> startActivity(new Intent(requireContext(), GalleryActivity.class)));
+        headerBinding.kkToolkit.setOnClickListener(v -> startActivity(new Intent(requireContext(), ToolkitActivity.class)));
+        headerBinding.cardRadarStrip.setOnClickListener(v -> startActivity(new Intent(requireContext(), RadarCompassActivity.class)));
+        headerBinding.cardBlindBoxStrip.setOnClickListener(v -> showBlindBoxDialog());
 
         ScenicThemeManager.getThemeLive(requireContext()).observe(getViewLifecycleOwner(), theme -> {
             if (theme == null) return;
@@ -209,14 +228,14 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
                 binding.vDiscoverHeroScrim.setBackgroundColor(theme.headerScrim);
             }
             binding.getRoot().setBackgroundColor(ScenicThemeManager.resolvePageBg(requireContext(), theme));
-            binding.tvSortSwitch.setTextColor(theme.primary);
+            headerBinding.tvSortSwitch.setTextColor(theme.primary);
         });
 
         refreshList();
     }
 
     private void setupBanner() {
-        binding.vpHeroBanner.setAdapter(new RecyclerView.Adapter<BannerHolder>() {
+        headerBinding.vpHeroBanner.setAdapter(new RecyclerView.Adapter<BannerHolder>() {
             @NonNull
             @Override
             public BannerHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -247,7 +266,7 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
         });
 
         updateBannerDots(0);
-        binding.vpHeroBanner.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+        headerBinding.vpHeroBanner.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
                 updateBannerDots(position);
@@ -256,7 +275,7 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             @Override
             public void onPageScrollStateChanged(int state) {
                 bannerHandler.removeCallbacks(bannerTicker);
-                if (state == ViewPager2.SCROLL_STATE_IDLE) {
+                if (state == ViewPager2.SCROLL_STATE_IDLE && !isHidden()) {
                     bannerHandler.postDelayed(bannerTicker, 4500L);
                 }
             }
@@ -264,8 +283,8 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
     }
 
     private void updateBannerDots(int activeIndex) {
-        if (binding == null) return;
-        binding.bannerDots.removeAllViews();
+        if (headerBinding == null) return;
+        headerBinding.bannerDots.removeAllViews();
         float density = getResources().getDisplayMetrics().density;
         int dotH = Math.round(6 * density);
         int gap = Math.round(5 * density);
@@ -280,7 +299,7 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             bg.setCornerRadius(dotH / 2f);
             bg.setColor(active ? 0xFFFFFFFF : 0x77FFFFFF);
             dot.setBackground(bg);
-            binding.bannerDots.addView(dot);
+            headerBinding.bannerDots.addView(dot);
         }
     }
 
@@ -300,14 +319,13 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             if (sortMode == 3) return Double.compare(TravelPersonaEngine.scoreSpot(b, persona), TravelPersonaEngine.scoreSpot(a, persona));
             return Double.compare(b.rating, a.rating);
         });
-        binding.tvSectionTitle.setText((sortMode == 3 && persona != null)
+        headerBinding.tvSectionTitle.setText((sortMode == 3 && persona != null)
                 ? "为你精选「" + persona.title + "」· " + filtered.size() + " 处"
                 : "精选实景地标 · " + filtered.size() + " 处");
         boolean empty = filtered.isEmpty();
-        binding.emptyDiscoverSpots.setVisibility(empty ? View.VISIBLE : View.GONE);
-        binding.rvSpots.setVisibility(empty ? View.GONE : View.VISIBLE);
+        headerBinding.emptyDiscoverSpots.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) {
-            binding.tvEmptyDiscover.setText(onlyFav
+            headerBinding.tvEmptyDiscover.setText(onlyFav
                     ? "心愿单还是空的\n浏览景点时点亮红心即可收藏"
                     : "该分类下暂无符合条件的景点");
         }
@@ -315,13 +333,30 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
     }
 
     @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden) {
+            if (sensorManager != null) sensorManager.unregisterListener(this);
+            bannerHandler.removeCallbacks(bannerTicker);
+        } else {
+            if (sensorManager != null && accelSensor != null) {
+                sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_UI);
+            }
+            bannerHandler.removeCallbacks(bannerTicker);
+            bannerHandler.postDelayed(bannerTicker, 4500L);
+        }
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
-        if (sensorManager != null && accelSensor != null) {
-            sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_UI);
+        if (!isHidden()) {
+            if (sensorManager != null && accelSensor != null) {
+                sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_UI);
+            }
+            bannerHandler.removeCallbacks(bannerTicker);
+            bannerHandler.postDelayed(bannerTicker, 4500L);
         }
-        bannerHandler.removeCallbacks(bannerTicker);
-        bannerHandler.postDelayed(bannerTicker, 4500L);
     }
 
     @Override
@@ -334,6 +369,8 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
     @Override
     public void onDestroyView() {
         bannerHandler.removeCallbacks(bannerTicker);
+        headerBinding = null;
+        binding = null;
         super.onDestroyView();
     }
 
@@ -446,7 +483,7 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
         binding.chipHistory.setText("人文历史 (" + nHis + ")");
         binding.chipTown.setText("古城古镇 (" + nTown + ")");
         binding.chipIsland.setText("海岛海滨 (" + nSea + ")");
-        binding.btnResetDiscoverFilter.setText("查看全部 " + all.size() + " 处景点");
+        headerBinding.btnResetDiscoverFilter.setText("查看全部 " + all.size() + " 处景点");
     }
 
     private boolean containsAny(String src, String... keys) {

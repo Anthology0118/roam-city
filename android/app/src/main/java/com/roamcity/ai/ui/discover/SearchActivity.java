@@ -86,6 +86,8 @@ public class SearchActivity extends AppCompatActivity {
         });
 
         binding.rvSearchResults.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvSearchResults.setHasFixedSize(true);
+        binding.rvSearchResults.setItemViewCacheSize(10);
         adapter = new RecyclerView.Adapter<Holder>() {
             @NonNull
             @Override
@@ -98,7 +100,7 @@ public class SearchActivity extends AppCompatActivity {
             public void onBindViewHolder(@NonNull Holder h, int pos) {
                 SearchResult r = results.get(pos);
                 h.badge.setText("spot".equals(r.kind) ? "景点" : "product".equals(r.kind) ? "好物" : "游记");
-                ImageLoader.load(SearchActivity.this, r.imageUri, h.iv);
+                ImageLoader.loadThumb(SearchActivity.this, r.imageUri, h.iv, 200, 200);
                 h.title.setText(r.title);
                 h.sub.setText(r.sub);
                 h.right.setText(r.rightText);

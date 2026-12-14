@@ -28,6 +28,7 @@ import com.roamcity.ai.data.model.CouponItem;
 import com.roamcity.ai.data.model.PickupPoint;
 import com.roamcity.ai.data.model.Product;
 import com.roamcity.ai.databinding.FragmentMallBinding;
+import com.roamcity.ai.databinding.HeaderMallBinding;
 import com.roamcity.ai.ui.theme.ScenicThemeManager;
 import com.roamcity.ai.utils.ImageLoader;
 
@@ -36,19 +37,23 @@ import java.util.List;
 import java.util.Locale;
 
 public class MallFragment extends Fragment {
+    private static final int TYPE_HEADER = 0;
+    private static final int TYPE_PROD = 1;
+
     private FragmentMallBinding binding;
+    private HeaderMallBinding headerBinding;
     private RoamRepository repo;
     private String activeCat = "全部";
     private String keyword = "";
     private int sortMode = 0; // 0: default, 1: sales desc, 2: price asc, 3: price desc
     private List<Product> visible = new ArrayList<>();
-    private RecyclerView.Adapter<ProdHolder> gridAdapter;
+    private RecyclerView.Adapter<RecyclerView.ViewHolder> gridAdapter;
     private final Handler flashHandler = new Handler(Looper.getMainLooper());
     private long flashEndMs = 0L;
     private final Runnable flashTicker = new Runnable() {
         @Override
         public void run() {
-            if (binding == null || !isAdded()) return;
+            if (headerBinding == null || !isAdded() || isHidden()) return;
             long remainSec = Math.max(0L, (flashEndMs - System.currentTimeMillis()) / 1000L);
             if (remainSec <= 0L) {
                 flashEndMs = System.currentTimeMillis() + 3 * 3600L * 1000L;
@@ -57,7 +62,7 @@ public class MallFragment extends Fragment {
             long h = remainSec / 3600L;
             long m = (remainSec % 3600L) / 60L;
             long s = remainSec % 60L;
-            binding.tvFlashCountdown.setText(String.format(Locale.CHINA, "距结束 %02d:%02d:%02d", h, m, s));
+            headerBinding.tvFlashCountdown.setText(String.format(Locale.CHINA, "距结束 %02d:%02d:%02d", h, m, s));
             flashHandler.postDelayed(this, 1000L);
         }
     };
@@ -74,6 +79,7 @@ public class MallFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        headerBinding = HeaderMallBinding.inflate(getLayoutInflater(), binding.rvMallProducts, false);
         setupFlashSale();
         updateCategoryCounts();
         flashEndMs = System.currentTimeMillis() + (2 * 3600L + 48 * 60L + 30L) * 1000L;
@@ -85,19 +91,46 @@ public class MallFragment extends Fragment {
             binding.tvCartBadge.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
             binding.tvCartBadge.setText(n > 99 ? "99+" : String.valueOf(n));
         });
-        binding.rvMallProducts.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        gridAdapter = new RecyclerView.Adapter<ProdHolder>() {
+        GridLayoutManager glm = new GridLayoutManager(requireContext(), 2);
+        glm.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                return position == 0 ? 2 : 1;
+            }
+        });
+        binding.rvMallProducts.setLayoutManager(glm);
+        binding.rvMallProducts.setHasFixedSize(true);
+        binding.rvMallProducts.setItemViewCacheSize(8);
+
+        gridAdapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            @Override
+            public int getItemViewType(int position) {
+                return position == 0 ? TYPE_HEADER : TYPE_PROD;
+            }
+
+            @Override
+            public long getItemId(int position) {
+                if (position == 0) return 0L;
+                Product p = visible.get(position - 1);
+                return p.id != null ? (long) p.id.hashCode() & 0xffffffffL : position;
+            }
+
             @NonNull
             @Override
-            public ProdHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+                if (viewType == TYPE_HEADER) {
+                    return new HeaderHolder(headerBinding.getRoot());
+                }
                 View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_product_card, parent, false);
                 return new ProdHolder(v);
             }
 
             @Override
-            public void onBindViewHolder(@NonNull ProdHolder h, int pos) {
-                Product p = visible.get(pos);
-                ImageLoader.load(requireContext(), p.getAssetImageUri(), h.iv);
+            public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int pos) {
+                if (getItemViewType(pos) == TYPE_HEADER) return;
+                ProdHolder h = (ProdHolder) holder;
+                Product p = visible.get(pos - 1);
+                ImageLoader.loadThumb(requireContext(), p.getAssetImageUri(), h.iv, 420, 320);
                 h.tag.setText(p.category);
                 h.flash.setVisibility(p.isFlashSale ? View.VISIBLE : View.GONE);
                 h.rating.setText(String.format(Locale.CHINA, "⭐ %.1f", p.rating));
@@ -121,9 +154,10 @@ public class MallFragment extends Fragment {
 
             @Override
             public int getItemCount() {
-                return visible.size();
+                return visible.size() + 1;
             }
         };
+        gridAdapter.setHasStableIds(true);
         binding.rvMallProducts.setAdapter(gridAdapter);
 
         binding.chipGroupMall.setOnCheckedChangeListener((g, id) -> {
@@ -136,21 +170,21 @@ public class MallFragment extends Fragment {
             filterProducts();
         });
 
-        binding.btnPavilionCulture.setOnClickListener(v -> binding.chipMallCulture.setChecked(true));
-        binding.btnPavilionFood.setOnClickListener(v -> binding.chipMallFood.setChecked(true));
-        binding.btnPavilionIntangible.setOnClickListener(v -> binding.chipMallIntangible.setChecked(true));
-        binding.btnPavilionGear.setOnClickListener(v -> binding.chipMallGear.setChecked(true));
+        headerBinding.btnPavilionCulture.setOnClickListener(v -> binding.chipMallCulture.setChecked(true));
+        headerBinding.btnPavilionFood.setOnClickListener(v -> binding.chipMallFood.setChecked(true));
+        headerBinding.btnPavilionIntangible.setOnClickListener(v -> binding.chipMallIntangible.setChecked(true));
+        headerBinding.btnPavilionGear.setOnClickListener(v -> binding.chipMallGear.setChecked(true));
 
-        binding.tvMallSort.setOnClickListener(v -> {
+        headerBinding.tvMallSort.setOnClickListener(v -> {
             sortMode = (sortMode + 1) % 4;
-            binding.tvMallSort.setText(sortMode == 0 ? "默认排序 ▾"
+            headerBinding.tvMallSort.setText(sortMode == 0 ? "默认排序 ▾"
                     : sortMode == 1 ? "销量优先 ▾"
                     : sortMode == 2 ? "价格从低到高 ▾"
                     : "价格从高到低 ▾");
             filterProducts();
         });
 
-        binding.btnResetMallFilter.setOnClickListener(v -> {
+        headerBinding.btnResetMallFilter.setOnClickListener(v -> {
             binding.etMallSearch.setText("");
             binding.chipMallAll.setChecked(true);
         });
@@ -165,7 +199,7 @@ public class MallFragment extends Fragment {
                 ImageLoader.load(requireContext(), "file:///android_asset/scenes/" + theme.sceneFile, binding.ivMallHeaderBg);
                 binding.vMallHeaderScrim.setBackgroundColor(theme.headerScrim);
             }
-            binding.tvMallSort.setTextColor(theme.primary);
+            headerBinding.tvMallSort.setTextColor(theme.primary);
             binding.getRoot().setBackgroundColor(ScenicThemeManager.resolvePageBg(requireContext(), theme));
         });
 
@@ -180,16 +214,39 @@ public class MallFragment extends Fragment {
 
         binding.btnMallCart.setOnClickListener(v -> startActivity(new Intent(requireContext(), CartActivity.class)));
         binding.btnMallOrders.setOnClickListener(v -> startActivity(new Intent(requireContext(), ShopOrdersActivity.class)));
-        binding.btnCouponCenter.setOnClickListener(v -> showCouponCenter());
-        binding.btnPickupStations.setOnClickListener(v -> showPickupStationsDialog());
+        headerBinding.btnCouponCenter.setOnClickListener(v -> showCouponCenter());
+        headerBinding.btnPickupStations.setOnClickListener(v -> showPickupStationsDialog());
 
         filterProducts();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        flashHandler.removeCallbacks(flashTicker);
+        if (!hidden) flashHandler.post(flashTicker);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!isHidden()) {
+            flashHandler.removeCallbacks(flashTicker);
+            flashHandler.post(flashTicker);
+        }
+    }
+
+    @Override
+    public void onPause() {
+        flashHandler.removeCallbacks(flashTicker);
+        super.onPause();
     }
 
     @Override
     public void onDestroyView() {
         flashHandler.removeCallbacks(flashTicker);
         super.onDestroyView();
+        headerBinding = null;
         binding = null;
     }
 
@@ -260,8 +317,9 @@ public class MallFragment extends Fragment {
         for (Product p : repo.getAllProducts()) {
             if (p.isFlashSale) flash.add(p);
         }
-        binding.rvFlashSale.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
-        binding.rvFlashSale.setAdapter(new RecyclerView.Adapter<FlashHolder>() {
+        headerBinding.rvFlashSale.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        headerBinding.rvFlashSale.setHasFixedSize(true);
+        headerBinding.rvFlashSale.setAdapter(new RecyclerView.Adapter<FlashHolder>() {
             @NonNull
             @Override
             public FlashHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -272,7 +330,7 @@ public class MallFragment extends Fragment {
             @Override
             public void onBindViewHolder(@NonNull FlashHolder h, int pos) {
                 Product p = flash.get(pos);
-                ImageLoader.load(requireContext(), p.getAssetImageUri(), h.iv);
+                ImageLoader.loadThumb(requireContext(), p.getAssetImageUri(), h.iv, 260, 220);
                 h.title.setText(p.title);
                 h.price.setText("秒杀 ¥" + p.price);
                 h.itemView.setOnClickListener(v -> {
@@ -307,11 +365,16 @@ public class MallFragment extends Fragment {
         } else if (sortMode == 3) {
             visible.sort((a, b) -> Integer.compare(b.price, a.price));
         }
-        binding.tvMallGridTitle.setText("精选文旅好物 · " + visible.size() + " 件");
+        headerBinding.tvMallGridTitle.setText("精选文旅好物 · " + visible.size() + " 件");
         boolean empty = visible.isEmpty();
-        binding.emptyMallProducts.setVisibility(empty ? View.VISIBLE : View.GONE);
-        binding.rvMallProducts.setVisibility(empty ? View.GONE : View.VISIBLE);
+        headerBinding.emptyMallProducts.setVisibility(empty ? View.VISIBLE : View.GONE);
         gridAdapter.notifyDataSetChanged();
+    }
+
+    static class HeaderHolder extends RecyclerView.ViewHolder {
+        HeaderHolder(@NonNull View v) {
+            super(v);
+        }
     }
 
     static class ProdHolder extends RecyclerView.ViewHolder {

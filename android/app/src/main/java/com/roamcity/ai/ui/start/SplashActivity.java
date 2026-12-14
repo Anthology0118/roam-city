@@ -46,9 +46,9 @@ public class SplashActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        RoamRepository repo = RoamRepository.getInstance(this);
-        prefs = repo.getPrefs();
-        if (prefs.getBoolean("dark_mode", false)) {
+        SharedPreferences earlyPrefs = getSharedPreferences("roam_city_prefs", MODE_PRIVATE);
+        prefs = earlyPrefs;
+        if (earlyPrefs.getBoolean("dark_mode", false)) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         } else {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
@@ -58,6 +58,9 @@ public class SplashActivity extends AppCompatActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         binding = ActivitySplashBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        // Pre-warm all 766 spots + RAG guides + SQLite completely off the main thread during splash
+        new Thread(() -> RoamRepository.getInstance(getApplicationContext()), "RoamRepoPrewarm").start();
 
         final float density = getResources().getDisplayMetrics().density;
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
