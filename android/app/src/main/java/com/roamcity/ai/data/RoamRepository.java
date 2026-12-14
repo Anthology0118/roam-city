@@ -438,7 +438,7 @@ public class RoamRepository {
         order.orderNo = "SH" + (10000000L + (System.currentTimeMillis() % 89999999L));
         order.userId = uid;
         order.receiver = addr != null ? addr.receiver : prefs.getString("user_name", "山河旅人");
-        order.phone = addr != null ? addr.phone : prefs.getString("user_phone", "13800138000");
+        order.phone = addr != null ? addr.phone : prefs.getString("user_phone", "13622223333");
         order.deliveryMode = pickup ? "PICKUP" : "EXPRESS";
         order.address = pickup ? pickupPoint.address : (addr != null ? addr.getFullAddress() : "");
         order.itemsSummary = summary.toString();
@@ -1062,7 +1062,7 @@ public class RoamRepository {
                 new String[]{acc, acc})) {
             if (!c.moveToFirst()) {
                 res.ok = false;
-                res.message = "账号不存在，请先注册或使用默认账号 13800138000";
+                res.message = "账号不存在，请先注册或使用默认账号 13622223333";
                 return res;
             }
             long uid = c.getLong(0);

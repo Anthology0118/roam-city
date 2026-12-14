@@ -43,11 +43,16 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         fragments = new Fragment[5];
-        fragments[0] = new DiscoverFragment();
-        getSupportFragmentManager()
-                .beginTransaction()
-                .add(R.id.fragmentContainer, fragments[0], "tab_0")
-                .commit();
+        for (int i = 0; i < fragments.length; i++) {
+            fragments[i] = getSupportFragmentManager().findFragmentByTag("tab_" + i);
+        }
+        if (fragments[0] == null) {
+            fragments[0] = new DiscoverFragment();
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .add(R.id.fragmentContainer, fragments[0], "tab_0")
+                    .commit();
+        }
 
         binding.navDiscover.setOnClickListener(v -> switchTab(0));
         binding.navMall.setOnClickListener(v -> switchTab(1));

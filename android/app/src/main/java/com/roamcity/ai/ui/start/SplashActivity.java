@@ -60,7 +60,12 @@ public class SplashActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         // Pre-warm all 766 spots + RAG guides + SQLite completely off the main thread during splash
-        new Thread(() -> RoamRepository.getInstance(getApplicationContext()), "RoamRepoPrewarm").start();
+        new Thread(() -> {
+            try {
+                RoamRepository.getInstance(getApplicationContext());
+            } catch (Throwable ignored) {
+            }
+        }, "RoamRepoPrewarm").start();
 
         final float density = getResources().getDisplayMetrics().density;
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
@@ -87,12 +92,14 @@ public class SplashActivity extends AppCompatActivity {
         skipTimer = new CountDownTimer(SPLASH_DURATION_MS, 400L) {
             @Override
             public void onTick(long millisUntilFinished) {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 int sec = Math.max(1, (int) Math.ceil(millisUntilFinished / 1000.0));
                 binding.btnSplashSkip.setText("跳过 " + sec + "s");
             }
 
             @Override
             public void onFinish() {
+                if (binding == null || isFinishing() || isDestroyed()) return;
                 binding.btnSplashSkip.setText("进入");
             }
         }.start();
@@ -125,6 +132,9 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void startSplashVideo(SurfaceTexture surfaceTexture, int viewW, int viewH) {
+        if (navigated.get() || isFinishing() || isDestroyed()) {
+            return;
+        }
         try {
             releaseMediaPlayer();
             videoSurface = new Surface(surfaceTexture);

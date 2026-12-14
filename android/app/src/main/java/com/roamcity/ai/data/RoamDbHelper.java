@@ -10,7 +10,7 @@ import com.roamcity.ai.security.CryptoVault;
 
 public class RoamDbHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "roamcity_app.db";
-    private static final int DB_VERSION = 4;
+    private static final int DB_VERSION = 5;
 
     public RoamDbHelper(Context context) {
         super(context.getApplicationContext(), DB_NAME, null, DB_VERSION);
@@ -142,7 +142,7 @@ public class RoamDbHelper extends SQLiteOpenHelper {
             String salt = CryptoVault.generateSalt();
             String digest = CryptoVault.hashPassword("123456", salt);
             ContentValues uv = new ContentValues();
-            uv.put("phone", "13800138000");
+            uv.put("phone", "13622223333");
             uv.put("username", "roamer");
             uv.put("nickname", "山河旅人");
             uv.put("bio", "探索山河湖海 · 记录每一程风景");
@@ -158,7 +158,7 @@ public class RoamDbHelper extends SQLiteOpenHelper {
         ContentValues addr = new ContentValues();
         addr.put("user_id", 1);
         addr.put("receiver", "林知行");
-        addr.put("phone", "13800138000");
+        addr.put("phone", "13622223333");
         addr.put("region", "北京市海淀区");
         addr.put("detail", "中关村南大街27号山河大厦808室");
         addr.put("tag", "学校");
@@ -320,9 +320,27 @@ public class RoamDbHelper extends SQLiteOpenHelper {
             ensureColumn(db, "shop_orders", "pickup_slot", "TEXT");
             ensureColumn(db, "shop_orders", "verified_at", "TEXT");
         }
+        if (oldVersion < 5) {
+            migrateV5DefaultAccount(db);
+        }
         ensureDefaultUser(db);
         seedV3Defaults(db);
         seedV4Defaults(db);
+    }
+
+    private void migrateV5DefaultAccount(SQLiteDatabase db) {
+        boolean hasNewPhone = false;
+        try (Cursor c = db.rawQuery("SELECT id FROM users WHERE phone='13622223333'", null)) {
+            hasNewPhone = c.moveToFirst();
+        }
+        if (!hasNewPhone) {
+            ContentValues uv = new ContentValues();
+            uv.put("phone", "13622223333");
+            db.update("users", uv, "phone=?", new String[]{"13800138000"});
+        }
+        ContentValues av = new ContentValues();
+        av.put("phone", "13622223333");
+        db.update("addresses", av, "phone=?", new String[]{"13800138000"});
     }
 
     private void seedV4Defaults(SQLiteDatabase db) {

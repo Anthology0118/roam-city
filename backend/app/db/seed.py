@@ -1135,14 +1135,16 @@ async def seed_database(session: AsyncSession) -> None:
         )
 
     default_user = (
-        await session.execute(select(User).where(User.phone == "13800138000"))
+        await session.execute(
+            select(User).where((User.phone == "13622223333") | (User.username == "roamer"))
+        )
     ).scalar_one_or_none()
     if default_user is None:
         salt, digest = hash_password("123456")
         session.add(
             User(
                 username="roamer",
-                phone="13800138000",
+                phone="13622223333",
                 nickname="山河漫游者",
                 bio="走遍华夏 34 省市的山川湖海",
                 password_salt=salt,
@@ -1150,5 +1152,7 @@ async def seed_database(session: AsyncSession) -> None:
                 role="USER",
             )
         )
+    elif default_user.phone == "13800138000":
+        default_user.phone = "13622223333"
 
     await session.commit()

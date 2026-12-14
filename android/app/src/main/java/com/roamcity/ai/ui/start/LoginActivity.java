@@ -24,8 +24,9 @@ public class LoginActivity extends AppCompatActivity {
     private static final Pattern PHONE_RX = Pattern.compile("^1[3-9]\\d{9}$");
     private static final long LOCAL_JWT_TTL_SEC = 7 * 24 * 3600L;
 
+    private static final String DEFAULT_TEST_PHONE = "13622223333";
+
     private ActivityLoginBinding binding;
-    private RoamRepository repo;
     private boolean registerMode = false;
 
     @Override
@@ -33,10 +34,13 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        repo = RoamRepository.getInstance(this);
 
-        SharedPreferences prefs = repo.getPrefs();
-        String lastPhone = prefs.getString("user_phone", "13800138000");
+        SharedPreferences prefs = getSharedPreferences("roam_city_prefs", MODE_PRIVATE);
+        String lastPhone = prefs.getString("user_phone", DEFAULT_TEST_PHONE);
+        if ("13800138000".equals(lastPhone != null ? lastPhone.trim() : "")) {
+            lastPhone = DEFAULT_TEST_PHONE;
+            prefs.edit().putString("user_phone", lastPhone).apply();
+        }
         if (!TextUtils.isEmpty(lastPhone)) {
             binding.etPhone.setText(lastPhone);
         }
@@ -100,7 +104,8 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         setLoading(true);
-        boolean remoteEnabled = repo.getPrefs().getBoolean("use_remote_backend", false);
+        boolean remoteEnabled = getSharedPreferences("roam_city_prefs", MODE_PRIVATE)
+                .getBoolean("use_remote_backend", false);
         if (!remoteEnabled) {
             performLocalAuth(account, password, nickname, bio);
             return;
@@ -109,10 +114,24 @@ public class LoginActivity extends AppCompatActivity {
         ApiClient.AuthCallback cb = new ApiClient.AuthCallback() {
             @Override
             public void onSuccess(String token, long expSec, String phone, String username, String nick, String uBio) {
-                repo.upsertRemoteUser(phone, username, nick, uBio, password);
-                AuthManager.saveSession(LoginActivity.this, token, expSec, phone, nick, uBio, "remote");
-                setLoading(false);
-                goMain();
+                new Thread(() -> {
+                    try {
+                        RoamRepository.getInstance(getApplicationContext())
+                                .upsertRemoteUser(phone, username, nick, uBio, password);
+                        AuthManager.saveSession(LoginActivity.this, token, expSec, phone, nick, uBio, "remote");
+                        runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            setLoading(false);
+                            goMain();
+                        });
+                    } catch (Throwable ex) {
+                        runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            setLoading(false);
+                            Toast.makeText(LoginActivity.this, "会话保存失败：" + ex.getMessage(), Toast.LENGTH_LONG).show();
+                        });
+                    }
+                }, "RoamRemoteAuthSave").start();
             }
 
             @Override
@@ -135,19 +154,37 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void performLocalAuth(String account, String password, String nickname, String bio) {
-        RoamRepository.UserAuthResult res = registerMode
-                ? repo.registerLocalUser(account, password, nickname, bio)
-                : repo.verifyLocalUser(account, password);
-        if (!res.ok) {
-            setLoading(false);
-            Toast.makeText(this, res.message, Toast.LENGTH_LONG).show();
-            return;
-        }
-        String localJwt = CryptoVault.createLocalJwt(res.userId, res.phone, res.nickname, LOCAL_JWT_TTL_SEC);
-        long expSec = CryptoVault.extractExpSeconds(localJwt);
-        AuthManager.saveSession(this, localJwt, expSec, res.phone, res.nickname, res.bio, "local");
-        setLoading(false);
-        goMain();
+        final boolean isRegister = registerMode;
+        new Thread(() -> {
+            try {
+                RoamRepository localRepo = RoamRepository.getInstance(getApplicationContext());
+                RoamRepository.UserAuthResult res = isRegister
+                        ? localRepo.registerLocalUser(account, password, nickname, bio)
+                        : localRepo.verifyLocalUser(account, password);
+                if (!res.ok) {
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        setLoading(false);
+                        Toast.makeText(LoginActivity.this, res.message, Toast.LENGTH_LONG).show();
+                    });
+                    return;
+                }
+                String localJwt = CryptoVault.createLocalJwt(res.userId, res.phone, res.nickname, LOCAL_JWT_TTL_SEC);
+                long expSec = CryptoVault.extractExpSeconds(localJwt);
+                AuthManager.saveSession(LoginActivity.this, localJwt, expSec, res.phone, res.nickname, res.bio, "local");
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    setLoading(false);
+                    goMain();
+                });
+            } catch (Throwable ex) {
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    setLoading(false);
+                    Toast.makeText(LoginActivity.this, "登录处理异常：" + ex.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+        }, "RoamLocalAuth").start();
     }
 
     private void setLoading(boolean loading) {

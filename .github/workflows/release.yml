@@ -43,5 +43,5 @@ jobs:
           else
             gh release create "$TAG" "$APK_PATH" \
               --title "山河行 ShanHeXing ${TAG}" \
-              --notes "山河行 ShanHeXing ${TAG} 原生 Android 客户端安装包（Java 8 + XML，内置全国 766 处精选地标 × 2,298 张专属实景图、64 款文旅商城好物、18 城景区自提驿站、59 份 Hybrid RAG 攻略、离线 Three.js InstancedMesh 3D 地形沙盘、HS256 JWT + KeyStore 加密、OkHttp 缓存与 22 张 SQLite v4 数据表）。默认体验账号：13800138000 / 123456。"
+              --notes "山河行 ShanHeXing ${TAG} 原生 Android 客户端安装包（Java 8 + XML，内置全国 766 处精选地标 × 2,298 张专属实景图、64 款文旅商城好物、18 城景区自提驿站、59 份 Hybrid RAG 攻略、离线 Three.js InstancedMesh 3D 地形沙盘、HS256 JWT + KeyStore 加密、OkHttp 缓存与 22 张 SQLite v5 数据表）。默认体验账号：13622223333 / 123456。"
           fi

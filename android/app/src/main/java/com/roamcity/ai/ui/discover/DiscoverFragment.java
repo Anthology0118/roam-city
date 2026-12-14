@@ -24,6 +24,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
@@ -38,6 +39,7 @@ import com.roamcity.ai.databinding.DialogBlindBoxBinding;
 import com.roamcity.ai.databinding.FragmentDiscoverBinding;
 import com.roamcity.ai.databinding.HeaderDiscoverBinding;
 import com.roamcity.ai.net.ApiClient;
+import com.roamcity.ai.ui.common.SingleHeaderAdapter;
 import com.roamcity.ai.ui.community.GalleryActivity;
 import com.roamcity.ai.ui.main.MainActivity;
 import com.roamcity.ai.ui.mall.ProductDetailActivity;
@@ -118,20 +120,21 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
             }
         });
 
-        headerBinding = HeaderDiscoverBinding.inflate(getLayoutInflater(), binding.rvSpots, false);
-        adapter.setHeaderView(headerBinding.getRoot());
+        headerBinding = HeaderDiscoverBinding.inflate(getLayoutInflater());
+        ConcatAdapter concatAdapter = new ConcatAdapter(new SingleHeaderAdapter(headerBinding.getRoot()), adapter);
 
         GridLayoutManager glm = new GridLayoutManager(requireContext(), 2);
         glm.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
             public int getSpanSize(int position) {
-                return adapter.getItemViewType(position) == SpotAdapter.TYPE_HEADER ? 2 : 1;
+                return position == 0 ? 2 : 1;
             }
         });
         binding.rvSpots.setLayoutManager(glm);
+        binding.rvSpots.setItemAnimator(null);
         binding.rvSpots.setHasFixedSize(true);
         binding.rvSpots.setItemViewCacheSize(10);
-        binding.rvSpots.setAdapter(adapter);
+        binding.rvSpots.setAdapter(concatAdapter);
 
         setupBanner();
         updateCategoryChipCounts();
@@ -369,6 +372,9 @@ public class DiscoverFragment extends Fragment implements SensorEventListener {
     @Override
     public void onDestroyView() {
         bannerHandler.removeCallbacks(bannerTicker);
+        if (binding != null) {
+            binding.rvSpots.setAdapter(null);
+        }
         headerBinding = null;
         binding = null;
         super.onDestroyView();

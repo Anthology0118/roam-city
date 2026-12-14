@@ -299,7 +299,7 @@ CREATE INDEX IF NOT EXISTS idx_ai_chat_user ON ai_chat_messages (user_id, id);
 
 -- 初始化默认账号、驿站与业务示例数据
 INSERT OR IGNORE INTO users (id, phone, username, nickname, bio, password_salt, password_hash, role, created_at)
-VALUES (1, '13800138000', 'roamer', '山河旅人', '探索山河湖海 · 记录每一程风景', 'seed_salt', 'seed_hash', 'USER', '2026-12-01 09:00');
+VALUES (1, '13622223333', 'roamer', '山河旅人', '探索山河湖海 · 记录每一程风景', 'seed_salt', 'seed_hash', 'USER', '2026-12-01 09:00');
 
 INSERT OR IGNORE INTO pickup_points (id, name, city, spot_id, address, business_hours, contact_phone) VALUES
     ('pk_gugong', '故宫神武门文创驿站', '北京', 'gugong', '北京市东城区景山前街4号神武门出口东侧文创屋', '08:30 - 18:00', '010-85007421'),
@@ -322,7 +322,7 @@ INSERT OR IGNORE INTO pickup_points (id, name, city, spot_id, address, business_
     ('pk_sanya_yalong', '三亚亚龙湾南海热带驿站', '三亚', 'sanya', '三亚市吉阳区亚龙湾中心广场滨海珊瑚文创亭', '09:00 - 21:30', '0898-88567788');
 
 INSERT INTO addresses (user_id, receiver, phone, region, detail, tag, is_default)
-VALUES (1, '林知行', '13800138000', '北京市海淀区', '中关村南大街27号山河大厦808室', '学校', 1);
+VALUES (1, '林知行', '13622223333', '北京市海淀区', '中关村南大街27号山河大厦808室', '学校', 1);
 
 INSERT INTO packing_items (user_id, name, category, checked, related_product_id) VALUES
     (1, '身份证 / 学生证（半价必备）', '证件', 0, ''),

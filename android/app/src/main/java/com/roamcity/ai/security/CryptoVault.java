@@ -37,6 +37,7 @@ public final class CryptoVault {
     private static final int PBKDF2_ITERATIONS = 10_000;
     private static final String LOCAL_JWT_SECRET = "roamcity-local-hs256-vault-2026";
     private static final SecureRandom RNG = new SecureRandom();
+    private static volatile SecretKey cachedAesKey;
 
     private CryptoVault() {}
 
@@ -80,37 +81,45 @@ public final class CryptoVault {
     }
 
     private static SecretKey getOrCreateAesKey(Context ctx) throws Exception {
-        try {
-            KeyStore ks = KeyStore.getInstance(ANDROID_KEYSTORE);
-            ks.load(null);
-            if (ks.containsAlias(KEYSTORE_ALIAS)) {
-                KeyStore.Entry entry = ks.getEntry(KEYSTORE_ALIAS, null);
-                if (entry instanceof KeyStore.SecretKeyEntry) {
-                    return ((KeyStore.SecretKeyEntry) entry).getSecretKey();
+        SecretKey cached = cachedAesKey;
+        if (cached != null) return cached;
+        synchronized (CryptoVault.class) {
+            if (cachedAesKey != null) return cachedAesKey;
+            try {
+                KeyStore ks = KeyStore.getInstance(ANDROID_KEYSTORE);
+                ks.load(null);
+                if (ks.containsAlias(KEYSTORE_ALIAS)) {
+                    KeyStore.Entry entry = ks.getEntry(KEYSTORE_ALIAS, null);
+                    if (entry instanceof KeyStore.SecretKeyEntry) {
+                        cachedAesKey = ((KeyStore.SecretKeyEntry) entry).getSecretKey();
+                        return cachedAesKey;
+                    }
                 }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    KeyGenerator kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE);
+                    kg.init(new KeyGenParameterSpec.Builder(
+                            KEYSTORE_ALIAS,
+                            KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                            .setKeySize(256)
+                            .build());
+                    cachedAesKey = kg.generateKey();
+                    return cachedAesKey;
+                }
+            } catch (Exception ignored) {
+                // Fall through to device-bound PBKDF2 AES key if KeyStore is restricted on stripped ROMs.
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                KeyGenerator kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE);
-                kg.init(new KeyGenParameterSpec.Builder(
-                        KEYSTORE_ALIAS,
-                        KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
-                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                        .setKeySize(256)
-                        .build());
-                return kg.generateKey();
+            String androidId = "roamcity-fallback";
+            if (ctx != null) {
+                String rawId = Settings.Secure.getString(ctx.getContentResolver(), Settings.Secure.ANDROID_ID);
+                if (rawId != null && !rawId.isEmpty()) androidId = rawId;
             }
-        } catch (Exception ignored) {
-            // Fall through to device-bound PBKDF2 AES key if KeyStore is restricted on stripped ROMs.
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] keyBytes = md.digest(("rc-vault:" + androidId).getBytes(StandardCharsets.UTF_8));
+            cachedAesKey = new SecretKeySpec(keyBytes, "AES");
+            return cachedAesKey;
         }
-        String androidId = "roamcity-fallback";
-        if (ctx != null) {
-            String rawId = Settings.Secure.getString(ctx.getContentResolver(), Settings.Secure.ANDROID_ID);
-            if (rawId != null && !rawId.isEmpty()) androidId = rawId;
-        }
-        MessageDigest md = MessageDigest.getInstance("SHA-256");
-        byte[] keyBytes = md.digest(("rc-vault:" + androidId).getBytes(StandardCharsets.UTF_8));
-        return new SecretKeySpec(keyBytes, "AES");
     }
 
     public static String encrypt(Context ctx, String plain) {

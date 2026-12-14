@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -29,6 +30,7 @@ import com.roamcity.ai.data.model.PickupPoint;
 import com.roamcity.ai.data.model.Product;
 import com.roamcity.ai.databinding.FragmentMallBinding;
 import com.roamcity.ai.databinding.HeaderMallBinding;
+import com.roamcity.ai.ui.common.SingleHeaderAdapter;
 import com.roamcity.ai.ui.theme.ScenicThemeManager;
 import com.roamcity.ai.utils.ImageLoader;
 
@@ -37,9 +39,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class MallFragment extends Fragment {
-    private static final int TYPE_HEADER = 0;
-    private static final int TYPE_PROD = 1;
-
     private FragmentMallBinding binding;
     private HeaderMallBinding headerBinding;
     private RoamRepository repo;
@@ -47,7 +46,7 @@ public class MallFragment extends Fragment {
     private String keyword = "";
     private int sortMode = 0; // 0: default, 1: sales desc, 2: price asc, 3: price desc
     private List<Product> visible = new ArrayList<>();
-    private RecyclerView.Adapter<RecyclerView.ViewHolder> gridAdapter;
+    private RecyclerView.Adapter<ProdHolder> gridAdapter;
     private final Handler flashHandler = new Handler(Looper.getMainLooper());
     private long flashEndMs = 0L;
     private final Runnable flashTicker = new Runnable() {
@@ -79,7 +78,7 @@ public class MallFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        headerBinding = HeaderMallBinding.inflate(getLayoutInflater(), binding.rvMallProducts, false);
+        headerBinding = HeaderMallBinding.inflate(getLayoutInflater());
         setupFlashSale();
         updateCategoryCounts();
         flashEndMs = System.currentTimeMillis() + (2 * 3600L + 48 * 60L + 30L) * 1000L;
@@ -99,37 +98,21 @@ public class MallFragment extends Fragment {
             }
         });
         binding.rvMallProducts.setLayoutManager(glm);
+        binding.rvMallProducts.setItemAnimator(null);
         binding.rvMallProducts.setHasFixedSize(true);
         binding.rvMallProducts.setItemViewCacheSize(8);
 
-        gridAdapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-            @Override
-            public int getItemViewType(int position) {
-                return position == 0 ? TYPE_HEADER : TYPE_PROD;
-            }
-
-            @Override
-            public long getItemId(int position) {
-                if (position == 0) return 0L;
-                Product p = visible.get(position - 1);
-                return p.id != null ? (long) p.id.hashCode() & 0xffffffffL : position;
-            }
-
+        gridAdapter = new RecyclerView.Adapter<ProdHolder>() {
             @NonNull
             @Override
-            public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-                if (viewType == TYPE_HEADER) {
-                    return new HeaderHolder(headerBinding.getRoot());
-                }
+            public ProdHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
                 View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_product_card, parent, false);
                 return new ProdHolder(v);
             }
 
             @Override
-            public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int pos) {
-                if (getItemViewType(pos) == TYPE_HEADER) return;
-                ProdHolder h = (ProdHolder) holder;
-                Product p = visible.get(pos - 1);
+            public void onBindViewHolder(@NonNull ProdHolder h, int pos) {
+                Product p = visible.get(pos);
                 ImageLoader.loadThumb(requireContext(), p.getAssetImageUri(), h.iv, 420, 320);
                 h.tag.setText(p.category);
                 h.flash.setVisibility(p.isFlashSale ? View.VISIBLE : View.GONE);
@@ -154,11 +137,10 @@ public class MallFragment extends Fragment {
 
             @Override
             public int getItemCount() {
-                return visible.size() + 1;
+                return visible.size();
             }
         };
-        gridAdapter.setHasStableIds(true);
-        binding.rvMallProducts.setAdapter(gridAdapter);
+        binding.rvMallProducts.setAdapter(new ConcatAdapter(new SingleHeaderAdapter(headerBinding.getRoot()), gridAdapter));
 
         binding.chipGroupMall.setOnCheckedChangeListener((g, id) -> {
             if (id == R.id.chipMallCulture) activeCat = "博物馆文创";
@@ -245,6 +227,9 @@ public class MallFragment extends Fragment {
     @Override
     public void onDestroyView() {
         flashHandler.removeCallbacks(flashTicker);
+        if (binding != null) {
+            binding.rvMallProducts.setAdapter(null);
+        }
         super.onDestroyView();
         headerBinding = null;
         binding = null;
@@ -369,12 +354,6 @@ public class MallFragment extends Fragment {
         boolean empty = visible.isEmpty();
         headerBinding.emptyMallProducts.setVisibility(empty ? View.VISIBLE : View.GONE);
         gridAdapter.notifyDataSetChanged();
-    }
-
-    static class HeaderHolder extends RecyclerView.ViewHolder {
-        HeaderHolder(@NonNull View v) {
-            super(v);
-        }
     }
 
     static class ProdHolder extends RecyclerView.ViewHolder {

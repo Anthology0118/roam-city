@@ -51,7 +51,7 @@ async def test_api_spots_rag_booking_multiturn_and_favorites():
                     "ticket_type": "学生票",
                     "count": 2,
                     "visitor_name": "张三",
-                    "phone": "13800138000",
+                    "phone": "13622223333",
                 },
             )
             assert booking.status_code == 201
@@ -120,7 +120,7 @@ async def test_concurrent_booking_never_oversells():
                             "ticket_type": "成人票",
                             "count": 2,
                             "visitor_name": f"并发用户{i}",
-                            "phone": "13800138000",
+                            "phone": "13622223333",
                         },
                     )
 
@@ -348,7 +348,7 @@ async def test_jwt_auth_register_login_me_and_interceptor_protection():
                         "ticket_type": "成人票",
                         "count": 1,
                         "visitor_name": "测试员",
-                        "phone": "13800138000",
+                        "phone": "13622223333",
                     },
                 )
                 assert bad_booking.status_code == 401
