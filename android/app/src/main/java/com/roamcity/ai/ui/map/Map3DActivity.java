@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -23,6 +24,7 @@ import androidx.webkit.WebViewAssetLoader;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.roamcity.ai.R;
@@ -96,7 +98,11 @@ public class Map3DActivity extends AppCompatActivity {
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(true);
+        ws.setAllowContentAccess(true);
+        ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
+        binding.webMap3d.setBackgroundColor(0xFF06131D);
+        binding.webMap3d.setWebChromeClient(new WebChromeClient());
         binding.webMap3d.addJavascriptInterface(new JsBridge(), "AndroidBridge");
         binding.webMap3d.setWebViewClient(new WebViewClient() {
             @Override
@@ -234,7 +240,18 @@ public class Map3DActivity extends AppCompatActivity {
         @JavascriptInterface
         public void onMapReady() {
             mapReady = true;
-            String spotsJson = gson.toJson(repo.getAllSpots());
+            JsonArray slim = new JsonArray();
+            for (Spot s : repo.getAllSpots()) {
+                JsonObject o = new JsonObject();
+                o.addProperty("id", s.id != null ? s.id : "");
+                o.addProperty("name", s.name != null ? s.name : "");
+                o.addProperty("city", s.city != null ? s.city : "");
+                o.addProperty("price", s.price);
+                o.addProperty("lat", s.lat);
+                o.addProperty("lng", s.lng);
+                slim.add(o);
+            }
+            String spotsJson = gson.toJson(slim);
             runOnUiThread(() -> {
                 evalJs("window.RoamMap && window.RoamMap.setSpots(" + spotsJson + ")");
                 ItineraryPlan active = repo.getActiveMapPlanLive().getValue();
