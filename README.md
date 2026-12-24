@@ -23,6 +23,7 @@
 | :--- | :--- | :--- |
 | **GitHub Releases** | [v3.0.0 Release 页面](https://github.com/Anthology0118/roam-city/releases/tag/v3.0.0) | 独立发版页面，提供最新编译安装包 |
 | **仓库直下（解压即用）** | [release/ShanHeXing-v3.0.0.apk](release/ShanHeXing-v3.0.0.apk) | 随源码仓与压缩归档一并分发（`67.61 MiB` / `70.89 MB`），无需重新编译 |
+| **项目设计文档** | [docs/山河行项目设计文档.md](docs/山河行项目设计文档.md) | 面向公开阅读的完整架构、搭建流程、模块设计、数据库与优化说明 |
 
 - **默认体验账号**：手机号 / 账号 `13622223333`，密码 `123456`（PBKDF2-HMAC-SHA256 加盐校验，亦支持前端直接注册新账号；全量 **766 处景点数据**、**2,298 张专属实景图**、离线 Three.js 3D 沙盘与 22 张本地 SQLite 表开箱即用，零网络也可完整运行）。
 
@@ -251,6 +252,7 @@ cd frontend && npm run build
 roam-city/
 ├─ .github/workflows/       # GitHub Actions CI（pytest/评测/Vite构建）与 Tag 自动发版 Release
 ├─ database/                # 数据库文档与 DDL（DATABASE_SCHEMA_ER.md · Android 22表 · Backend 7表）
+├─ docs/                    # 面向公开阅读的项目完整设计文档（山河行项目设计文档.md）
 ├─ release/                 # 预编译签名安装包 ShanHeXing-v3.0.0.apk（解压即装）
 ├─ backend/                 # FastAPI + SQLAlchemy Async 后端
 │  ├─ app/
